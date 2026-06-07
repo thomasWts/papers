@@ -1,0 +1,194 @@
+\section{方法论}\label{sec:method}
+
+在本节中，我们将介绍系统的每个组件。
+我们首先提供模仿学习 (\cref{sec:background})、笛卡尔阻抗控制 (\cref{sec:impedance_control_background}) 和动觉教学 (\cref{sec:data_collection}) 的简要背景。
+然后我们提出我们的方法 
+(i) \textit{力匹配}，以匹配专家演示扳手 (\cref{sec:method_force_matching})，
+(ii) \textit{测量未缩放的力}，我们在其中解释如何使用触觉位移场来提供扳手估计值（\cref{sec:method_force_measuing}），
+(iii) \textit{触觉力匹配}，我们使用触觉扳手估计来实现力匹配（\cref{sec:signal_proportional_to_force}），以及
+(iv) \textit{接触模式标签}，在数据收集过程中监督视觉触觉模式（\cref{sec:method_mode_labelling}）。
+最后，我们在\cref{sec:method_policy_training}中提供了我们的培训目标。
+\subsection[马尔可夫决策过程和模仿学习]{马尔可夫决策过程和模仿学习}\label{sec:background}
+
+马尔可夫决策过程（MDP）是一个元组$\mdpm = \langle \mdps, \mdpa, R, \mdpp, \mdprho \rangle$，其中集合$\mdps$和$\mdpa$分别是状态和动作空间，$R : S \times A \rightarrow \Real$是奖励函数，$\mdpp$是状态转移环境动态分布，$\mdprho$是初始状态分布。
+确定性策略$\pi(s)$生成行动$a$.
+策略$\pi$与环境相互作用，产生$t = 0, \dots, T$的经验$\left( s_t, a_t, r_t, s_{t + 1} \right)$，其中$s_0 \sim \mdprho(\cdot), a_t = \pi(s_t), s_{t+1} \sim \mdpp(\cdot | s_t, a_t), r_t = R(s_t, a_t)$、$T$是有限的水平长度，$\tau_{t:T} = \{(s_t, a_t), \dots, (s_T, a_T)\}$是从$(s_t, a_t)$开始的轨迹。
+
+我们专注于模仿学习（IL），其中$R$在训练过程中是未知的，而是给我们一组有限的特定任务专家演示对$(s,a)$，$\mathcal{D}_E = \left\{ (s,a), \dots \right\}$。
+我们的目标是学习一种策略，该策略可以在用于生成演示的相同评估函数上最大化任务性能，例如，门是否完全打开。
+\subsection{阻抗控制}\label{sec:impedance_control_background}
+
+在数据收集和策略执行期间，我们使用笛卡尔阻抗控制来控制机器人手臂。 
+该策略使我们能够通过控制笛卡尔空间中机器人末端执行器的刚度、阻尼和所需位置来对环境施加可预测的力。 
+通过调整这些参数，我们可以调节机器人与其环境之间的相互作用力，同时保持末端执行器的所需位置~\cite{hoganImpedanceControlApproach1984}。
+考虑具有运动方程的机器人手臂\begin{equation}
+\label{eqn:uncontrolled}
+    \Force = \Matrix{\Lambda}(\Vector{q}) \ddot{\Vector{x}} + \Vector{\mu}(\Vector{x},\dot{\Vector{x}}) + \Vector{\gamma}(\Vector{q}) + \Vector{\eta}(\Vector{q}, \dot{\Vector{q}}) + \Force_{\text{ext}},
+\end{equation}
+其中 $\dim \Force = \dim \Vector{x} =$ 6、$\Force$ 是任务空间扳手、$\Vector{q}$ 是关节位置、$\Vector{x}$ 是任务空间位姿（其中旋转被视为旋转向量）、$\Matrix{\Lambda}$ 是任务空间惯性矩阵、$\Vector{\mu}$ 是广义科里奥利力和离心力、$\Vector{\gamma}$ 是引力、$\Vector{\eta}$ 表示更多非线性项，以及$\Force_{\text{ext}}$ 是环境接触。
+阻抗控制律可以定义为\begin{multline}
+\label{eqn:controlled_with_smd}
+    \Force = \Matrix{K}\Vector{e} + \Matrix{D}\dot{\Vector{e}} + \Matrix{\hat{\Lambda}}(\Vector{q}) \ddot{\Vector{x}}^d + \Vector{\hat{\mu}}(\Vector{x},\dot{\Vector{x}})\\
+    + \Vector{\hat{\gamma}}(\Vector{q}) + \Vector{\hat{\eta}}(\Vector{q}, \dot{\Vector{q}}) + \Force_{\text{ext}},
+\end{multline}
+其中$\Vector{x}^d$是所需的任务空间位姿，$\Vector{e} = \Vector{x}^d - \Vector{x}$是任务空间误差，$\Matrix{K}$和$\Matrix{D}$是选定的任务空间刚度和阻尼矩阵，$\Matrix{\hat{\Lambda}}, \Vector{\hat{\mu}}, \Vector{\hat{\gamma}}$和$\Vector{\hat{\eta}}$是来自\cref{eqn:uncontrolled}的相应项的内部模型。
+将\cref{eqn:controlled_with_smd}代入\cref{eqn:uncontrolled}，我们得到由下式给出的闭环动力学\begin{equation}
+\label{eqn:closed_loop}
+    \Force_{\text{ext}} = \Matrix{K}\Vector{e} + \Matrix{D}\dot{\Vector{e}} + \Matrix{\Lambda}\ddot{\Vector{e}}.
+\end{equation}
+
+\subsection{动觉教学数据收集}\label{sec:data_collection}
+在本节中，我们解释我们的方法通过使用阻抗控制的动觉教学生成原始演示，以及为什么这种方法激发力匹配。
+我们使用动觉教学分别为每项任务收集一个专家数据集$\mathcal{D}_E$，其中专家物理推动机器人生成演示\cite{billardLearningHumans2016}（参见\cref{fig:system}的左侧示例）。
+为了允许通过动觉教学进行演示，我们将\cref{eqn:closed_loop}中的$\Mat{K}$和$\Mat{D}$设置为非常接近于零，确保机器人完全符合环境。
+然后，当机器人被人类移动时，我们以固定速率记录末端执行器位姿$\Vector{x}_{E}$，并使用这些位姿，或者等效地，位姿之间的变化，作为专家动作\cite{billardLearningHumans2016}。 %
+但是，此记录过程有两个限制： 
+(i) 记录的状态和动作可能无法准确反映$\mdps$和$\mdpa$，并且(ii)记录的轨迹无法复制人类在机器人与环境接触期间产生的参考力。
+上述第 $\mdps$ 情况的一个例子是，在用于生成$\mdps$的相机画面中存在人类演示者，甚至是人类演示者的影子。
+对于$\mdpa$，很难保证控制器能够准确地再现人类推动手臂时在完全顺应下产生的运动。
+这个问题可以通过\textit{重播}来解决，其中演示器生成单个演示轨迹$\tau_{x, \text{raw}} = \{ \Vector{x}_{\text{raw}, 0}, \dots, \Vector{x}_{\text{raw}, T} \}$，将环境重置为相同的$s_0$，然后使用足够准确的控制器来重现每个$\Vector{x}_{\text{raw}}$ \cite{dasariRB2RoboticManipulation2021}。
+对于自由空间中的轨迹或对环境施加最小力的情况，这足以学习有效的策略\cite{dasariRB2RoboticManipulation2021, figueroaEasykinestheticrecording2023}。
+解决第二个限制需要额外的感官输入，我们将在下一节中讨论。
+\subsection{力量匹配}\label{sec:method_force_matching}
+在本节中，我们将解释在可以测量真实的外部末端执行器接触扳手的假设下生成原始动觉教学轨迹的\textit{力匹配}重播的方法。
+假设静态平衡与$\dot{\Vector{e}} = \ddot{\Vector{e}} = 0$，\cref{eqn:closed_loop}简化为\begin{equation}
+\label{eqn:control_law_general}
+    \Force = \Mat{K} \Vector{e}^x,
+\end{equation}
+其中位置和外力作为弹簧相关，并且为了符号方便，我们将 $(\cdot)_\text{ext}$ 从外部扳手 $\Force$ 中删除。
+在我们的例子中，$\dim \Force = \dim \Vector{e}^x = $6，因为我们控制机器人的六个自由度（三个平移，三个旋转）。
+我们将 $\Vector{e}^x$ 的旋转分量视为旋转向量。 %
+在我们的机器人上，我们控制关节扭矩\footnote{
+请注意，我们的关节扭矩符号$\boldsymbol{\tau}$ （粗体）并不是指轨迹$\tau$的矢量形式。 
+我们选择这些符号是为了与力控制和模仿学习的现有文献保持一致。}
+$\boldsymbol{\tau}$、使得\begin{equation}
+\label{eqn:joint_torques_control}
+    \boldsymbol{\tau} = \mathbf{J}^{\top} \Force,
+\end{equation}
+其中 $\mathbf{J}$ 是当前操纵器雅可比行列式。
+我们的每时间步离散控制设定点是\begin{align}
+    \label{eqn:control_law_static}
+    \Force_{t} & = \Mat{K} \left( \Vector{x}^d_{t} - \Vector{x}_{t} \right),\\
+    \label{eqn:control_law_joint_torques}
+    \boldsymbol{\tau}^d_{t} & = \mathbf{J}^{\top} \Force_{t}.
+\end{align}
+将 \cref{eqn:control_law_static} 代入 \cref{eqn:control_law_joint_torques} 得到\begin{equation}
+\label{eqn:control_law_joint_torques_no_force}
+    \boldsymbol{\tau}^d_{t} = \mathbf{J}^{\top} \Mat{K} \left( \Vector{x}^d_{t} - \Vector{x}_{t} \right),
+\end{equation}
+说明测量外部末端执行器接触扳手对于标准阻抗控制器\cite{villaniForceControl2016}采用的间接控制方案来说不是必需的。
+将记录的末端执行器位姿$\tau_{x, \text{raw}} = \{ \Vector{x}_{\text{raw}, 0}, \dots, \Vector{x}_{\text{raw}, T} \}$和扳手$\tau_{f,\text{raw}} = \{ \Force_{\text{raw}, 0}, \dots, \Force_{\text{raw}, T} \}$的原始演示器轨迹视为我们希望控制器实现的一组位姿和扳手。
+我们反转\cref{eqn:control_law_static}中的弹簧关系，以展示如何解决所需的（重放）位置$\Vector{x}^d_{\text{rep}, t}$，这将生成特定的扳手$\Force_{\text{raw}, t}$，如下所示\begin{equation}
+\label{eqn:new_desired_poses}
+    \Vector{x}^d_{\text{rep}, t} = \Mat{K}^{-1} \Force_{\text{raw}, t} + \Vector{x}_{\text{raw}, t},
+\end{equation}
+如\cref{fig:system}的重播位姿生成步骤所示。
+考虑来自\cref{eqn:new_desired_poses}的修改后的\textit{重播}位姿并将其替换为\cref{eqn:control_law_joint_torques_no_force}作为我们新的期望位姿，我们得到\begin{equation}
+\label{eqn:control_law_joint_torques_extra_term}
+\begin{split}
+    \boldsymbol{\tau}^d_{t} &= \mathbf{J}^{\top} \Mat{K} \left( \Mat{K}^{-1} \Force_{\text{raw}, t} + \Vector{x}_{\text{raw}, t} - \Vector{x}_{t} \right) \\
+    &= \mathbf{J}^{\top} \Force_{\text{raw}, t} + \mathbf{J}^{\top} \Mat{K} \left( \Vector{x}_{\text{raw}, t} - \Vector{x}_{t} \right).
+\end{split}
+\end{equation}
+\cref{eqn:control_law_joint_torques_extra_term}表明我们已经用开环项直接重现$\Force_{\text{raw}, t}$（假设静态条件）来修改控制器，同时保持相同的原始刚度/阻抗控制项来重现$\Vector{x}_{\text{raw}, t}$。
+在$\Force_{\text{raw}, t} = \boldsymbol{0}$的情况下，我们的方法充当一个简单的基于位置的控制器。
+我们认为刚度$\Mat{K}$为固定（通常是一个对角矩阵，其中一个值用于所有平移分量，另一个值用于所有旋转分量），选择该刚度以最佳地权衡控制精度和环境合规性。
+使用\cref{eqn:new_desired_poses}，我们可以生成重放位姿设定点$\tau^d_{x, \text{rep}} = \{ \Vector{x}^d_{\text{rep}, 0}, \dots, \Vector{x}^d_{\text{rep}, T} \}$的轨迹，这是一组新的位姿，在静态条件下，可以从原始动觉教学轨迹中再现位置$\tau_{x,\text{raw}}$和扳手$\tau_{f,\text{raw}}$。
+\subsection{使用触觉传感器测量未缩放的力}\label{sec:method_force_measuing}
+
+\begin{figure}[t]
+    \ifhighlight
+        \captionsetup{labelfont={color=blue}}    \fi
+    \centering
+    \begin{subfigure}[t]{0.47\columnwidth}
+        \includegraphics[width=\textwidth]{figs/fbd/human_fbd_200dpi.png}
+\caption{\textbf{动觉教学。}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\columnwidth}        \includegraphics[width=\textwidth]{figs/fbd/robot_fbd_200dpi.png}
+\caption{\textbf{自主执行。}}
+    \end{subfigure}
+    \caption{用人手生成$\vec{F}_h$和$\vec{\tau}_h$，通过典型的力-扭矩传感方式在手腕处测量的扳手($\vec{F}_w, \vec{\tau}_w$)不能隔离$\vec{F}_d$，正如\cref{sec:method_force_matching}中概述的力匹配程序所要求的那样。此符号仅适用于该图。}    \label{fig:fbd}
+    \vspace{-.3cm}
+\end{figure}
+
+我们的力匹配方法需要使用机器人环境接触扳手。
+测量外部末端执行器扳手的常见方法包括使用安装在手腕上的力扭矩传感器，或与关节扭矩传感器相结合的运动学和动力学建模。
+\cref{fig:fbd}显示了机器人末端执行器上的估计手腕扳手，并说明机器人与环境接触的扳手不能与人类产生的扳手分离，使得手腕测量的扳手值不足以满足我们的目的。
+我们的方法需要在接触点测量扳手，这使得我们的视觉触觉传感器成为自然的选择。
+下面，我们提供了有关如何使用视觉触觉传感器测量近似的、未缩放的扳手信号$\tilde{\Force}$的更多详细信息。
+在下一节 (\cref{sec:signal_proportional_to_force}) 中，我们将描述如何校准这些扳手信号以用于力匹配。
+先前的工作表明，对于基于膜的光学触觉传感器在其弹性区域\cite{yuanTactileMeasurementGelSight2014}中，表面变形和法向力之间的关系是线性的，因此，我们近似扳手的方法基于通过传感器表面标记跟踪测量表面变形。
+我们使用 OpenCV 的自适应阈值\cite{opencv_library}以及常见的过滤策略（包括低通滤波和基于最近邻分布来拒绝异常标记位移的方案）来跟踪 RGB 相机中这些标记的位置。
+然后，通过如下所述的单独方法测量$\tilde{\mathcal{F}}_x, \tilde{\mathcal{F}}_y, \tilde{\mathcal{F}}_z$和$\tilde{\tau}_z$的值（我们不尝试测量$\tilde{\tau}_x$或$\tilde{\tau}_y$）。 %
+对于$\tilde{\mathcal{F}}_z$（即垂直于手指表面），我们使用一种估计膜深度的方法，其中深度是根据膜表面上的标记移动推断的。
+\cite{jilaniTactileRecoveryShape2024}中介绍的方法，使用透视相机模型来恢复标记间隔（局部）与表面朝向相机的位移量之间的关系。
+具体而言，标记与其相应中轴之间的 Voronoi 图用于计算最近邻标记距离的变化，从而给出每个标记相对于相机的位移的可靠估计\cite{jilaniTactileRecoveryShape2024}.
+我们使用每个标记深度 (位移) 的平均值作为法向力 $\Tilde{\mathcal{F}}_z$。
+\cref{fig:calibration_normal_example} 显示了当旋钮被推向传感器时点位移和所有点处相应的估计深度的示例，以及我们对$\Tilde{\mathcal{F}}_z$ 的相应估计。
+对于近似剪切力（$\tilde{\mathcal{F}}_x$和$\tilde{\mathcal{F}}_y)$），我们使用平行于传感器平面的水平和垂直方向上跟踪点运动的平均值， 
+对于扭矩（仅$\tilde{\tau}_z$），我们使用垂直于最大法线力的中心点估计的跟踪点运动的平均值。
+最后，虽然可以使用标准的手眼操纵器校准\cite{tsaiNewTechniqueFully1989}或基于触摸的手眼校准\cite{limoyoSelfCalibrationMobileManipulator2018}形式来校准我们的机器人和传感器框架之间的变换，但我们发现假设固定变换就足够了。
+\subsection[通过校准进行触觉力匹配]{通过校准进行触觉力匹配}\label{sec:signal_proportional_to_force}
+
+
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=\columnwidth]{figs/calibration/calibration_example_tro.pdf}
+\caption{原始图像示例以及相应的标记位移、推断深度\cite{jilaniTactileRecoveryShape2024}、$e_z$和$\Tilde{\mathcal{F}}_z$值，以及$e_z$和$\Tilde{\mathcal{F}}_z$之间的分段线性关系。
+    请参阅相应视频的补充材料。}    \label{fig:calibration_normal_example}
+\end{figure}
+
+提醒一下，我们的目标是使用感应机器人环境扳手$\tau_{f,\text{raw}}$的方法，使用\cref{eqn:new_desired_poses}生成重放轨迹$\tau^d_{x, \text{rep}}$。
+假设\cref{sec:method_force_measuing}中描述的变形信号相对于所应用的扳手是线性的，并且假设我们的阻抗控制器充分模拟了\cref{eqn:control_law_general}中的弹簧关系，我们可以通过解决线性最小二乘问题来直接找到未缩放扳手$\tilde{F}$和控制位置误差$\Vector{e}^x = \Vector{x}^d_{t} - \Vector{x}_{t}$之间的关系\begin{equation}
+\label{eqn:force_linear_relationship}
+    \Tilde{\Force} = \Matrix{A} \Vector{e} + \Vector{b},
+\end{equation}
+为了简洁起见，我们从 $\Vector{e}^x$ 中删除了上标 $x$，$\Matrix{A}$ 和 $\Vector{b}$ 分别是矩阵和向量，定义了 $\Tilde{\Force}$ 和 $\Vector{e}$ 之间的线性关系。 %
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=.9\textwidth]{figs/env_examples/env_robot_sensor_labels.pdf}
+\caption{我们针对\texttt{FlatHandleOpen}和\texttt{GlassKnobOpen}的机器人和传感器设置，显示示例传感器数据以及STS和手柄/旋钮的放大视图。
+    请注意，顶门上的玻璃旋钮不用于实验。}    \label{fig:env_robot_sensor_labels}
+    \vspace{-.3cm}
+\end{figure*}
+
+我们通过简短的校准程序生成$\tilde{\Force}$和$\Vector{e}$的值，其中我们多次将传感器逐步推向静态环境，为每个轨迹提供小的初始扰动以提高鲁棒性。
+校准过程不是特定于对象的，并且仅在完成我们所有实验之前执行一次。
+此外，我们将\cref{eqn:force_linear_relationship}修改为分段线性，因为我们发现这更适合我们的数据。
+有关收集的 $\tilde{\mathcal{F}}_z$ 和 $e_z$ 值以及相应的分段线性模型的示例，请参阅\cref{fig:calibration_normal_example} 的底部。 
+有关实践中与此过程相关的具体设计选择的进一步描述，请参阅\cref{sec:env_task_params}.
+
+
+
+回到我们最初的目标，我们可以重新排列\cref{eqn:force_linear_relationship}以类似于\cref{eqn:new_desired_poses}，产生$\tau^d_{x, \text{rep}}$中的各个位姿为\begin{equation}
+\label{eqn:new_desired_poses_actual}
+    \Vector{x}^d_{\text{rep}, t} = \Matrix{A}^{-1} \left( \Tilde{\Force}_{\text{raw}, t} - \Vector{b} \right) + \Vector{x}_{\text{raw}, t}.
+\end{equation}
+这种方法的优点是它适用于任何类型的传感器遵循胡克定律（例如视觉触觉、压力或应变计传感器）。
+此外，任何可重复的控制错误（其中真正的关节扭矩与\cref{eqn:control_law_joint_torques}中指定的所需关节扭矩不匹配）或传感器外壳的轻微物理变形都可以接受，而仅使用带有\cref{eqn:new_desired_poses}的手指安装力扭矩传感器无法解决这些问题。
+我们在此过程中确定了 三个潜在误差源：(i) 测量误差，其中相同的 $\Vector{e}^x$ 值将导致 $\Tilde{\Force}$ 的不同值，以及 (ii) 滞后误差，我们不试图减轻该误差，
+(iii) 混叠错误，其中不同的真实六维$\Force$值投影到相同的四维$\tilde{\Force}$。
+
+\subsection{STS 传感器模式标签}\label{sec:method_mode_labelling}
+
+与常规视觉触觉传感器\cite{yuanTactileMeasurementGelSight2014, maDenseTactileForce2019}不同，STS传感器具有半透明膜和一圈可控LED灯，如\cref{fig:sts_on_off}所示。 %
+STS 传感器可以在两种模式下运行：\textit{视觉模式}，其中 LED 关闭，允许通过摄像头进行接触前场景观察；\textit{触觉模式}，其中 LED 亮起，启用接触反馈。
+STS 传感器需要一种方法来控制视觉和触觉模式之间的切换。
+我们将模式切换信号视为控制策略的输出，并让人类演示者切换传感器模式作为演示的一部分。
+在重播阶段，控制器自动生成$\tau_{x, \text{rep}}$，演示者观察并按下按钮以更改传感器模式。
+这种模式变化也被用作训练策略输出的动作标签。
+我们的方法确保添加到专家数据集$\mathcal{D}_E$中的视觉触觉图像包含视觉和触觉数据，因为$\tau_{x, \text{raw}}$的初始演示将传感器模式专门设置为触觉模式以读取$\tilde{\Force}$。 %
+此数据收集方法的优点是演示者可以根据任务选择传感器模式切换是否应在接触之前、接触点或接触之后进行。
+需要场景跟踪直到接触点的任务可能会受益于在接触后发生模式切换，而需要微妙且不太用力的触摸或抓握的任务可能会受益于相反。
+
+\subsection{政策培训}\label{sec:method_policy_training}
+前面的部分详细介绍了我们如何从人类演示轨迹$\tau_{x, \text{raw}}$转向力匹配重放轨迹$\tau_{x, \text{rep}}$。
+用于生成这些重播轨迹的运动命令（\textit{所需}重播轨迹，$\tau^d_{x, \text{rep}}$）包含用于训练策略的动作$a$的运动组件。
+我们的策略采用标准均方误差行为克隆损失进行训练，\begin{equation}
+    \mathcal{L}(\pi) = \sum_{(s,a) \in \mathcal{D}_E} \left(\pi(s) - a \right)^2,
+\end{equation}
+其中$s \in \mdps$和$a \in \mdpa$。 
+$\mdps$可以包括任何或全部原始STS图像、手腕相机图像和机器人位姿信息，而$\mdpa$包括运动控制和传感器模式命令（有关更多详细信息，请参阅\cref{sec:env_task_params}）。

@@ -1,0 +1,23 @@
+\input{packages}
+\input{math_shortcuts}
+
+\newcommand{\ta}[1]{\textcolor{blue}{\textbf{TA:} #1}}
+\newcommand{\as}[1]{\textcolor{orange}{\textbf{AS:} #1}}
+\newcommand{\fh}[1]{\textcolor{red}{FH: #1}}
+
+
+\newcommand\hl[1]{%
+  \bgroup
+  \hskip0pt\color{blue!90!black}%
+  #1%
+  \egroup
+}
+
+\newif\ifhighlight
+
+
+\ifhighlight
+\else
+    \renewcommand\hl[1]{#1}
+\fi
+

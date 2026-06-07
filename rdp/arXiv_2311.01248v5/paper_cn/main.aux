@@ -1,0 +1,288 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\citation{chiRecentProgressTechnologies2018}
+\citation{yuanGelSightHighResolutionRobot2017}
+\citation{padmanabhaOmniTactMultiDirectionalHighResolution2020,maDenseTactileForce2019}
+\citation{hoganSeeingYourSkin2020,hoganFingerSTSCombinedProximity2022}
+\citation{billardLearningHumans2016}
+\citation{ablettSeeingAllAngles2021,liImmersiveDemonstrationsAre2023}
+\citation{pervezNovelLearningDemonstration2017,fischerComparisonTypesRobot2016,akgunRobotLearningDemonstration2011}
+\citation{hoganFingerSTSCombinedProximity2022}
+\HyPL@Entry{0<</S/D>>}
+\@writefile{toc}{\contentsline {section}{\numberline {I}简介}{1}{section.1}\protected@file@percent }
+\newlabel{sec:introduction}{{I}{1}{简介}{section.1}{}}
+\newlabel{sec:introduction@cref}{{[section][1][]I}{[1][1][]1}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces 我们的 STS 传感器在开门任务 （左列）期间与橱柜旋钮 （中列）接触之前和期间 （右列）。 在\textit  {视觉}模式中，摄像头透过凝胶膜观察，从而可以找到旋钮，而\textit  {触觉}模式在初始接触和打开过程中通过凝胶变形和由此产生的点位移提供基于接触的反馈。 红色圆圈突出显示传感器视图中的旋钮。}}{1}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:ex_sts}{{1}{1}{我们的 STS 传感器在开门任务 （左列）期间与橱柜旋钮 （中列）接触之前和期间 （右列）。 在\textit {视觉}模式中，摄像头透过凝胶膜观察，从而可以找到旋钮，而\textit {触觉}模式在初始接触和打开过程中通过凝胶变形和由此产生的点位移提供基于接触的反馈。 红色圆圈突出显示传感器视图中的旋钮。}{figure.caption.1}{}}
+\newlabel{fig:ex_sts@cref}{{[figure][1][]1}{[1][1][]1}}
+\citation{hoganImpedanceControlApproach1984}
+\citation{sicilianoForceControl2009}
+\citation{raibertHybridPositionForce1981}
+\citation{yuanGelSightHighResolutionRobot2017,padmanabhaOmniTactMultiDirectionalHighResolution2020,maDenseTactileForce2019}
+\citation{yamaguchiImplementingTactileBehaviors2017}
+\citation{hoganSeeingYourSkin2020}
+\citation{yuanTactileMeasurementGelSight2014,maDenseTactileForce2019,kimUVtacSwitchableUV2022}
+\citation{jilaniTactileRecoveryShape2024}
+\citation{bainFrameworkBehaviouralCloning1996}
+\citation{abbeelApprenticeshipLearningInverse2004}
+\citation{ablettSeeingAllAngles2021,mandlekarWhatMattersLearning2021,zhangDeepImitationLearning2018}
+\citation{ablettLearningGuidedPlay2023,changImitationLearningObservation2023,orsiniWhatMattersAdversarial2021}
+\citation{billardLearningHumans2016}
+\citation{ablettSeeingAllAngles2021,liImmersiveDemonstrationsAre2023}
+\citation{pervezNovelLearningDemonstration2017,fischerComparisonTypesRobot2016,akgunRobotLearningDemonstration2011}
+\citation{leeLearningForcebasedManipulation2015,abu-dakkaForcebasedVariableImpedance2018}
+\citation{kormushevImitationLearningPositional2011}
+\citation{hansenVisuotactileRLLearningMultimodal2022}
+\citation{huangRobotLearningDemonstration2020,liSeeHearFeel2022}
+\citation{chebotarLearningRobotTactile2014,limoyoLearningSequentialLatent2023}
+\citation{liSeeHearFeel2022}
+\citation{liSeeHearFeel2022}
+\citation{hoganFingerSTSCombinedProximity2022}
+\citation{hoganFingerSTSCombinedProximity2022}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 我们系统每个组件的视觉表示： (1) 原始，人类演示是通过动觉教学生成的。 (2) 在演示过程中，处于触觉模式的 STS 传感器允许我们读取 未标度扳手的四个尺寸：$x$、$y$、$z$，以及围绕 $z$ 旋转。 (3) 对于来自(1)的演示轨迹的每个时间步$t$，每个原始演示位姿$\Vector {x}_{\text  {raw},t}$使用线性校准参数$\Mat {A}$和$\Vector {b}$(将来自(2)的未缩放$\tilde  {\Force }$与控制误差$\Vector {e}$相关)和来自(2)的测量扳手$\tilde  {\Force }_{\text  {raw},t}$来生成\textit  {力匹配}重播位姿$\Vector {x}^d_{\text  {rep},t}$。 (4) 新的、修改后的重放位姿用于重放演示，同时由人类提供 STS 模式切换标签。 这些重播的力匹配演示存储在专家数据集中，其中包含 STS、腕式摄像机和相对位姿数据（作为观察值），以及机器人运动和 STS 模式标签（作为动作）。 (5) 我们使用部分或全部STS、手腕相机和相对位姿数据以及行为克隆}}{2}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:system}{{2}{2}{我们系统每个组件的视觉表示： (1) 原始，人类演示是通过动觉教学生成的。 (2) 在演示过程中，处于触觉模式的 STS 传感器允许我们读取 未标度扳手的四个尺寸：$x$、$y$、$z$，以及围绕 $z$ 旋转。 (3) 对于来自(1)的演示轨迹的每个时间步$t$，每个原始演示位姿$\Vector {x}_{\text {raw},t}$使用线性校准参数$\Mat {A}$和$\Vector {b}$(将来自(2)的未缩放$\tilde {\Force }$与控制误差$\Vector {e}$相关)和来自(2)的测量扳手$\tilde {\Force }_{\text {raw},t}$来生成\textit {力匹配}重播位姿$\Vector {x}^d_{\text {rep},t}$。 (4) 新的、修改后的重放位姿用于重放演示，同时由人类提供 STS 模式切换标签。 这些重播的力匹配演示存储在专家数据集中，其中包含 STS、腕式摄像机和相对位姿数据（作为观察值），以及机器人运动和 STS 模式标签（作为动作）。 (5) 我们使用部分或全部STS、手腕相机和相对位姿数据以及行为克隆}{figure.caption.2}{}}
+\newlabel{fig:system@cref}{{[figure][2][]2}{[1][1][]2}}
+\@writefile{toc}{\contentsline {section}{\numberline {II}相关工作}{2}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{II}{2}{相关工作}{section.2}{}}
+\newlabel{sec:related@cref}{{[section][2][]II}{[1][2][]2}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 打开柜子的各种人类方法。 右侧的“按下”方法需要更少的手臂旋转，但也会在旋钮和手之间产生相对运动，从而激发使用高分辨率触觉感应来进行复制。}}{2}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:grasp_press}{{3}{2}{打开柜子的各种人类方法。 右侧的“按下”方法需要更少的手臂旋转，但也会在旋钮和手之间产生相对运动，从而激发使用高分辨率触觉感应来进行复制。}{figure.caption.3}{}}
+\newlabel{fig:grasp_press@cref}{{[figure][3][]3}{[1][1][]2}}
+\citation{hoganImpedanceControlApproach1984}
+\citation{billardLearningHumans2016}
+\citation{billardLearningHumans2016}
+\citation{dasariRB2RoboticManipulation2021}
+\citation{dasariRB2RoboticManipulation2021,figueroaEasykinestheticrecording2023}
+\citation{villaniForceControl2016}
+\@writefile{toc}{\contentsline {section}{\numberline {III}方法论}{3}{section.3}\protected@file@percent }
+\newlabel{sec:method}{{III}{3}{方法论}{section.3}{}}
+\newlabel{sec:method@cref}{{[section][3][]III}{[1][3][]3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}马尔可夫决策过程和模仿学习}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:background}{{\mbox  {III-A}}{3}{马尔可夫决策过程和模仿学习}{subsection.3.1}{}}
+\newlabel{sec:background@cref}{{[subsection][1][3]\mbox  {III-A}}{[1][3][]3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}阻抗控制}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:impedance_control_background}{{\mbox  {III-B}}{3}{阻抗控制}{subsection.3.2}{}}
+\newlabel{sec:impedance_control_background@cref}{{[subsection][2][3]\mbox  {III-B}}{[1][3][]3}}
+\newlabel{eqn:uncontrolled}{{1}{3}{阻抗控制}{equation.3.1}{}}
+\newlabel{eqn:uncontrolled@cref}{{[equation][1][]1}{[1][3][]3}}
+\newlabel{eqn:controlled_with_smd}{{2}{3}{阻抗控制}{equation.3.2}{}}
+\newlabel{eqn:controlled_with_smd@cref}{{[equation][2][]2}{[1][3][]3}}
+\newlabel{eqn:closed_loop}{{3}{3}{阻抗控制}{equation.3.3}{}}
+\newlabel{eqn:closed_loop@cref}{{[equation][3][]3}{[1][3][]3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}动觉教学数据收集}{3}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:data_collection}{{\mbox  {III-C}}{3}{动觉教学数据收集}{subsection.3.3}{}}
+\newlabel{sec:data_collection@cref}{{[subsection][3][3]\mbox  {III-C}}{[1][3][]3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}力量匹配}{3}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:method_force_matching}{{\mbox  {III-D}}{3}{力量匹配}{subsection.3.4}{}}
+\newlabel{sec:method_force_matching@cref}{{[subsection][4][3]\mbox  {III-D}}{[1][3][]3}}
+\newlabel{eqn:control_law_general}{{4}{3}{力量匹配}{equation.3.4}{}}
+\newlabel{eqn:control_law_general@cref}{{[equation][4][]4}{[1][3][]3}}
+\newlabel{eqn:joint_torques_control}{{5}{3}{力量匹配}{equation.3.5}{}}
+\newlabel{eqn:joint_torques_control@cref}{{[equation][5][]5}{[1][3][]3}}
+\newlabel{eqn:control_law_static}{{6}{3}{力量匹配}{equation.3.6}{}}
+\newlabel{eqn:control_law_static@cref}{{[equation][6][]6}{[1][3][]3}}
+\newlabel{eqn:control_law_joint_torques}{{7}{3}{力量匹配}{equation.3.7}{}}
+\newlabel{eqn:control_law_joint_torques@cref}{{[equation][7][]7}{[1][3][]3}}
+\newlabel{eqn:control_law_joint_torques_no_force}{{8}{3}{力量匹配}{equation.3.8}{}}
+\newlabel{eqn:control_law_joint_torques_no_force@cref}{{[equation][8][]8}{[1][3][]3}}
+\newlabel{eqn:new_desired_poses}{{9}{3}{力量匹配}{equation.3.9}{}}
+\newlabel{eqn:new_desired_poses@cref}{{[equation][9][]9}{[1][3][]3}}
+\citation{yuanTactileMeasurementGelSight2014}
+\citation{opencv_library}
+\citation{jilaniTactileRecoveryShape2024}
+\citation{jilaniTactileRecoveryShape2024}
+\citation{tsaiNewTechniqueFully1989}
+\citation{limoyoSelfCalibrationMobileManipulator2018}
+\citation{jilaniTactileRecoveryShape2024}
+\citation{jilaniTactileRecoveryShape2024}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 用人手生成$\vec  {F}_h$和$\vec  {\tau }_h$，通过典型的力-扭矩传感方式在手腕处测量的扳手($\vec  {F}_w, \vec  {\tau }_w$)不能隔离$\vec  {F}_d$，正如\cref  {sec:method_force_matching}中概述的力匹配程序所要求的那样。此符号仅适用于该图。}}{4}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:fbd}{{4}{4}{用人手生成$\vec {F}_h$和$\vec {\tau }_h$，通过典型的力-扭矩传感方式在手腕处测量的扳手($\vec {F}_w, \vec {\tau }_w$)不能隔离$\vec {F}_d$，正如\cref {sec:method_force_matching}中概述的力匹配程序所要求的那样。此符号仅适用于该图。}{figure.caption.4}{}}
+\newlabel{fig:fbd@cref}{{[figure][4][]4}{[1][4][]4}}
+\newlabel{eqn:control_law_joint_torques_extra_term}{{10}{4}{力量匹配}{equation.3.10}{}}
+\newlabel{eqn:control_law_joint_torques_extra_term@cref}{{[equation][10][]10}{[1][3][]4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-E}}使用触觉传感器测量未缩放的力}{4}{subsection.3.5}\protected@file@percent }
+\newlabel{sec:method_force_measuing}{{\mbox  {III-E}}{4}{使用触觉传感器测量未缩放的力}{subsection.3.5}{}}
+\newlabel{sec:method_force_measuing@cref}{{[subsection][5][3]\mbox  {III-E}}{[1][4][]4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-F}}通过校准进行触觉力匹配}{4}{subsection.3.6}\protected@file@percent }
+\newlabel{sec:signal_proportional_to_force}{{\mbox  {III-F}}{4}{通过校准进行触觉力匹配}{subsection.3.6}{}}
+\newlabel{sec:signal_proportional_to_force@cref}{{[subsection][6][3]\mbox  {III-F}}{[1][4][]4}}
+\newlabel{eqn:force_linear_relationship}{{11}{4}{通过校准进行触觉力匹配}{equation.3.11}{}}
+\newlabel{eqn:force_linear_relationship@cref}{{[equation][11][]11}{[1][4][]4}}
+\newlabel{eqn:new_desired_poses_actual}{{12}{4}{通过校准进行触觉力匹配}{equation.3.12}{}}
+\newlabel{eqn:new_desired_poses_actual@cref}{{[equation][12][]12}{[1][4][]4}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 原始图像示例以及相应的标记位移、推断深度\cite  {jilaniTactileRecoveryShape2024}、$e_z$和$\tilde  {\mathcal  {F}}_z$值，以及$e_z$和$\tilde  {\mathcal  {F}}_z$之间的分段线性关系。 请参阅相应视频的补充材料。}}{4}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:calibration_normal_example}{{5}{4}{原始图像示例以及相应的标记位移、推断深度\cite {jilaniTactileRecoveryShape2024}、$e_z$和$\Tilde {\mathcal {F}}_z$值，以及$e_z$和$\Tilde {\mathcal {F}}_z$之间的分段线性关系。 请参阅相应视频的补充材料。}{figure.caption.5}{}}
+\newlabel{fig:calibration_normal_example@cref}{{[figure][5][]5}{[1][4][]4}}
+\citation{yuanTactileMeasurementGelSight2014,maDenseTactileForce2019}
+\citation{Polymetis2021}
+\citation{ablettSeeingAllAngles2021}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces 我们针对\texttt  {FlatHandleOpen}和\texttt  {GlassKnobOpen}的机器人和传感器设置，显示示例传感器数据以及STS和手柄/旋钮的放大视图。 请注意，顶门上的玻璃旋钮不用于实验。}}{5}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:env_robot_sensor_labels}{{6}{5}{我们针对\texttt {FlatHandleOpen}和\texttt {GlassKnobOpen}的机器人和传感器设置，显示示例传感器数据以及STS和手柄/旋钮的放大视图。 请注意，顶门上的玻璃旋钮不用于实验。}{figure.caption.6}{}}
+\newlabel{fig:env_robot_sensor_labels@cref}{{[figure][6][]6}{[1][4][]5}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-G}}STS 传感器模式标签}{5}{subsection.3.7}\protected@file@percent }
+\newlabel{sec:method_mode_labelling}{{\mbox  {III-G}}{5}{STS 传感器模式标签}{subsection.3.7}{}}
+\newlabel{sec:method_mode_labelling@cref}{{[subsection][7][3]\mbox  {III-G}}{[1][5][]5}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-H}}政策培训}{5}{subsection.3.8}\protected@file@percent }
+\newlabel{sec:method_policy_training}{{\mbox  {III-H}}{5}{政策培训}{subsection.3.8}{}}
+\newlabel{sec:method_policy_training@cref}{{[subsection][8][3]\mbox  {III-H}}{[1][5][]5}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}实验}{5}{section.4}\protected@file@percent }
+\newlabel{sec:experiments}{{IV}{5}{实验}{section.4}{}}
+\newlabel{sec:experiments@cref}{{[section][4][]IV}{[1][5][]5}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}环境和任务参数}{5}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:env_task_params}{{\mbox  {IV-A}}{5}{环境和任务参数}{subsection.4.1}{}}
+\newlabel{sec:env_task_params@cref}{{[subsection][1][4]\mbox  {IV-A}}{[1][5][]5}}
+\citation{hoganFingerSTSCombinedProximity2022,hoganSeeingYourSkin2020}
+\citation{heDeepResidualLearning2016}
+\citation{levineEndtoendTrainingDeep2016}
+\citation{mandlekarWhatMattersLearning2021,ablettLearningGuidedPlay2023}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 每个任务的两个重播演示轨迹的腕式摄像头和 STS 数据（有关显示完整场景的相应示例，请参阅\cref  {fig:env_robot_example_trajectories}）。 值得注意的特征是由于随机初始位姿而导致的初始观察差异、STS 模式切换前后的外观变化、STS 数据与腕式摄像头相比的信息性质，以及每个轨迹中手柄/旋钮与传感器之间的滑动量。}}{6}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:env_example_sensor_data}{{7}{6}{每个任务的两个重播演示轨迹的腕式摄像头和 STS 数据（有关显示完整场景的相应示例，请参阅\cref {fig:env_robot_example_trajectories}）。 值得注意的特征是由于随机初始位姿而导致的初始观察差异、STS 模式切换前后的外观变化、STS 数据与腕式摄像头相比的信息性质，以及每个轨迹中手柄/旋钮与传感器之间的滑动量。}{figure.caption.7}{}}
+\newlabel{fig:env_example_sensor_data@cref}{{[figure][7][]7}{[1][5][]6}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces 我们的手指 STS 传感器在视觉模式（左）和触觉模式（右）下的前视图，安装在 Franka Emika Panda 夹具上。}}{6}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:sts_on_off}{{8}{6}{我们的手指 STS 传感器在视觉模式（左）和触觉模式（右）下的前视图，安装在 Franka Emika Panda 夹具上。}{figure.caption.8}{}}
+\newlabel{fig:sts_on_off@cref}{{[figure][8][]8}{[1][5][]6}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces 示例轨迹对于我们的四项任务中的每一项，显示了机器人从接近到接触的运动。}}{6}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:env_robot_example_trajectories}{{9}{6}{示例轨迹对于我们的四项任务中的每一项，显示了机器人从接近到接触的运动。}{figure.caption.9}{}}
+\newlabel{fig:env_robot_example_trajectories@cref}{{[figure][9][]9}{[1][5][]6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}模仿学习和训练参数}{6}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:il_training_parameters}{{\mbox  {IV-B}}{6}{模仿学习和训练参数}{subsection.4.2}{}}
+\newlabel{sec:il_training_parameters@cref}{{[subsection][2][4]\mbox  {IV-B}}{[1][6][]6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}系统性能}{6}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:system_perf}{{\mbox  {IV-C}}{6}{系统性能}{subsection.4.3}{}}
+\newlabel{sec:system_perf@cref}{{[subsection][3][4]\mbox  {IV-C}}{[1][6][]6}}
+\citation{dehaanCausalConfusionImitation2019}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces  顶部：原始演示轨迹$\tau _{x,\text  {raw}}$（蓝色）以及演示力量$\tau _{\tilde  {f},\text  {raw}}$（红色）。 中：一组新的期望位姿，其中包含力匹配$\tau ^d_{x,\text  {rep}}$（绿色），给定$\tau ^d_{x,\text  {rep}}$的新一组重放位姿$\tau _{x,\text  {rep}}$（蓝色），以及具有修改后的轨迹$\tau _{\tilde  {f},\text  {rep}}$（红色）的实际力。 底部：一组期望的和实际的位姿，以及由此产生的力，直接使用$\tau _{x,\text  {raw}}$（即\textit  {没有}力匹配），同时忽略$\tau _{\tilde  {f},\text  {raw}}$，生成重播（分别为绿色、蓝色和红色）。 }}{7}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:fm_with_without}{{10}{7}{顶部：原始演示轨迹$\tau _{x,\text {raw}}$（蓝色）以及演示力量$\tau _{\Tilde {f},\text {raw}}$（红色）。 中：一组新的期望位姿，其中包含力匹配$\tau ^d_{x,\text {rep}}$（绿色），给定$\tau ^d_{x,\text {rep}}$的新一组重放位姿$\tau _{x,\text {rep}}$（蓝色），以及具有修改后的轨迹$\tau _{\Tilde {f},\text {rep}}$（红色）的实际力。 底部：一组期望的和实际的位姿，以及由此产生的力，直接使用$\tau _{x,\text {raw}}$（即\textit {没有}力匹配），同时忽略$\tau _{\Tilde {f},\text {raw}}$，生成重播（分别为绿色、蓝色和红色）。}{figure.caption.10}{}}
+\newlabel{fig:fm_with_without@cref}{{[figure][10][]10}{[1][6][]7}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}力匹配性能}{7}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:force_matching_perf}{{\mbox  {IV-D}}{7}{力匹配性能}{subsection.4.4}{}}
+\newlabel{sec:force_matching_perf@cref}{{[subsection][4][4]\mbox  {IV-D}}{[1][6][]7}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces 性能结果有或没有本工作中提出的三个新颖添加中的每一个：力匹配、STS 模式切换和 STS 作为策略输入。 所有任务都有明显的好处，其中每项 \texttt  {GlassKnob} 任务的好处更大。 对于此图和下图，所有任务的平均值在左侧以粗体显示，黑线表示种子的标准偏差。}}{7}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:perf_system}{{11}{7}{性能结果有或没有本工作中提出的三个新颖添加中的每一个：力匹配、STS 模式切换和 STS 作为策略输入。 所有任务都有明显的好处，其中每项 \texttt {GlassKnob} 任务的好处更大。 对于此图和下图，所有任务的平均值在左侧以粗体显示，黑线表示种子的标准偏差。}{figure.caption.11}{}}
+\newlabel{fig:perf_system@cref}{{[figure][11][]11}{[1][6][]7}}
+\newlabel{sec:force_matching_trajectory_comparison}{{\mbox  {IV-D}1}{7}{力匹配轨迹比较}{subsubsection.4.4.1}{}}
+\newlabel{sec:force_matching_trajectory_comparison@cref}{{[subsubsection][1][4,4]\mbox  {IV-D}1}{[1][7][]7}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}1}力匹配轨迹比较}{7}{subsubsection.4.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}策略STS模式切换性能}{7}{subsection.4.5}\protected@file@percent }
+\newlabel{sec:policy_mode_switching_perf}{{\mbox  {IV-E}}{7}{策略STS模式切换性能}{subsection.4.5}{}}
+\newlabel{sec:policy_mode_switching_perf@cref}{{[subsection][5][4]\mbox  {IV-E}}{[1][7][]7}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces 性能结果显示排除力匹配的效果，同时在两种情况下保持模式切换和 STS 作为策略输入。 力匹配可提高所有任务的性能，其中 \texttt  {FlatHandleClose} 和 \texttt  {GlassKnobOpen} 的增益特别大。 }}{7}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:perf_fm}{{12}{7}{性能结果显示排除力匹配的效果，同时在两种情况下保持模式切换和 STS 作为策略输入。 力匹配可提高所有任务的性能，其中 \texttt {FlatHandleClose} 和 \texttt {GlassKnobOpen} 的增益特别大。}{figure.caption.12}{}}
+\newlabel{fig:perf_fm@cref}{{[figure][12][]12}{[1][6][]7}}
+\citation{dehaanCausalConfusionImitation2019}
+\citation{limoyoHeteroscedasticUncertaintyRobust2020,hansenVisuotactileRLLearningMultimodal2022,mandlekarWhatMattersLearning2021}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces 使用模式切换与将 STS 传感器设置为仅视觉和仅触觉进行比较的性能结果。 与将传感器保持在单一模式相比，模式切换具有明显的优势，但是在没有模式切换的情况下，仅触觉传感器还是仅视觉传感器是否更受欢迎之间没有明显的模式。}}{8}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:perf_ms}{{13}{8}{使用模式切换与将 STS 传感器设置为仅视觉和仅触觉进行比较的性能结果。 与将传感器保持在单一模式相比，模式切换具有明显的优势，但是在没有模式切换的情况下，仅触觉传感器还是仅视觉传感器是否更受欢迎之间没有明显的模式。}{figure.caption.13}{}}
+\newlabel{fig:perf_ms@cref}{{[figure][13][]13}{[1][7][]8}}
+\newlabel{sec:mode_switching_timing_analysis}{{\mbox  {IV-E}1}{8}{模式切换时序分析}{subsubsection.4.5.1}{}}
+\newlabel{sec:mode_switching_timing_analysis@cref}{{[subsubsection][1][4,5]\mbox  {IV-E}1}{[1][8][]8}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-E}1}模式切换时序分析}{8}{subsubsection.4.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces 模式切换动作时间步长和真正的首次接触时间步长之间差异的直方图，适用于我们的演示和我们通过力匹配、模式切换和所有传感方式学习的策略。}}{8}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:mode_contact_diff_histograms}{{14}{8}{模式切换动作时间步长和真正的首次接触时间步长之间差异的直方图，适用于我们的演示和我们通过力匹配、模式切换和所有传感方式学习的策略。}{figure.caption.14}{}}
+\newlabel{fig:mode_contact_diff_histograms@cref}{{[figure][14][]14}{[1][7][]8}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-F}}观测空间研究}{8}{subsection.4.6}\protected@file@percent }
+\newlabel{sec:exp_obs_study}{{\mbox  {IV-F}}{8}{观测空间研究}{subsection.4.6}{}}
+\newlabel{sec:exp_obs_study@cref}{{[subsection][6][4]\mbox  {IV-F}}{[1][8][]8}}
+\newlabel{sec:exp_relative_pose_input}{{\mbox  {IV-F}1}{8}{相对位姿输入的贡献}{subsubsection.4.6.1}{}}
+\newlabel{sec:exp_relative_pose_input@cref}{{[subsubsection][1][4,6]\mbox  {IV-F}1}{[1][8][]8}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-F}1}相对位姿输入的贡献}{8}{figure.caption.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-G}}仅 STS 策略性能}{8}{subsection.4.7}\protected@file@percent }
+\newlabel{exp:sts_only_study}{{\mbox  {IV-G}}{8}{仅 STS 策略性能}{subsection.4.7}{}}
+\newlabel{exp:sts_only_study@cref}{{[subsection][7][4]\mbox  {IV-G}}{[1][8][]8}}
+\newlabel{sec:policy_mode_switching_perf_sts_only}{{\mbox  {IV-G}1}{8}{模式切换性能（仅 STS）}{subsubsection.4.7.1}{}}
+\newlabel{sec:policy_mode_switching_perf_sts_only@cref}{{[subsubsection][1][4,7]\mbox  {IV-G}1}{[1][8][]8}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-G}1}模式切换性能（仅 STS）}{8}{figure.caption.19}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces 对于所有四个任务，仅视觉和仅触觉的同一重放的部分轨迹。 红色框突出显示了场景中明显更清晰的部分（旋钮、手柄）在相应的传感器模式下。 相应的腕式摄像头图像在顶行提供以供参考。}}{9}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:visual_tactile_only}{{15}{9}{对于所有四个任务，仅视觉和仅触觉的同一重放的部分轨迹。 红色框突出显示了场景中明显更清晰的部分（旋钮、手柄）在相应的传感器模式下。 相应的腕式摄像头图像在顶行提供以供参考。}{figure.caption.15}{}}
+\newlabel{fig:visual_tactile_only@cref}{{[figure][15][]15}{[1][7][]9}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-H}}专家数据扩展}{9}{subsection.4.8}\protected@file@percent }
+\newlabel{sec:exp_data_scaling}{{\mbox  {IV-H}}{9}{专家数据扩展}{subsection.4.8}{}}
+\newlabel{sec:exp_data_scaling@cref}{{[subsection][8][4]\mbox  {IV-H}}{[1][9][]9}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces 排除 STS 数据作为策略输入时的性能。 本例中仍然包含力匹配。 来自 STS 的数据显然为学习政策提供了实质性的好处。 }}{9}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:wrist_vs_no_wrist}{{16}{9}{排除 STS 数据作为策略输入时的性能。 本例中仍然包含力匹配。 来自 STS 的数据显然为学习政策提供了实质性的好处。}{figure.caption.16}{}}
+\newlabel{fig:wrist_vs_no_wrist@cref}{{[figure][16][]16}{[1][8][]9}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-I}}将人力与接触力分离}{9}{subsection.4.9}\protected@file@percent }
+\newlabel{sec:decoupling_human_forces}{{\mbox  {IV-I}}{9}{将人力与接触力分离}{subsection.4.9}{}}
+\newlabel{sec:decoupling_human_forces@cref}{{[subsection][9][4]\mbox  {IV-I}}{[1][9][]9}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}限制}{9}{section.5}\protected@file@percent }
+\newlabel{sec:limitations}{{V}{9}{限制}{section.5}{}}
+\newlabel{sec:limitations@cref}{{[section][5][]V}{[1][9][]9}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces 性能结果说明相对姿态作为策略输入的贡献。 相对位姿本身并不能解决任务，但将其与我们的每个传感器一起使用确实会对性能产生积极影响。 }}{9}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:rel_pose_vs_no_rel_pose}{{17}{9}{性能结果说明相对姿态作为策略输入的贡献。 相对位姿本身并不能解决任务，但将其与我们的每个传感器一起使用确实会对性能产生积极影响。}{figure.caption.17}{}}
+\newlabel{fig:rel_pose_vs_no_rel_pose@cref}{{[figure][17][]17}{[1][8][]9}}
+\bibcite{chiRecentProgressTechnologies2018}{1}
+\bibcite{yuanGelSightHighResolutionRobot2017}{2}
+\bibcite{padmanabhaOmniTactMultiDirectionalHighResolution2020}{3}
+\bibcite{maDenseTactileForce2019}{4}
+\bibcite{hoganSeeingYourSkin2020}{5}
+\bibcite{hoganFingerSTSCombinedProximity2022}{6}
+\bibcite{billardLearningHumans2016}{7}
+\bibcite{ablettSeeingAllAngles2021}{8}
+\bibcite{liImmersiveDemonstrationsAre2023}{9}
+\bibcite{pervezNovelLearningDemonstration2017}{10}
+\bibcite{fischerComparisonTypesRobot2016}{11}
+\bibcite{akgunRobotLearningDemonstration2011}{12}
+\bibcite{hoganImpedanceControlApproach1984}{13}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces 在保持力匹配和模式切换启用的情况下排除手眼腕式RGB相机数据的效果的性能比较。 在 \texttt  {FlatHandleOpen} 中性能略有下降，在 \texttt  {GlassKnobClose} 中性能显着下降，但仅 STS 策略在某些情况下确实表现良好。 }}{10}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:perf_sts_only}{{18}{10}{在保持力匹配和模式切换启用的情况下排除手眼腕式RGB相机数据的效果的性能比较。 在 \texttt {FlatHandleOpen} 中性能略有下降，在 \texttt {GlassKnobClose} 中性能显着下降，但仅 STS 策略在某些情况下确实表现良好。}{figure.caption.18}{}}
+\newlabel{fig:perf_sts_only@cref}{{[figure][18][]18}{[1][8][]10}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}结论}{10}{section.6}\protected@file@percent }
+\newlabel{sec:conclusion}{{VI}{10}{结论}{section.6}{}}
+\newlabel{sec:conclusion@cref}{{[section][6][]VI}{[1][10][]10}}
+\@writefile{toc}{\contentsline {section}{References}{10}{section*.24}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces 之前\cref  {fig:perf_ms}中显示的模式切换性能结果的仅 STS 变体。 类似的模式也出现了，凸显了模式切换的价值。 在仅 STS 的情况下，仅触觉策略明显比仅视觉策略差。}}{10}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:perf_ms_sts_only}{{19}{10}{之前\cref {fig:perf_ms}中显示的模式切换性能结果的仅 STS 变体。 类似的模式也出现了，凸显了模式切换的价值。 在仅 STS 的情况下，仅触觉策略明显比仅视觉策略差。}{figure.caption.19}{}}
+\newlabel{fig:perf_ms_sts_only@cref}{{[figure][19][]19}{[1][8][]10}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces \texttt  {GlassKnobOpen} 运行的短子轨迹，显示 STS 传感器设置为仅触觉模式时的到达阶段。 顶行显示手腕相机视图以供参考，中间行显示（触觉）STS 图像，底行显示自上一个时间步以来已更改的像素。 玻璃旋钮隐隐约约地出现，这解释了来自\cref  {fig:perf_ms_sts_only}的\texttt  {GlassKnobOpen}中仅STS仅触觉策略的令人惊讶的良好性能。 }}{10}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:glass_knob_tactile_only_example}{{20}{10}{\texttt {GlassKnobOpen} 运行的短子轨迹，显示 STS 传感器设置为仅触觉模式时的到达阶段。 顶行显示手腕相机视图以供参考，中间行显示（触觉）STS 图像，底行显示自上一个时间步以来已更改的像素。 玻璃旋钮隐隐约约地出现，这解释了来自\cref {fig:perf_ms_sts_only}的\texttt {GlassKnobOpen}中仅STS仅触觉策略的令人惊讶的良好性能。}{figure.caption.20}{}}
+\newlabel{fig:glass_knob_tactile_only_example@cref}{{[figure][20][]20}{[1][8][]10}}
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces 我们之前实验中代表性配置的不同数量的专家数据的性能。 阴影表示一个标准差。 所有模式都显示出随着数据集大小的增加而提高的性能，但是没有 STS 数据的两种模式在 15 次演示时达到了稳定水平。 }}{10}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:perf_data}{{21}{10}{我们之前实验中代表性配置的不同数量的专家数据的性能。 阴影表示一个标准差。 所有模式都显示出随着数据集大小的增加而提高的性能，但是没有 STS 数据的两种模式在 15 次演示时达到了稳定水平。}{figure.caption.21}{}}
+\newlabel{fig:perf_data@cref}{{[figure][21][]21}{[1][9][]10}}
+\bibcite{sicilianoForceControl2009}{14}
+\bibcite{raibertHybridPositionForce1981}{15}
+\bibcite{yamaguchiImplementingTactileBehaviors2017}{16}
+\bibcite{yuanTactileMeasurementGelSight2014}{17}
+\bibcite{kimUVtacSwitchableUV2022}{18}
+\bibcite{jilaniTactileRecoveryShape2024}{19}
+\bibcite{bainFrameworkBehaviouralCloning1996}{20}
+\bibcite{abbeelApprenticeshipLearningInverse2004}{21}
+\bibcite{mandlekarWhatMattersLearning2021}{22}
+\bibcite{zhangDeepImitationLearning2018}{23}
+\bibcite{ablettLearningGuidedPlay2023}{24}
+\bibcite{changImitationLearningObservation2023}{25}
+\bibcite{orsiniWhatMattersAdversarial2021}{26}
+\bibcite{leeLearningForcebasedManipulation2015}{27}
+\bibcite{abu-dakkaForcebasedVariableImpedance2018}{28}
+\bibcite{kormushevImitationLearningPositional2011}{29}
+\bibcite{chebotarLearningRobotTactile2014}{30}
+\bibcite{limoyoLearningSequentialLatent2023}{31}
+\bibcite{hansenVisuotactileRLLearningMultimodal2022}{32}
+\bibcite{huangRobotLearningDemonstration2020}{33}
+\bibcite{liSeeHearFeel2022}{34}
+\bibcite{dasariRB2RoboticManipulation2021}{35}
+\bibcite{figueroaEasykinestheticrecording2023}{36}
+\bibcite{villaniForceControl2016}{37}
+\bibcite{opencv_library}{38}
+\bibcite{tsaiNewTechniqueFully1989}{39}
+\bibcite{limoyoSelfCalibrationMobileManipulator2018}{40}
+\bibcite{Polymetis2021}{41}
+\bibcite{heDeepResidualLearning2016}{42}
+\bibcite{levineEndtoendTrainingDeep2016}{43}
+\bibcite{dehaanCausalConfusionImitation2019}{44}
+\bibcite{limoyoHeteroscedasticUncertaintyRobust2020}{45}
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces 专家演示示例，显示使用 Panda（机器人）关节扭矩传感器和动力学建模（蓝色）以及我们自己的传感器（红色）测量的力（折叠为 2-DOF）。 顶部轨迹对应于在不接触环境的情况下将末端执行器推向圆圈，底部轨迹对应于在固定时将末端执行器推向、抵住和远离门把手。 熊猫力读数会被人机交互力破坏。 }}{11}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:panda_ft_comp}{{22}{11}{专家演示示例，显示使用 Panda（机器人）关节扭矩传感器和动力学建模（蓝色）以及我们自己的传感器（红色）测量的力（折叠为 2-DOF）。 顶部轨迹对应于在不接触环境的情况下将末端执行器推向圆圈，底部轨迹对应于在固定时将末端执行器推向、抵住和远离门把手。 熊猫力读数会被人机交互力破坏。}{figure.caption.22}{}}
+\newlabel{fig:panda_ft_comp@cref}{{[figure][22][]22}{[1][9][]11}}
+\@writefile{toc}{\contentsline {section}{Biographies}{12}{IEEEbiography.0}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Trevor Ablett}{12}{IEEEbiography.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Oliver Limoyo}{12}{IEEEbiography.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Adam Sigal}{12}{IEEEbiography.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Affan Jilani}{12}{IEEEbiography.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Jonathan Kelly}{12}{IEEEbiography.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Kaleem Siddiqi}{12}{IEEEbiography.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Francois Hogan}{12}{IEEEbiography.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Gregory Dudek}{12}{IEEEbiography.8}\protected@file@percent }
+\gdef \@abspage@last{12}

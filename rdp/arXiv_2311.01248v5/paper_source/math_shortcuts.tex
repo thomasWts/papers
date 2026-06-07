@@ -1,0 +1,81 @@
+
+\NewDocumentCommand\bbm{}{ \begin{bmatrix} }
+\NewDocumentCommand\ebm{}{ \end{bmatrix} }
+\NewDocumentCommand\Vector{m}{ \boldsymbol{\mathbf{#1}} }
+\NewDocumentCommand\Matrix{m}{ \boldsymbol{\mathbf{#1}} }
+\NewDocumentCommand\Mat{m}{ \boldsymbol{\mathbf{#1}} }
+\NewDocumentCommand\Transpose{m}{ \left.{#1}\right.^T }
+\NewDocumentCommand\ConjugateTranspose{m}{ \left.{#1}\right.^H }
+\NewDocumentCommand\Trace{m}{ \mathrm{tr}\left(#1\right) }
+\NewDocumentCommand\Determinant{m}{ \mathrm{det}\left(#1\right) }
+\NewDocumentCommand\Norm{m}{\left\Vert#1\right\Vert }
+\NewDocumentCommand\Diag{m}{ \mathrm{diag} \left\{ #1 \right\} }
+
+\NewDocumentCommand\dd{}{ \mathop{}\!\mathrm{d} }
+\NewDocumentCommand\PartialDerivative{mm}{ \dfrac{\partial #1}{\partial #2} }
+\NewDocumentCommand\OrdinaryDerivative{mm}{ \dfrac{\dd #1}{\dd #2} }
+
+\NewDocumentCommand\ArgMax{m}{ \operatorname*{argmax}_{#1} }
+\NewDocumentCommand\ArgMin{m}{ \operatorname*{argmin}_{#1} }
+
+\NewDocumentCommand\Set{m}{ \left\{#1\right\} }
+\NewDocumentCommand\Real{}{ \mathbb{R} }
+\NewDocumentCommand\Integer{}{ \mathbb{Z} }
+\NewDocumentCommand\Complex{}{ \mathbb{C} }
+
+\NewDocumentCommand\LieGroupSO{m}{ \mathrm{SO}(#1) }
+\NewDocumentCommand\LieAlgebraSO{m}{ \mathfrak{so}(#1) }
+\NewDocumentCommand\LieGroupSE{m}{ \mathrm{SE}(#1) }
+\NewDocumentCommand\LieAlgebraSE{m}{ \mathfrak{se}(#1) }
+\NewDocumentCommand\LieGroupSim{m}{ \mathrm{Sim}(#1) }
+\NewDocumentCommand\LieAlgebraSim{m}{ \mathfrak{sim}(#1) }
+\NewDocumentCommand\LieGroupAdjoint{m}{ \mathrm{Ad}\left(#1\right) }
+\NewDocumentCommand\LieAlgebraAdjoint{m}{ \mathrm{ad}\left(#1\right) }
+
+\NewDocumentCommand\Expectation{m}{ \mathbb{E}\left[#1\right] }
+\NewDocumentCommand\NormalDistribution{mm}{ \mathcal{N}\left(#1,#2\right) }
+\NewDocumentCommand\GaussianProcess{mm}{ \mathcal{GP}\left(#1,#2\right) }
+
+\NewDocumentCommand\AbsoluteValue{m}{ \left\vert#1\right\vert }
+
+
+\NewDocumentCommand\ZeroMatrix{}{ \Matrix{0} }
+\NewDocumentCommand\IdentityMatrix{}{ \Matrix{1} }
+
+\NewDocumentCommand\CoordinateFrame{m}{ \underrightarrow{\Matrix{\mathcal{F}}}_{#1} }
+\NewDocumentCommand\Rotation{}{ \Matrix{C} }
+\NewDocumentCommand\RotationVector{}{ \Vector{\phi} }
+\NewDocumentCommand\Transform{}{ \Matrix{T} }
+\NewDocumentCommand\TransformVector{}{ \Vector{\xi} }
+
+\NewDocumentCommand\Estimate{m}{\hat{#1}}
+\NewDocumentCommand\Prior{m}{\check{#1}}
+\NewDocumentCommand\Mean{m}{\overline{#1}}
+\NewDocumentCommand\Optimal{m}{{#1}^*}
+
+
+\newcommand{\mdpm}{\mathcal{M}}
+\newcommand{\mdps}{\mathcal{S}}
+\newcommand{\mdpo}{\mathcal{O}}
+\newcommand{\mdpa}{\mathcal{A}}
+\newcommand{\mdpr}{\mathcal{R}}
+\newcommand{\mdpp}{\mathcal{P}}
+\newcommand{\mdprho}{\rho_0}
+
+\newcommand{\buffer}{\mathcal{B}}
+\newcommand{\tasks}{\mathcal{T}}
+
+\newcommand{\params}{\mathbf{\theta}}
+\newcommand{\bfs}{\mathbf{s}}
+\newcommand{\bfa}{\mathbf{a}}
+
+\NewDocumentCommand\DE{}{\mathcal{D}_E}
+\NewDocumentCommand\Dpi{}{\mathcal{D}_\pi}
+\NewDocumentCommand\pit{}{\pi_\theta}
+\NewDocumentCommand\pith{}{\pi_\theta}
+\NewDocumentCommand\piE{}{\pi_E}
+
+\NewDocumentCommand\ExpectationSamp{mm}{ \mathbb{E}_{#1}\left[#2\right] }
+
+\NewDocumentCommand\Force{}{\boldsymbol{\mathcal{F}}}
+\NewDocumentCommand\PForce{}{\Tilde{\Force}}

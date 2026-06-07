@@ -1,0 +1,290 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{chiRecentProgressTechnologies2018}
+\citation{yuanGelSightHighResolutionRobot2017}
+\citation{padmanabhaOmniTactMultiDirectionalHighResolution2020,maDenseTactileForce2019}
+\citation{hoganSeeingYourSkin2020,hoganFingerSTSCombinedProximity2022}
+\citation{billardLearningHumans2016}
+\citation{ablettSeeingAllAngles2021,liImmersiveDemonstrationsAre2023}
+\citation{pervezNovelLearningDemonstration2017,fischerComparisonTypesRobot2016,akgunRobotLearningDemonstration2011}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:introduction}{{I}{1}{Introduction}{section.1}{}}
+\newlabel{sec:introduction@cref}{{[section][1][]I}{[1][1][]1}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Our STS sensor before and during contact (right column) with a cabinet knob (middle column) during a door opening task (left column). In \textit  {visual} mode, the camera sees through the gel membrane, allowing the knob to be found, while \textit  {tactile} mode provides contact-based feedback, via gel deformation and resultant dot displacement, upon initial contact and during opening. Red circles highlight the knob in the sensor view.}}{1}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:ex_sts}{{1}{1}{Our STS sensor before and during contact \hl {(right column)} with a cabinet knob \hl {(middle column)} during a door opening task \hl {(left column)}. \hl {In \textit {visual} mode, the camera sees through the gel membrane, allowing the knob to be found,} while \textit {tactile} mode provides contact-based feedback, via gel deformation and resultant dot displacement, upon initial contact and during opening. Red circles highlight the knob in the sensor view}{figure.caption.1}{}}
+\newlabel{fig:ex_sts@cref}{{[figure][1][]1}{[1][1][]1}}
+\citation{hoganFingerSTSCombinedProximity2022}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Visual representations of each component of our system: (1) Raw, human demonstrations are generated via kinesthetic teaching. (2) During the demonstration, an STS sensor in tactile mode allows us to read a four dimensions of an unscaled wrench in $x$, $y$, $z$, and rotationally about $z$. (3) For each timestep $t$ from the demonstration trajectory from (1), each raw demonstration pose $\Vector {x}_{\text  {raw},t}$ uses the linear calibration parameters $\Mat {A}$ and $\Vector {b}$ (relating unscaled $\tilde  {\Force }$ from (2) to control error $\Vector {e}$) and the measured wrench $\tilde  {\Force }_{\text  {raw},t}$ from (2) to generate a \textit  {force-matched} replay pose $\Vector {x}^d_{\text  {rep},t}$. (4) The new, modified replay poses are used to replay the demonstration while a human provides an STS mode switch label. These replayed, force-matched demonstrations are stored in an expert dataset containing STS, wrist camera, and relative pose data as observations, as well as robot motion and STS mode labels as actions. (5) We train policies using some or all of STS, wrist camera, and relative pose data with behavior cloning.}}{2}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:system}{{2}{2}{Visual representations of each component of our system: (1) Raw\hl {, human} demonstrations are \hl {generated} via kinesthetic teaching. (2) During the demonstration, an STS sensor in tactile mode allows us to read a \hl {four dimensions of an unscaled wrench in $x$, $y$, $z$, and rotationally about $z$.} (3) \hl {For each timestep $t$ from the demonstration trajectory from (1), each raw demonstration pose $\Vector {x}_{\text {raw},t}$ uses the linear calibration parameters $\Mat {A}$ and $\Vector {b}$ (relating unscaled $\tilde {\Force }$ from (2) to control error $\Vector {e}$) and the measured wrench $\tilde {\Force }_{\text {raw},t}$ from (2) to generate a \textit {force-matched} replay pose $\Vector {x}^d_{\text {rep},t}$}. (4) The new, modified replay poses are used to replay the demonstration while a human provides an STS mode switch label. These replayed, force-matched demonstrations are stored in an expert dataset containing STS, wrist camera, and relative pose data as observations, as well as robot motion and STS mode labels as actions. (5) We train policies using some or all \hl {of STS, wrist camera, and relative pose data} with behavior \hl {cloning.}}{figure.caption.2}{}}
+\newlabel{fig:system@cref}{{[figure][2][]2}{[1][1][]2}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Various human approaches to opening a cabinet. The ``Press" approach on the right requires far less arm rotation, but also generates relative motion between the knob and the hand, motivating the use of high-resolution tactile sensing to replicate.}}{2}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:grasp_press}{{3}{2}{\hl {Various human approaches to opening a cabinet. The ``Press" approach on the right requires far less arm rotation, but also generates relative motion between the knob and the hand, motivating the use of high-resolution tactile sensing to replicate.}}{figure.caption.3}{}}
+\newlabel{fig:grasp_press@cref}{{[figure][3][]3}{[1][2][]2}}
+\citation{hoganImpedanceControlApproach1984}
+\citation{sicilianoForceControl2009}
+\citation{raibertHybridPositionForce1981}
+\citation{yuanGelSightHighResolutionRobot2017,padmanabhaOmniTactMultiDirectionalHighResolution2020,maDenseTactileForce2019}
+\citation{yamaguchiImplementingTactileBehaviors2017}
+\citation{hoganSeeingYourSkin2020}
+\citation{yuanTactileMeasurementGelSight2014,maDenseTactileForce2019,kimUVtacSwitchableUV2022}
+\citation{jilaniTactileRecoveryShape2024}
+\citation{bainFrameworkBehaviouralCloning1996}
+\citation{abbeelApprenticeshipLearningInverse2004}
+\citation{ablettSeeingAllAngles2021,mandlekarWhatMattersLearning2021,zhangDeepImitationLearning2018}
+\citation{ablettLearningGuidedPlay2023,changImitationLearningObservation2023,orsiniWhatMattersAdversarial2021}
+\citation{billardLearningHumans2016}
+\citation{ablettSeeingAllAngles2021,liImmersiveDemonstrationsAre2023}
+\citation{pervezNovelLearningDemonstration2017,fischerComparisonTypesRobot2016,akgunRobotLearningDemonstration2011}
+\citation{leeLearningForcebasedManipulation2015,abu-dakkaForcebasedVariableImpedance2018}
+\citation{kormushevImitationLearningPositional2011}
+\citation{chebotarLearningRobotTactile2014,limoyoLearningSequentialLatent2023}
+\citation{hansenVisuotactileRLLearningMultimodal2022}
+\citation{huangRobotLearningDemonstration2020,liSeeHearFeel2022}
+\citation{liSeeHearFeel2022}
+\citation{liSeeHearFeel2022}
+\citation{hoganFingerSTSCombinedProximity2022}
+\citation{hoganFingerSTSCombinedProximity2022}
+\citation{hoganImpedanceControlApproach1984}
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{3}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{II}{3}{Related Work}{section.2}{}}
+\newlabel{sec:related@cref}{{[section][2][]II}{[1][3][]3}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Methodology}{3}{section.3}\protected@file@percent }
+\newlabel{sec:method}{{III}{3}{Methodology}{section.3}{}}
+\newlabel{sec:method@cref}{{[section][3][]III}{[1][3][]3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Markov Decision Processes and Imitation Learning}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:background}{{\mbox  {III-A}}{3}{Markov Decision Processes and Imitation Learning}{subsection.3.1}{}}
+\newlabel{sec:background@cref}{{[subsection][1][3]\mbox  {III-A}}{[1][3][]3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Impedance Control}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:impedance_control_background}{{\mbox  {III-B}}{3}{Impedance Control}{subsection.3.2}{}}
+\newlabel{sec:impedance_control_background@cref}{{[subsection][2][3]\mbox  {III-B}}{[1][3][]3}}
+\newlabel{eqn:uncontrolled}{{1}{3}{Impedance Control}{equation.3.1}{}}
+\newlabel{eqn:uncontrolled@cref}{{[equation][1][]1}{[1][3][]3}}
+\citation{billardLearningHumans2016}
+\citation{billardLearningHumans2016}
+\citation{dasariRB2RoboticManipulation2021}
+\citation{dasariRB2RoboticManipulation2021,figueroaEasykinestheticrecording2023}
+\citation{villaniForceControl2016}
+\newlabel{eqn:controlled_with_smd}{{2}{4}{Impedance Control}{equation.3.2}{}}
+\newlabel{eqn:controlled_with_smd@cref}{{[equation][2][]2}{[1][3][]4}}
+\newlabel{eqn:closed_loop}{{3}{4}{Impedance Control}{equation.3.3}{}}
+\newlabel{eqn:closed_loop@cref}{{[equation][3][]3}{[1][4][]4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Data Collection with Kinesthetic Teaching}{4}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:data_collection}{{\mbox  {III-C}}{4}{Data Collection with Kinesthetic Teaching}{subsection.3.3}{}}
+\newlabel{sec:data_collection@cref}{{[subsection][3][3]\mbox  {III-C}}{[1][4][]4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Force Matching}{4}{subsection.3.4}\protected@file@percent }
+\newlabel{sec:method_force_matching}{{\mbox  {III-D}}{4}{Force Matching}{subsection.3.4}{}}
+\newlabel{sec:method_force_matching@cref}{{[subsection][4][3]\mbox  {III-D}}{[1][4][]4}}
+\newlabel{eqn:control_law_general}{{4}{4}{Force Matching}{equation.3.4}{}}
+\newlabel{eqn:control_law_general@cref}{{[equation][4][]4}{[1][4][]4}}
+\newlabel{eqn:joint_torques_control}{{5}{4}{Force Matching}{equation.3.5}{}}
+\newlabel{eqn:joint_torques_control@cref}{{[equation][5][]5}{[1][4][]4}}
+\newlabel{eqn:control_law_static}{{6}{4}{Force Matching}{equation.3.6}{}}
+\newlabel{eqn:control_law_static@cref}{{[equation][6][]6}{[1][4][]4}}
+\newlabel{eqn:control_law_joint_torques}{{7}{4}{Force Matching}{equation.3.7}{}}
+\newlabel{eqn:control_law_joint_torques@cref}{{[equation][7][]7}{[1][4][]4}}
+\newlabel{eqn:control_law_joint_torques_no_force}{{8}{4}{Force Matching}{equation.3.8}{}}
+\newlabel{eqn:control_law_joint_torques_no_force@cref}{{[equation][8][]8}{[1][4][]4}}
+\newlabel{eqn:new_desired_poses}{{9}{4}{Force Matching}{equation.3.9}{}}
+\newlabel{eqn:new_desired_poses@cref}{{[equation][9][]9}{[1][4][]4}}
+\newlabel{eqn:control_law_joint_torques_extra_term}{{10}{4}{Force Matching}{equation.3.10}{}}
+\newlabel{eqn:control_law_joint_torques_extra_term@cref}{{[equation][10][]10}{[1][4][]4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-E}}Measuring Unscaled Forces with A Tactile Sensor}{4}{subsection.3.5}\protected@file@percent }
+\newlabel{sec:method_force_measuing}{{\mbox  {III-E}}{4}{Measuring Unscaled Forces with A Tactile Sensor}{subsection.3.5}{}}
+\newlabel{sec:method_force_measuing@cref}{{[subsection][5][3]\mbox  {III-E}}{[1][4][]4}}
+\citation{yuanTactileMeasurementGelSight2014}
+\citation{opencv_library}
+\citation{jilaniTactileRecoveryShape2024}
+\citation{jilaniTactileRecoveryShape2024}
+\citation{tsaiNewTechniqueFully1989}
+\citation{limoyoSelfCalibrationMobileManipulator2018}
+\citation{jilaniTactileRecoveryShape2024}
+\citation{jilaniTactileRecoveryShape2024}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces With a human hand generating $\vec  {F}_h$ and $\vec  {\tau }_h$, wrenches measured at the wrist ($\vec  {F}_w, \vec  {\tau }_w$) via typical force-torque sensing modalities cannot isolate $\vec  {F}_d$, as required for the force matching procedure outlined in \cref  {sec:method_force_matching}. This notation applies only to this figure.}}{5}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:fbd}{{4}{5}{\hl {With a human hand generating $\vec {F}_h$ and $\vec {\tau }_h$, wrenches measured at the wrist ($\vec {F}_w, \vec {\tau }_w$) via typical force-torque sensing modalities cannot isolate $\vec {F}_d$, as required for the force matching procedure outlined in \cref {sec:method_force_matching}. This notation applies only to this figure.}}{figure.caption.4}{}}
+\newlabel{fig:fbd@cref}{{[figure][4][]4}{[1][4][]5}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-F}}Tactile Force Matching via Calibration}{5}{subsection.3.6}\protected@file@percent }
+\newlabel{sec:signal_proportional_to_force}{{\mbox  {III-F}}{5}{Tactile Force Matching via Calibration}{subsection.3.6}{}}
+\newlabel{sec:signal_proportional_to_force@cref}{{[subsection][6][3]\mbox  {III-F}}{[1][5][]5}}
+\newlabel{eqn:force_linear_relationship}{{11}{5}{Tactile Force Matching via Calibration}{equation.3.11}{}}
+\newlabel{eqn:force_linear_relationship@cref}{{[equation][11][]11}{[1][5][]5}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Example raw images along with corresponding marker displacements, inferred depths \cite  {jilaniTactileRecoveryShape2024}, and $e_z$ and $\tilde  {\mathcal  {F}}_z$ values, along with the piecewise linear relationship between $e_z$ and $\tilde  {\mathcal  {F}}_z$. See supplementary materials for corresponding video.}}{5}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:calibration_normal_example}{{5}{5}{Example raw images \hl {along with corresponding marker displacements, inferred depths \cite {jilaniTactileRecoveryShape2024}, and $e_z$ and $\Tilde {\mathcal {F}}_z$ values}, along with the piecewise linear relationship between $e_z$ and $\Tilde {\mathcal {F}}_z$. See supplementary materials for corresponding video}{figure.caption.5}{}}
+\newlabel{fig:calibration_normal_example@cref}{{[figure][5][]5}{[1][5][]5}}
+\citation{yuanTactileMeasurementGelSight2014,maDenseTactileForce2019}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Our robot and sensor setup for \texttt  {FlatHandleOpen} and \texttt  {GlassKnobOpen}, showing example sensor data and a zoomed in view of STS and the handle/knob. Note that the glass knob on the top door is not used for experiments.}}{6}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:env_robot_sensor_labels}{{6}{6}{Our robot and sensor setup for \texttt {FlatHandleOpen} and \texttt {GlassKnobOpen}, showing example sensor data and a zoomed in view of STS and the handle/knob. \hl {Note that the glass knob on the top door is not used for experiments.}}{figure.caption.6}{}}
+\newlabel{fig:env_robot_sensor_labels@cref}{{[figure][6][]6}{[1][5][]6}}
+\newlabel{eqn:new_desired_poses_actual}{{12}{6}{Tactile Force Matching via Calibration}{equation.3.12}{}}
+\newlabel{eqn:new_desired_poses_actual@cref}{{[equation][12][]12}{[1][5][]6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-G}}STS Sensor Mode Labelling}{6}{subsection.3.7}\protected@file@percent }
+\newlabel{sec:method_mode_labelling}{{\mbox  {III-G}}{6}{STS Sensor Mode Labelling}{subsection.3.7}{}}
+\newlabel{sec:method_mode_labelling@cref}{{[subsection][7][3]\mbox  {III-G}}{[1][6][]6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-H}}Policy Training}{6}{subsection.3.8}\protected@file@percent }
+\newlabel{sec:method_policy_training}{{\mbox  {III-H}}{6}{Policy Training}{subsection.3.8}{}}
+\newlabel{sec:method_policy_training@cref}{{[subsection][8][3]\mbox  {III-H}}{[1][6][]6}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Experiments}{6}{section.4}\protected@file@percent }
+\newlabel{sec:experiments}{{IV}{6}{Experiments}{section.4}{}}
+\newlabel{sec:experiments@cref}{{[section][4][]IV}{[1][6][]6}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Environment and Task Parameters}{6}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:env_task_params}{{\mbox  {IV-A}}{6}{Environment and Task Parameters}{subsection.4.1}{}}
+\newlabel{sec:env_task_params@cref}{{[subsection][1][4]\mbox  {IV-A}}{[1][6][]6}}
+\citation{Polymetis2021}
+\citation{ablettSeeingAllAngles2021}
+\citation{hoganFingerSTSCombinedProximity2022,hoganSeeingYourSkin2020}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Wrist camera and STS data for two replayed demonstration trajectories per task (see \cref  {fig:env_robot_example_trajectories} for corresponding examples showing the full scene). Notable features are differences in initial observations due to randomized initial poses, the change in appearance before and after the STS mode switches, the informative nature of the STS data compared with the wrist camera, and the amount of slip between the handle/knob and the sensor throughout each trajectory.}}{7}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:env_example_sensor_data}{{7}{7}{Wrist camera and STS data for two replayed demonstration trajectories per task (see \cref {fig:env_robot_example_trajectories} for corresponding examples showing the full scene). Notable features are differences in initial observations due to randomized initial poses, the change in appearance before and after the STS mode switches, the informative nature of the STS data compared with the wrist camera, and the amount of slip between the handle/knob and the sensor throughout each trajectory}{figure.caption.7}{}}
+\newlabel{fig:env_example_sensor_data@cref}{{[figure][7][]7}{[1][6][]7}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces A front view of our finger-STS sensor in visual mode (left) and tactile mode (right), mounted on a Franka Emika Panda gripper.}}{7}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:sts_on_off}{{8}{7}{A front view of our finger-STS sensor in visual mode (left) and tactile mode (right), mounted on a Franka Emika Panda gripper}{figure.caption.8}{}}
+\newlabel{fig:sts_on_off@cref}{{[figure][8][]8}{[1][6][]7}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Example trajectories for each of our four tasks, showing the motion of the robot from approach through contact.}}{7}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:env_robot_example_trajectories}{{9}{7}{Example trajectories \hl {for each of our four tasks, showing the motion of the robot from approach through contact.}}{figure.caption.9}{}}
+\newlabel{fig:env_robot_example_trajectories@cref}{{[figure][9][]9}{[1][7][]7}}
+\citation{heDeepResidualLearning2016}
+\citation{levineEndtoendTrainingDeep2016}
+\citation{mandlekarWhatMattersLearning2021,ablettLearningGuidedPlay2023}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces  Top: a raw demonstration trajectory $\tau _{x,\text  {raw}}$ (blue) as well as demonstration forces $\tau _{\tilde  {f},\text  {raw}}$ (red). Middle: a new set of desired poses that incorporate force matching $\tau ^d_{x,\text  {rep}}$ (green), the new set of replayed poses $\tau _{x,\text  {rep}}$ given $\tau ^d_{x,\text  {rep}}$ (blue), and the actual forces with the modified trajectory $\tau _{\tilde  {f},\text  {rep}}$ (red). Bottom: a set of desired and actual poses, along with resulting forces, that use $\tau _{x,\text  {raw}}$ directly (i.e., \textit  {without} force matching), while ignoring $\tau _{\tilde  {f},\text  {raw}}$, to generate a replay (green, blue, and red, respectively). }}{8}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:fm_with_without}{{10}{8}{\hl {Top: a raw demonstration trajectory $\tau _{x,\text {raw}}$ (blue) as well as demonstration forces $\tau _{\Tilde {f},\text {raw}}$ (red). Middle: a new set of desired poses that incorporate force matching $\tau ^d_{x,\text {rep}}$ (green), the new set of replayed poses $\tau _{x,\text {rep}}$ given $\tau ^d_{x,\text {rep}}$ (blue), and the actual forces with the modified trajectory $\tau _{\Tilde {f},\text {rep}}$ (red). Bottom: a set of desired and actual poses, along with resulting forces, that use $\tau _{x,\text {raw}}$ directly (i.e., \textit {without} force matching), while ignoring $\tau _{\Tilde {f},\text {raw}}$, to generate a replay (green, blue, and red, respectively). }}{figure.caption.10}{}}
+\newlabel{fig:fm_with_without@cref}{{[figure][10][]10}{[1][7][]8}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Imitation Learning and Training Parameters}{8}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:il_training_parameters}{{\mbox  {IV-B}}{8}{Imitation Learning and Training Parameters}{subsection.4.2}{}}
+\newlabel{sec:il_training_parameters@cref}{{[subsection][2][4]\mbox  {IV-B}}{[1][7][]8}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Performance results with and without each of the three novel additions presented in this work: force matching, STS mode switching, and STS as a policy input. There is a clear benefit across all tasks, with greater benefit for each of the \texttt  {GlassKnob} tasks. For this and the following figures, the average across all tasks is shown in bold on the left and black lines indicate standard deviation of seeds.}}{8}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:perf_system}{{11}{8}{Performance results \hl {with and without each of the three novel additions presented in this work:} force matching, STS mode switching, and STS as a policy input. There is a clear benefit across all tasks, with greater benefit for each of the \texttt {GlassKnob} tasks. For this and the following figures, the average across all tasks is shown in bold on the left and black lines indicate standard deviation of seeds}{figure.caption.11}{}}
+\newlabel{fig:perf_system@cref}{{[figure][11][]11}{[1][7][]8}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}System Performance}{8}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:system_perf}{{\mbox  {IV-C}}{8}{System Performance}{subsection.4.3}{}}
+\newlabel{sec:system_perf@cref}{{[subsection][3][4]\mbox  {IV-C}}{[1][8][]8}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Force Matching Performance}{8}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:force_matching_perf}{{\mbox  {IV-D}}{8}{Force Matching Performance}{subsection.4.4}{}}
+\newlabel{sec:force_matching_perf@cref}{{[subsection][4][4]\mbox  {IV-D}}{[1][8][]8}}
+\citation{dehaanCausalConfusionImitation2019}
+\newlabel{sec:force_matching_trajectory_comparison}{{\mbox  {IV-D}1}{9}{Force Matching Trajectory Comparison}{subsubsection.4.4.1}{}}
+\newlabel{sec:force_matching_trajectory_comparison@cref}{{[subsubsection][1][4,4]\mbox  {IV-D}1}{[1][9][]9}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-D}1}Force Matching Trajectory Comparison}{9}{subsubsection.4.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Performance results showing the effect of excluding force matching, while keeping mode switching and the STS as a policy input in both cases. Force matching improves performance in all tasks, with particularly large gains for \texttt  {FlatHandleClose} and \texttt  {GlassKnobOpen}. }}{9}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:perf_fm}{{12}{9}{Performance results showing the effect of excluding force matching, while keeping mode switching and the STS as a policy input in both cases. Force matching improves performance in all tasks, with particularly large gains for \texttt {FlatHandleClose} and \texttt {GlassKnobOpen}}{figure.caption.12}{}}
+\newlabel{fig:perf_fm@cref}{{[figure][12][]12}{[1][8][]9}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Performance results comparing the use of mode switching with setting the STS sensor to visual-only and tactile-only. Mode switching provides a clear benefit over keeping the sensor in a single mode, but there is no obvious pattern between whether a tactile-only or visual-only sensor would be preferred without mode switching.}}{9}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:perf_ms}{{13}{9}{Performance results comparing the use of mode switching with setting the STS sensor to visual-only and tactile-only. Mode switching provides a clear benefit over keeping the sensor in a single mode, but there is no obvious pattern between whether a tactile-only or visual-only sensor would be preferred without mode switching}{figure.caption.13}{}}
+\newlabel{fig:perf_ms@cref}{{[figure][13][]13}{[1][9][]9}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}Policy STS Mode Switching Performance}{9}{subsection.4.5}\protected@file@percent }
+\newlabel{sec:policy_mode_switching_perf}{{\mbox  {IV-E}}{9}{Policy STS Mode Switching Performance}{subsection.4.5}{}}
+\newlabel{sec:policy_mode_switching_perf@cref}{{[subsection][5][4]\mbox  {IV-E}}{[1][9][]9}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Histograms of the difference between mode switch action timestep and the true first contact timestep, for both our demonstrations and our learned policies with force matching, mode switching, and all sensing modalities.}}{9}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:mode_contact_diff_histograms}{{14}{9}{Histograms of the difference between mode switch action timestep and the true first contact timestep, for both our demonstrations and our learned policies with force matching, mode switching, and all sensing modalities}{figure.caption.14}{}}
+\newlabel{fig:mode_contact_diff_histograms@cref}{{[figure][14][]14}{[1][9][]9}}
+\citation{dehaanCausalConfusionImitation2019}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Partial trajectories from the same replay in visual-only and tactile-only for all four tasks. Red boxes highlight parts of the scene (knob, handle) that are significantly clearer in the respective sensor mode. The corresponding wrist camera images are provided on the top rows for reference.}}{10}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:visual_tactile_only}{{15}{10}{\hl {Partial trajectories from the same replay in visual-only and tactile-only for all four tasks.} Red boxes highlight parts of the scene (knob, handle) that are significantly clearer \hl {in the respective sensor mode.} The corresponding wrist camera \hl {images are provided on the top rows} for reference}{figure.caption.15}{}}
+\newlabel{fig:visual_tactile_only@cref}{{[figure][15][]15}{[1][9][]10}}
+\newlabel{sec:mode_switching_timing_analysis}{{\mbox  {IV-E}1}{10}{Mode Switching Timing Analysis}{subsubsection.4.5.1}{}}
+\newlabel{sec:mode_switching_timing_analysis@cref}{{[subsubsection][1][4,5]\mbox  {IV-E}1}{[1][10][]10}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-E}1}Mode Switching Timing Analysis}{10}{subsubsection.4.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-F}}Observation Space Study}{10}{subsection.4.6}\protected@file@percent }
+\newlabel{sec:exp_obs_study}{{\mbox  {IV-F}}{10}{Observation Space Study}{subsection.4.6}{}}
+\newlabel{sec:exp_obs_study@cref}{{[subsection][6][4]\mbox  {IV-F}}{[1][10][]10}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Performance when STS data are excluded as a policy input. Force matching is still included in this case. The data from the STS clearly provide substantial benefit for learned policies. }}{10}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:wrist_vs_no_wrist}{{16}{10}{Performance when \hl {STS data are excluded} as a policy input. Force matching is still included in this case. The data from the STS clearly provide substantial benefit for learned policies}{figure.caption.16}{}}
+\newlabel{fig:wrist_vs_no_wrist@cref}{{[figure][16][]16}{[1][10][]10}}
+\citation{limoyoHeteroscedasticUncertaintyRobust2020,hansenVisuotactileRLLearningMultimodal2022,mandlekarWhatMattersLearning2021}
+\newlabel{sec:exp_relative_pose_input}{{\mbox  {IV-F}1}{11}{Contribution of Relative Pose Input}{subsubsection.4.6.1}{}}
+\newlabel{sec:exp_relative_pose_input@cref}{{[subsubsection][1][4,6]\mbox  {IV-F}1}{[1][11][]11}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-F}1}Contribution of Relative Pose Input}{11}{figure.caption.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-G}}STS-Only Policy Performance}{11}{subsection.4.7}\protected@file@percent }
+\newlabel{exp:sts_only_study}{{\mbox  {IV-G}}{11}{STS-Only Policy Performance}{subsection.4.7}{}}
+\newlabel{exp:sts_only_study@cref}{{[subsection][7][4]\mbox  {IV-G}}{[1][11][]11}}
+\newlabel{sec:policy_mode_switching_perf_sts_only}{{\mbox  {IV-G}1}{11}{Mode Switching Performance (STS-Only)}{subsubsection.4.7.1}{}}
+\newlabel{sec:policy_mode_switching_perf_sts_only@cref}{{[subsubsection][1][4,7]\mbox  {IV-G}1}{[1][11][]11}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-G}1}Mode Switching Performance (STS-Only)}{11}{figure.caption.19}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Performance results to illustrate the contribution of relative pose as a policy input. Relative pose alone is not capable of solving the tasks, but its inclusion along with each of our sensors does have a positive effect on performance. }}{11}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:rel_pose_vs_no_rel_pose}{{17}{11}{Performance results to illustrate the contribution of relative pose as a policy input. Relative pose alone is not capable of solving the tasks, but its inclusion along with each of our sensors does have a positive effect on performance}{figure.caption.17}{}}
+\newlabel{fig:rel_pose_vs_no_rel_pose@cref}{{[figure][17][]17}{[1][11][]11}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces A performance comparison of the effect of excluding the eye-in-hand wrist-mounted RGB camera data while keeping both force matching and mode switching enabled. Performance deteriorates slightly in \texttt  {FlatHandleOpen} and dramatically in \texttt  {GlassKnobClose}, but an STS-only policy does perform adequately in certain cases. }}{11}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:perf_sts_only}{{18}{11}{A performance comparison of the effect of excluding the eye-in-hand wrist-mounted RGB camera data while keeping both force matching and mode switching enabled. \hl {Performance deteriorates slightly in \texttt {FlatHandleOpen} and dramatically in \texttt {GlassKnobClose}, but an STS-only policy does perform adequately in certain cases.}}{figure.caption.18}{}}
+\newlabel{fig:perf_sts_only@cref}{{[figure][18][]18}{[1][11][]11}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-H}}Expert Data Scaling}{11}{subsection.4.8}\protected@file@percent }
+\newlabel{sec:exp_data_scaling}{{\mbox  {IV-H}}{11}{Expert Data Scaling}{subsection.4.8}{}}
+\newlabel{sec:exp_data_scaling@cref}{{[subsection][8][4]\mbox  {IV-H}}{[1][11][]11}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces An STS-only variant of the mode switching performance results shown previously in \cref  {fig:perf_ms}. A similar pattern emerges, highlighting the value of mode switching. In the STS-only case, tactile-only policies are shown to be significantly poorer than visual-only policies.}}{11}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:perf_ms_sts_only}{{19}{11}{An STS-only variant of the mode switching performance results shown previously in \cref {fig:perf_ms}. A similar pattern emerges, highlighting the value of mode switching. In the STS-only case, tactile-only policies are shown to be significantly poorer than visual-only policies}{figure.caption.19}{}}
+\newlabel{fig:perf_ms_sts_only@cref}{{[figure][19][]19}{[1][11][]11}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces A short sub-trajectory of a \texttt  {GlassKnobOpen} run showing the reaching phase with the STS sensor set to tactile-only mode. The top row shows the wrist camera view for reference, the middle row shows the (tactile) STS images, and the bottom row shows pixels that have changed since the previous timestep. The glass knob shows up faintly, explaining the surprisingly good performance of STS-only tactile-only policies in \texttt  {GlassKnobOpen} from \cref  {fig:perf_ms_sts_only}. }}{12}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:glass_knob_tactile_only_example}{{20}{12}{A short sub-trajectory of a \texttt {GlassKnobOpen} run showing the reaching phase with the STS sensor set to tactile-only \hl {mode}. The top row shows the wrist camera view for reference, the middle row shows the (tactile) STS images, and the bottom row shows pixels that have changed since the previous timestep. The glass knob shows up faintly, explaining the surprisingly good performance of STS-only tactile-only policies in \texttt {GlassKnobOpen} from \cref {fig:perf_ms_sts_only}}{figure.caption.20}{}}
+\newlabel{fig:glass_knob_tactile_only_example@cref}{{[figure][20][]20}{[1][11][]12}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-I}}Decoupling Human Forces from Contact Forces}{12}{subsection.4.9}\protected@file@percent }
+\newlabel{sec:decoupling_human_forces}{{\mbox  {IV-I}}{12}{Decoupling Human Forces from Contact Forces}{subsection.4.9}{}}
+\newlabel{sec:decoupling_human_forces@cref}{{[subsection][9][4]\mbox  {IV-I}}{[1][12][]12}}
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces Performance with varying amounts of expert data for representative configurations from our prior experiments. The shading indicates one standard deviation. All modalities show increasing performance with increasing dataset sizes, but the two modalities without STS data reach a plateau at 15 demonstrations. }}{12}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:perf_data}{{21}{12}{Performance with varying amounts of expert data for representative configurations from our prior experiments. The shading indicates one standard deviation. All modalities show increasing performance with increasing dataset sizes, but the two modalities without STS data reach a plateau at 15 demonstrations}{figure.caption.21}{}}
+\newlabel{fig:perf_data@cref}{{[figure][21][]21}{[1][11][]12}}
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces Example expert demonstrations showing measured forces (collapsed to 2-DOF) with Panda (the robot) joint-torque sensors and dynamics modelling (blue) and our own sensor (red). The top trajectory corresponds to pushing the end-effector in a circle without environmental contact, and the bottom trajectory corresponds to pushing the end-effector towards, against, and away from the door knob while fixed. Panda force readings are corrupted by human-robot interaction forces. }}{12}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:panda_ft_comp}{{22}{12}{Example expert demonstrations showing measured forces (collapsed to 2-DOF) with Panda (the robot) joint-torque sensors and dynamics modelling (blue) and our own sensor (red). The top trajectory corresponds to pushing the end-effector in a circle without environmental contact, and the bottom trajectory corresponds to pushing the end-effector towards, against, and away from the door knob while fixed. Panda force readings are corrupted by human-robot interaction forces}{figure.caption.22}{}}
+\newlabel{fig:panda_ft_comp@cref}{{[figure][22][]22}{[1][12][]12}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}Limitations}{12}{section.5}\protected@file@percent }
+\newlabel{sec:limitations}{{V}{12}{Limitations}{section.5}{}}
+\newlabel{sec:limitations@cref}{{[section][5][]V}{[1][12][]12}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusion}{12}{section.6}\protected@file@percent }
+\newlabel{sec:conclusion}{{VI}{12}{Conclusion}{section.6}{}}
+\newlabel{sec:conclusion@cref}{{[section][6][]VI}{[1][12][]12}}
+\bibstyle{IEEEtran}
+\bibdata{sts-il}
+\bibcite{chiRecentProgressTechnologies2018}{1}
+\bibcite{yuanGelSightHighResolutionRobot2017}{2}
+\bibcite{padmanabhaOmniTactMultiDirectionalHighResolution2020}{3}
+\bibcite{maDenseTactileForce2019}{4}
+\bibcite{hoganSeeingYourSkin2020}{5}
+\bibcite{hoganFingerSTSCombinedProximity2022}{6}
+\bibcite{billardLearningHumans2016}{7}
+\bibcite{ablettSeeingAllAngles2021}{8}
+\bibcite{liImmersiveDemonstrationsAre2023}{9}
+\bibcite{pervezNovelLearningDemonstration2017}{10}
+\bibcite{fischerComparisonTypesRobot2016}{11}
+\bibcite{akgunRobotLearningDemonstration2011}{12}
+\bibcite{hoganImpedanceControlApproach1984}{13}
+\bibcite{sicilianoForceControl2009}{14}
+\bibcite{raibertHybridPositionForce1981}{15}
+\bibcite{yamaguchiImplementingTactileBehaviors2017}{16}
+\bibcite{yuanTactileMeasurementGelSight2014}{17}
+\bibcite{kimUVtacSwitchableUV2022}{18}
+\bibcite{jilaniTactileRecoveryShape2024}{19}
+\bibcite{bainFrameworkBehaviouralCloning1996}{20}
+\bibcite{abbeelApprenticeshipLearningInverse2004}{21}
+\bibcite{mandlekarWhatMattersLearning2021}{22}
+\bibcite{zhangDeepImitationLearning2018}{23}
+\bibcite{ablettLearningGuidedPlay2023}{24}
+\bibcite{changImitationLearningObservation2023}{25}
+\bibcite{orsiniWhatMattersAdversarial2021}{26}
+\bibcite{leeLearningForcebasedManipulation2015}{27}
+\bibcite{abu-dakkaForcebasedVariableImpedance2018}{28}
+\bibcite{kormushevImitationLearningPositional2011}{29}
+\bibcite{chebotarLearningRobotTactile2014}{30}
+\bibcite{limoyoLearningSequentialLatent2023}{31}
+\bibcite{hansenVisuotactileRLLearningMultimodal2022}{32}
+\bibcite{huangRobotLearningDemonstration2020}{33}
+\bibcite{liSeeHearFeel2022}{34}
+\bibcite{dasariRB2RoboticManipulation2021}{35}
+\bibcite{figueroaEasykinestheticrecording2023}{36}
+\bibcite{villaniForceControl2016}{37}
+\bibcite{opencv_library}{38}
+\bibcite{tsaiNewTechniqueFully1989}{39}
+\bibcite{limoyoSelfCalibrationMobileManipulator2018}{40}
+\bibcite{Polymetis2021}{41}
+\bibcite{heDeepResidualLearning2016}{42}
+\@writefile{toc}{\contentsline {section}{References}{13}{section*.24}\protected@file@percent }
+\bibcite{levineEndtoendTrainingDeep2016}{43}
+\bibcite{dehaanCausalConfusionImitation2019}{44}
+\bibcite{limoyoHeteroscedasticUncertaintyRobust2020}{45}
+\@writefile{toc}{\contentsline {section}{Biographies}{14}{IEEEbiography.0}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Trevor Ablett}{14}{IEEEbiography.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Oliver Limoyo}{14}{IEEEbiography.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Adam Sigal}{14}{IEEEbiography.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Affan Jilani}{14}{IEEEbiography.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Jonathan Kelly}{14}{IEEEbiography.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Kaleem Siddiqi}{14}{IEEEbiography.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Francois Hogan}{14}{IEEEbiography.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{Gregory Dudek}{14}{IEEEbiography.8}\protected@file@percent }
+\gdef \@abspage@last{14}

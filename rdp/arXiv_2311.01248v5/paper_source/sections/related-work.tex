@@ -1,0 +1,30 @@
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Impedance Control.} Impedance control is an approach to robotic control in which force and position are related by \hl{the dynamics of} a theoretical mass-spring-damper \hl{system \cite{hoganImpedanceControlApproach1984}.}
+Impedance control can be easier to employ in robotic manipulation than \hl{standard} force control \cite{sicilianoForceControl2009} because \hl{it allows for position control} and because the contact dynamics between the robot and the environment are often difficult to model.
+\hl{It is not possible to apply} desired forces in this scheme, and hybrid position/force control must be used \hl{instead \cite{raibertHybridPositionForce1981}.}
+
+\textbf{Visuotactile Sensors.} The development of gel-based optical tactile sensors has led to a range of research \hl{on tactile} feedback \cite{yuanGelSightHighResolutionRobot2017, padmanabhaOmniTactMultiDirectionalHighResolution2020, maDenseTactileForce2019}.
+\hl{Using} a semi-transparent polymer on top of these sensors allows for both visual and tactile sensing \cite{yamaguchiImplementingTactileBehaviors2017}, and is further improved through the addition of controllable lighting \cite{hoganSeeingYourSkin2020}.
+These sensors can be used to \hl{map normal and shear forces to displacements by tracking printed dots embedded in the sensor membrane \cite{yuanTactileMeasurementGelSight2014, maDenseTactileForce2019, kimUVtacSwitchableUV2022}.}
+\hl{In this work, we determine the approximate applied wrench based on tracked marker motion.
+For example, in the $z$ dimension, we use the average surface depth change, using an algorithm that estimates the depth via dot displacement \cite{jilaniTactileRecoveryShape2024}.}
+
+\textbf{Imitation Learning.} Imitation learning (IL) is an approach for training a control policy given a set of expert demonstrations of the desired behaviour.
+IL can generally be separated into methods based on behavioural cloning \cite{bainFrameworkBehaviouralCloning1996}, in which supervised learning is carried out on the expert demonstration set, or inverse reinforcement learning \cite{abbeelApprenticeshipLearningInverse2004}, where the expert's reward function is inferred from the demonstration set.
+Both behavioural cloning \cite{ablettSeeingAllAngles2021, mandlekarWhatMattersLearning2021, zhangDeepImitationLearning2018} and inverse reinforcement learning \cite{ablettLearningGuidedPlay2023, changImitationLearningObservation2023, orsiniWhatMattersAdversarial2021} have been used successfully for many robotic manipulation tasks.
+Recent applications tend to avoid the use of kinesthetic teaching \cite{billardLearningHumans2016} in favour of teleoperation, despite the ability of the former to provide a degree of haptic feedback to the demonstrator.
+Teleoperation requires a proxy system to provide haptic feedback \cite{ablettSeeingAllAngles2021, liImmersiveDemonstrationsAre2023} that may be inaccurate or expensive.
+Although we do not compare teleoperation to kinesthetic teaching in our research, previous work has shown kinesthetic teaching to be preferred for many tasks for its ease of use and speed of demonstration \cite{pervezNovelLearningDemonstration2017, fischerComparisonTypesRobot2016, akgunRobotLearningDemonstration2011}.
+
+Prior work that combines kinesthetic teaching with force profile reproduction \hl{does not externally measure forces \cite{leeLearningForcebasedManipulation2015, abu-dakkaForcebasedVariableImpedance2018}, or} requires one demonstration for positions and a separate demonstration for forces \cite{kormushevImitationLearningPositional2011},  which can be inconvenient and difficult to provide.
+\hl{In our work, a single demonstration provides both the desired poses and forces.}
+
+
+\textbf{Visuotactile Sensing and Robotic Manipulation.} 
+Learning-based manipulation has benefited from the use of \hl{force-torque} sensing \cite{chebotarLearningRobotTactile2014, limoyoLearningSequentialLatent2023}, and \hl{visuotactile} sensing for both reinforcement learning \cite{hansenVisuotactileRLLearningMultimodal2022} and imitation learning \cite{huangRobotLearningDemonstration2020, liSeeHearFeel2022}.
+Our learning architecture is similar to \cite{liSeeHearFeel2022}, in which \hl{tactile and visual} data are \hl{fed to a single neural network that is trained with behavioural cloning.}
+In \cite{liSeeHearFeel2022}, demonstrations are \hl{generated} primarily with \hl{task-specific scripts, while we use kinesthetic teaching} without any task-based assumptions or scripted policies.
+\hl{Our work is closely related to \cite{hoganFingerSTSCombinedProximity2022}, in which a multimodal tactile sensor is used to complete a bead-maze task with a robotic manipulator.
+Unlike \cite{hoganFingerSTSCombinedProximity2022}, we learn a single, unified policy for motion and sensor mode-switching instead of relying on two separate, hand-crafted policies.}

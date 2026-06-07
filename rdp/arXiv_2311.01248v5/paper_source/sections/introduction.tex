@@ -1,0 +1,83 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\hl{The conventional approach to manipulating articulated objects such as doors and drawers with robots relies on  a firm, stable grasp of the handle followed by a large arm motion to complete the opening/closing task.
+In contrast, humans are capable of opening and closing doors with minimal arm motions,  by relaxing their grasp on the handle and allowing for relative motion between their fingers and the handle (see \cref{fig:grasp_press}).
+This paper aims to learn robot policies for door opening that are more in line with human manipulation, by leveraging high-resolution visual and tactile feedback to control the contact interactions between the robot end-effector and the handle.}
+
+Optical tactile sensors \cite{chiRecentProgressTechnologies2018} combine a gel-based material with an internal camera to yield rich tactile information \cite{yuanGelSightHighResolutionRobot2017} and are able to provide the feedback needed for dexterous manipulation \cite{padmanabhaOmniTactMultiDirectionalHighResolution2020, maDenseTactileForce2019}.
+A recently-introduced see-through-your-skin (STS) multimodal optical sensor variant combines visual sensing with tactile sensing by leveraging a transparent membrane and controllable lighting \cite{hoganSeeingYourSkin2020, hoganFingerSTSCombinedProximity2022}.
+This sensor enables perception of the full interaction, from approach, through initial contact, to grasping and pulling or pushing.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figs/sts_switch_example/sts_switch_example_100dpi.png}
+    \caption{Our STS sensor before and during contact \hl{(right column)} with a cabinet knob \hl{(middle column)} during a door opening task \hl{(left column)}.
+    \hl{In \textit{visual} mode, the camera sees through the gel membrane, allowing the knob to be found,} while \textit{tactile} mode provides contact-based feedback, via gel deformation and resultant dot displacement, upon initial contact and during opening.
+    Red circles highlight the knob in the sensor view.}
+    \label{fig:ex_sts}
+    \vspace{-3mm}
+\end{figure}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/system/system_tro_100dpi_rebuttal_nosub.png}
+    \caption{Visual representations of each component of our system:
+    (1) Raw\hl{, human} demonstrations are \hl{generated} via kinesthetic teaching. 
+    (2) During the demonstration, an STS sensor in tactile mode allows us to read a \hl{four dimensions of an unscaled wrench in $x$, $y$, $z$, and rotationally about $z$.}
+    (3) \hl{For each timestep $t$ from the demonstration trajectory from (1), each raw demonstration pose $\Vector{x}_{\text{raw},t}$ uses the linear calibration parameters $\Mat{A}$ and $\Vector{b}$ (relating unscaled $\tilde{\Force}$ from (2) to control error $\Vector{e}$) and the measured wrench $\tilde{\Force}_{\text{raw},t}$ from (2) to generate a \textit{force-matched} replay pose $\Vector{x}^d_{\text{rep},t}$}.
+    (4) The new, modified replay poses are used to replay the demonstration while a human provides an STS mode switch label.
+    These replayed, force-matched demonstrations are stored in an expert dataset containing STS, wrist camera, and relative pose data as observations, as well as robot motion and STS mode labels as actions.
+    (5) We train policies using some or all \hl{of STS, wrist camera, and relative pose data} with behavior \hl{cloning.}}
+    \label{fig:system}
+    \vspace{-.3cm}
+\end{figure*}
+
+\hl{In this paper, we investigate how to leverage visuotactile sensing for imitation learning (IL) on a real robotic platform for contact-rich manipulation tasks.
+We focus on the tasks of opening and closing cabinet doors with challenging handle geometries (e.g., flat and spherical knobs) that are difficult to grasp with a parallel jaw gripper and that require fine motor control and tactile feedback.}
+We complete these tasks with a 7-DOF robotic system that integrates a \hl{single} robotic finger outfitted with \hl{an STS} visuotactile sensor (see \cref{fig:ex_sts}), evaluating on four tasks in total.
+
+Human-based expert demonstrations for IL can be \hl{generated} in a variety of ways, though most methods fall generally into the kinesthetic teaching (in which a person directly moves and pushes the arm to complete a task) or teleoperation (in which a person remotely controls the robot through a secondary apparatus) categories \cite{billardLearningHumans2016}.
+While neither method is the definitive choice in all cases, kinesthetic teaching offers two specific, major advantages over teleoperation: 1) a degree of haptic feedback is provided to the demonstrator, since they indirectly feel contact between the end-effector and the environment (similar to tactile feedback that humans feel during tool use), and 2) no extra devices beyond the arm itself are required.
+\hl{Teleoperation} requires a proxy \hl{(i.e., a separate sensor, actuator and system) to provide a substitute for true haptic feedback} \cite{ablettSeeingAllAngles2021, liImmersiveDemonstrationsAre2023}, and can be costly \hl{or} inaccurate.
+Additionally, prior work has found that kinesthetic teaching is preferred over teleoperation for its ease of use and speed of providing demonstrations \cite{pervezNovelLearningDemonstration2017, fischerComparisonTypesRobot2016, akgunRobotLearningDemonstration2011}.
+
+\begin{figure}[b]
+    \ifhighlight
+        \captionsetup{labelfont={color=blue}}
+    \fi
+    \vspace{-5mm}
+    \centering
+    \begin{subfigure}[t]{0.4\columnwidth}
+        \includegraphics[width=\textwidth]{figs/grasp_press/grasp_500dpi.png}
+        \caption{\hl{\textbf{Grasp and rotate.}}}
+    \end{subfigure}
+    \quad
+    \begin{subfigure}[t]{0.4\columnwidth}
+        \includegraphics[width=\textwidth]{figs/grasp_press/press_500dpi.png}
+        \caption{\hl{\textbf{Press and pull.}}}
+    \end{subfigure}
+    \caption{\hl{Various human approaches to opening a cabinet.
+    The ``Press" approach on the right requires far less arm rotation, but also generates relative motion between the knob and the hand, motivating the use of high-resolution tactile sensing to replicate.}}
+    \label{fig:grasp_press}
+\end{figure}
+
+Unfortunately, kinesthetic teaching methods typically only measure \hl{robot} motion, without considering the \hl{robot-environment contact force (and torque)}.
+To match the force profile\footnote{
+\hl{We refer to forces in this section, but the method also applies to wrenches.
+When necessary, we specify individual dimensions of force and torque.}
+}
+\hl{of the demonstration}, we require a means of measuring \hl{robot-environment forces}, in addition to a mechanism for reproducing those forces.
+Our first contribution is a \textit{tactile force matching} method that uses the readings from an STS sensor to modify the poses recorded from kinesthetic teaching.
+Our method generates \hl{a new trajectory that,} when used as input to a Cartesian impedance controller, recovers the recorded forces \textit{and} poses to generate a \textit{force-matched replay} (see steps 2, 3 and 4 from \hl{\cref{fig:system}).}
+\hl{Assuming a linear relationship between surface deformation and force, we measure approximate force in $x$, $y$, $z$, and torque ${\tau}_z$ using tracked dot motion.}
+This affords multiple advantages compared with typical approaches to force-torque sensing: (i) standard methods for measuring robot-environment force are corrupted by human-robot force (see \cref{fig:fbd}), (ii) an STS is an order of magnitude less expensive than a similarly-mounted force-torque sensor, and (iii) the STS can be additionally used, in both visual and tactile modes, to provide \hl{raw sensor data} for learning policies.
+
+To take advantage of both visual and tactile modes of an STS sensor, a method is required to decide when to switch modes.
+Previous work \cite{hoganFingerSTSCombinedProximity2022} accomplished this using \hl{known object information and a hand-crafted rule.
+Our second contribution is a novel method for switching between the visual and tactile modes of an STS sensor.}
+We include mode switching as a policy output, allowing the \hl{human} to set the sensor mode during the demonstration \hl{replay}, which acts as a label for the expert dataset (see step 4 of \cref{fig:system}).
+We find that this approach effectively learns to switch the sensor at the point of contact, \hl{significantly improving policy performance compared with single-mode sensing.}
+\hl{Our third contribution} is an extensive experimental \hl{evaluation of the} benefits of including STS visual and tactile data (depending on the active mode) as inputs to a multimodal control policy. 
+We compare the use of an STS sensor (both with and without mode switching) with the use of an eye-in-hand camera.
+Together, our contributions significantly improve performance on contact-rich manipulation tasks by leveraging an STS sensor.

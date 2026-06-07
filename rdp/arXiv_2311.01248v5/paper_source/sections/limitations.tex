@@ -1,0 +1,8 @@
+\section{Limitations}
+\label{sec:limitations}
+
+In this section, we discuss some limitations of our work.
+Although we used a single sensor for all of our experiments, the gel-based contact surface of the STS physically degrades over time.
+This limitation partially motivates the use of learned models for gel-based sensors; if sensor data changes marginally due to degradation, a practitioner can simply add more data to the dataset and retrain the policy.
+As well, the STS incorporates a standard camera, so policies trained on its data are susceptible to the same problems as other visual data paired with neural networks, such as overfitting to specific lighting conditions.
+Finally, our force-matched replayed demonstrations still occasionally fail because both our method for measuring forces as well as our Cartesian impedance controller can suffer from accuracy issues, but both of these limitations can be improved with further tuning.

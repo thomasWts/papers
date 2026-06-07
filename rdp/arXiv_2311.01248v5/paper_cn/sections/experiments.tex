@@ -1,0 +1,316 @@
+\section{实验}\label{sec:experiments}
+
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=.95\textwidth]{figs/env_examples/env_example_sensor_data_50dpi.png}
+\caption{每个任务的两个重播演示轨迹的腕式摄像头和 STS 数据（有关显示完整场景的相应示例，请参阅\cref{fig:env_robot_example_trajectories}）。
+    值得注意的特征是由于随机初始位姿而导致的初始观察差异、STS 模式切换前后的外观变化、STS 数据与腕式摄像头相比的信息性质，以及每个轨迹中手柄/旋钮与传感器之间的滑动量。}    \label{fig:env_example_sensor_data}
+    \vspace{-.3cm}
+\end{figure*}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/sts_on_off/sts_on_off.png}
+\caption{我们的手指 STS 传感器在视觉模式（左）和触觉模式（右）下的前视图，安装在 Franka Emika Panda 夹具上。}    \label{fig:sts_on_off}
+\end{figure}
+
+我们的实验问题如下。
+\begin{enumerate}
+    \item 力匹配和策略模式切换对于动觉教学模仿学习有什么好处？
+    \item 透明视觉触觉传感器 (STS) 是我们门操作任务所需的策略输入，还是腕部安装的手眼摄像头就足够了？
+    \item 单独的 STS 传感器（即没有其他外部传感器）能否提供足够的视觉和触觉信息来成功完成我们的门操作任务，如果是这样，包括模式切换是否有好处？
+\end{enumerate}
+在\cref{sec:env_task_params}中，我们描述了我们的实验环境和任务参数。
+接下来，我们在\cref{sec:system_perf}中报告整个系统的性能结果，在\cref{sec:force_matching_perf}中报告使用力匹配的好处，在\cref{sec:policy_mode_switching_perf}中报告我们的策略模式切换输出的好处。
+我们遵循第 \cref{sec:exp_obs_study} 中的我们的观测空间研究的详细信息（即，仅使用手眼相机是否可能取得成功）。
+然后，我们仅在\cref{exp:sts_only_study}中给出使用STS数据的训练和测试策略的结果。
+最后，我们在\cref{sec:exp_data_scaling}.中检查专家数据缩放
+\subsection{环境和任务参数}\label{sec:env_task_params}
+
+我们研究柜门的打开和关闭，使用一扇带有扁平金属把手的门和一扇带有球形玻璃旋钮的门（参见\cref{fig:env_robot_sensor_labels}），为我们提供了四项实验任务，以下分别称为\texttt{FlatHandleOpen}、\texttt{FlatHandleClose}、\texttt{GlassKnobOpen}和\texttt{GlassKnobClose}。
+所有任务都包括初始到达/接近组件（参见\cref{fig:env_robot_sensor_labels}、\cref{fig:env_robot_example_trajectories}和\cref{fig:env_example_sensor_data}），其中机器人相对于旋钮或手柄的初始位姿是随机化的。
+请参阅\cref{fig:env_example_sensor_data}，了解整个演示过程中手指和旋钮/手柄之间连续滑动的视觉示例。
+如果门在给定的时间内完全打开，则认为开门任务成功。
+如果门在没有“砰”地关上的情况下关闭，则认为关门任务成功：如果在门关闭之前手指完全从旋钮或把手上滑落，则弹簧铰链会导致门大声地关上。
+无论哪种情况，都会发生故障，因为在运动完成之前手指失去了与手柄或旋钮的接触。 %
+我们的机器人平台是 Franka Emika Panda，我们使用 Polymetis \cite{Polymetis2021} 附带的默认控制器作为我们的笛卡尔阻抗控制器。
+对于所有任务，在每集开始时，末端执行器框架的初始姿态被随机化为自由空间中 3 cm $\times$ 3 cm $\times$ 3 cm 立方体内，绕全局 $z$ 轴（朝上）的旋转随机在 $-0.15$ 和 $+0.15$ 弧度之间。
+我们的训练数据可以包括腕式摄像头 212 $\times$ 120 像素 RGB 图像、原始 212 $\times$ 120 STS 图像（视觉或触觉模式）以及当前和之前的相对末端执行器位姿（位置、四元数）。
+在这项工作中，通过\textit{相对位姿}，我们的意思是，对于每个情节，初始位姿设置为$\Vector{0,0,0,0,0,0,1}$，尽管\textit{全局位姿}对于每个情节都是随机的，如前所述。
+最后，我们的动作空间由末端执行器框架中的 6 自由度相对位置变化组成。
+这些选择旨在模拟使用现有策略执行近似范围的情况，并且各片段之间的全局姿态信息不一致，这在移动操纵中经常出现这种情况\cite{ablettSeeingAllAngles2021}.
+
+\begin{figure}[!b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=\columnwidth]{figs/env_examples/env_robot_example_trajectories_96dpi.png}
+\caption{示例轨迹对于我们的四项任务中的每一项，显示了机器人从接近到接触的运动。}    \label{fig:env_robot_example_trajectories}
+\end{figure}
+
+我们的传感器基于\cite{hoganFingerSTSCombinedProximity2022,hoganSeeingYourSkin2020}中描述的传感器，但尺寸更小。
+手指外壳采用 3D 打印并安装在 Franka Emika Panda 夹具上。
+由于传感器顶层的脆弱性，特别是在受到大剪切力时，我们使用具有该顶层的传感器以及完全去除的半反射涂料。
+传感器的 LED 值和相机参数使用简单工具来设置，以优化视觉模式下的场景可见性和触觉模式下的标记可见性。
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{figs/force_matching/with_without_new.pdf}
+\caption{
+    顶部：原始演示轨迹$\tau_{x,\text{raw}}$（蓝色）以及演示力量$\tau_{\Tilde{f},\text{raw}}$（红色）。
+    中：一组新的期望位姿，其中包含力匹配$\tau^d_{x,\text{rep}}$（绿色），给定$\tau^d_{x,\text{rep}}$的新一组重放位姿$\tau_{x,\text{rep}}$（蓝色），以及具有修改后的轨迹$\tau_{\Tilde{f},\text{rep}}$（红色）的实际力。
+    底部：一组期望的和实际的位姿，以及由此产生的力，直接使用$\tau_{x,\text{raw}}$（即\textit{没有}力匹配），同时忽略$\tau_{\Tilde{f},\text{raw}}$，生成重播（分别为绿色、蓝色和红色）。
+    }    \label{fig:fm_with_without}
+    \vspace{-.3cm}
+\end{figure*}
+
+如第 \cref{sec:method_force_measuing} 中详述，简短的校准程序使我们能够求解第 \cref{eqn:new_desired_poses_actual} 中的参数。
+该过程实际上需要大约七分钟，并且是完全自主的。
+我们使用玻璃旋钮作为校准对象，并将末端执行器的所需位姿向玻璃旋钮移动 3.5 厘米，同时以 1 毫米的增量移动，每个轨迹从距离旋钮 1 毫米到 3 毫米之间开始。
+在与旋钮初次接触后，我们还通过横向移动 1 厘米来产生剪切力，并通过旋转移动 1 弧度来产生扭矩。
+\subsection{模仿学习和训练参数}\label{sec:il_training_parameters}
+
+\begin{figure}[!b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/sys_perf_leg_und.pdf}
+\caption{性能结果有或没有本工作中提出的三个新颖添加中的每一个：力匹配、STS 模式切换和 STS 作为策略输入。
+    所有任务都有明显的好处，其中每项 \texttt{GlassKnob} 任务的好处更大。
+    对于此图和下图，所有任务的平均值在左侧以粗体显示，黑线表示种子的标准偏差。}    \label{fig:perf_system}
+\end{figure}
+
+一旦机器人超过了最小初始运动阈值0.5毫米，就会以10 Hz收集动觉教学数据。
+动觉演示完成后，机器人将重置为相同的初始（全局）位姿，并重播演示有或没有力匹配，以及有或没有人类提供模式切换标签。
+我们为每项任务收集了 20 个由人类专家进行的原始动觉教学演示（总共 80 个）。
+通过这些演示，我们以各种配置完成重放轨迹（在\cref{sec:force_matching_perf,sec:policy_mode_switching_perf,sec:exp_data_scaling}中进行了描述，具体取决于正在测试的算法。
+对于每种配置，我们使用三种不同的随机种子训练策略，并完成 10 个测试集 每个 种子。
+我们使用 Adam 优化器和 0.0003 的学习率在 PyTorch 中训练我们的策略，在训练过程中将学习率减半。
+我们使用在 ImageNet 上预训练的 ResNet-18 \cite{heDeepResidualLearning2016} 架构，并以空间 soft-argmax \cite{levineEndtoendTrainingDeep2016} 结尾的图像数据，以及相对位姿数据的小型全连接网络。
+每种模态的特征被连接起来，并通过另一个小型全连接网络，然后输出我们的七维动作：相对位置变化、作为旋转向量的方向变化和 STS 模式。
+所有层都使用 ReLU 非线性。
+我们使用 0.1 的权重衰减来训练每个策略 20k 梯度步骤，以避免过度拟合，因为与早期停止\cite{mandlekarWhatMattersLearning2021,ablettLearningGuidedPlay2023}相比，这已被证明可以改善行为克隆结果。
+\subsection{系统性能}\label{sec:system_perf}
+
+我们评估了将力量匹配、模式切换作为策略输出以及 STS 数据作为策略输入的好处，方法是训练具有所有这三项附加功能的策略以及没有其中任何一项的策略，并比较它们的成功率。
+如\cref{sec:il_training_parameters}中所述，我们为每个任务训练三个种子，每个种子 10 个测试集，即每个任务和配置 30 个集，每个配置总共 120 个测试集。
+\cref{fig:perf_system} 中对每个单独任务以及所有任务的总体平均值进行了可视化比较。
+添加这三项内容后，与不包含这三项内容的基线相比，平均绝对跨任务性能提高了 64.2\%，这表明了明显的优势。
+还存在与任务相关的相关性，其中 \texttt{FlatHandle} 任务的平均改进为 46.7\%，而 \texttt{GlassKnob} 任务的平均改进为 81.7\%。
+其余部分分别消除了这些添加内容，以更好地理解每个组件的贡献。
+\subsection{力匹配性能}\label{sec:force_matching_perf}
+
+\begin{figure}[b]
+    \vspace{-.4cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/fm_perf_leg_und.pdf}
+\caption{性能结果显示排除力匹配的效果，同时在两种情况下保持模式切换和 STS 作为策略输入。 
+    力匹配可提高所有任务的性能，其中 \texttt{FlatHandleClose} 和 \texttt{GlassKnobOpen} 的增益特别大。
+    }    \label{fig:perf_fm}
+\end{figure}
+
+为了评估力匹配的好处，我们在有和没有力匹配的情况下完成了原始专家数据集的回放，并比较了它们的性能。
+为了隔离力匹配的好处，并减少包含或排除策略模式切换的影响，我们在两种配置中都包含策略模式切换。
+我们还在两者中包含了所有三种传感模式（腕式手眼 RGB 图像、STS 图像和相对位置）。
+这些测试的结果显示在\cref{fig:perf_fm}中。
+力匹配带来的平均绝对跨任务性能提升为 62.5\%，尽管某些任务的性能增益比其他任务更大。
+一个值得注意的例子是两个 \texttt{GlassKnob} 任务的增益之间的差异：\texttt{GlassKnobOpen} 策略在没有力匹配的情况下总是失败，而 \texttt{GlassKnobClose} 策略只从力匹配中看到了一点点好处。
+这可以通过大部分演示的位姿角度来部分解释。
+这可以通过大部分演示的位姿角度来部分解释。
+对于\texttt{GlassKnobOpen}任务，在与旋钮接触后，门几乎完全是通过剪切力拉动的。
+经常因力太小而导致初始接触不良，导致失败（参见\cref{fig:fm_with_without}第三列第三行）。
+相比之下，对于 \texttt{GlassKnobClose} 任务，机器人手指相对于旋钮的角度可确保法向力 仍然应用于整个 轨迹的大部分区域。
+\cref{fig:perf_fm}中的力匹配结果可能与\cref{fig:perf_system}中的结果相矛盾。
+在\cref{fig:perf_fm}中，使用没有力匹配的STS数据实际上执行\textit{更糟}，对于 
+\texttt{FlatHandleClose} 和 \texttt{GlassKnobOpen}，而不是排除 STS 数据和力匹配（如 \cref{fig:perf_system} 中所示）。
+我们假设这是由于因果不匹配\cite{dehaanCausalConfusionImitation2019}：在没有力匹配的情况下生成的高度次优的演示数据可能会导致策略在没有牢固接触的情况下学习切换 STS 模式。
+这会导致策略过早启动任务的“打开”或“关闭”阶段（而不是“到达”阶段）。
+我们将对此结果的进一步调查留待未来的工作。
+\subsubsection{力匹配轨迹比较}\label{sec:force_matching_trajectory_comparison}
+
+虽然我们在\cref{sec:force_matching_perf}中的政策学习实验隐含地说明了力匹配的价值，但\cref{fig:fm_with_without}展示了在有和没有力匹配的情况下轨迹如何变化的具体例子。
+我们标记初始时间步长$t=0$，最终时间步长$t=T$，以及每个轨迹的单个代表性时间步长，还包括每个轨迹的代表性时间步长处的裁剪后的 STS 图像。
+请注意，无 FM 所需位姿（底部，绿色）与真实演示位姿（顶部，蓝色）相同，而 FM 行中所需位姿与实际位姿之间的差异导致 STS 力增加（参见\cref{eqn:new_desired_poses_actual}）。
+在所有四种情况下，无 FM 重放都会导致末端执行器从手柄或旋钮上滑落，从而导致故障。
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/ms_perf_leg_und.pdf}
+\caption{使用模式切换与将 STS 传感器设置为仅视觉和仅触觉进行比较的性能结果。 
+    与将传感器保持在单一模式相比，模式切换具有明显的优势，但是在没有模式切换的情况下，仅触觉传感器还是仅视觉传感器是否更受欢迎之间没有明显的模式。}    \label{fig:perf_ms}
+    \vspace{-.3cm}
+\end{figure}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=\columnwidth]{figs/mode_switch_contact/mode_contact_diff_histograms.pdf}
+\caption{模式切换动作时间步长和真正的首次接触时间步长之间差异的直方图，适用于我们的演示和我们通过力匹配、模式切换和所有传感方式学习的策略。}    \label{fig:mode_contact_diff_histograms}
+\end{figure}
+
+我们得出的结论是，力匹配生成的 $\tau_{x,\text{rep}}$ 和 $\tau_{\Tilde{f},\text{rep}}$ 能够更好地匹配 $\tau_{x,\text{raw}}$ 和 $\tau_{\Tilde{f},\text{raw}}$。
+虽然$\tau_{\Tilde{f},\text{rep}}$偶尔与$\tau_{\Tilde{f},\text{raw}}$不匹配，但大多数这些错误可归因于传感器读数错误（参见\cref{fig:calibration_normal_example}底部的噪音）和控制错误的组合。
+\subsection{策略STS模式切换性能}\label{sec:policy_mode_switching_perf}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=.9\textwidth]{figs/visual-tactile-comparison/visual_tactile_only_examples_tro.pdf}
+\caption{对于所有四个任务，仅视觉和仅触觉的同一重放的部分轨迹。
+    红色框突出显示了场景中明显更清晰的部分（旋钮、手柄）在相应的传感器模式下。
+    相应的腕式摄像头图像在顶行提供以供参考。}    \label{fig:visual_tactile_only}
+    \vspace{-.3cm}
+\end{figure*}
+
+
+为了更好地了解模式切换如何提高真实开门任务的性能，我们收集了有和没有模式切换的演示重播。
+具体来说，我们考虑三种配置：启用模式切换、仅触觉（传感器灯始终打开）和仅视觉（传感器灯始终关闭）。
+鉴于包括力匹配的好处（如\cref{sec:force_matching_perf}中所示）并隔离模式切换的好处，我们在所有三种配置中都包括了力匹配。
+我们还包括所有三种传感模式。 
+我们的结果显示在\cref{fig:perf_ms}中，使用与\cref{sec:il_training_parameters}中描述的相同的训练和测试参数。
+对仅视觉和仅触觉结果的成功率进行平均，使用模式切换可使任务平均性能提高 30.4\%。
+与力量匹配一样，存在一些特定于任务的模式。
+特定于任务的相关性与\cref{sec:system_perf}类似：\texttt{GlassKnob}任务的性能增益为38.3\%，而\texttt{FlatHandle}任务的性能增益仅为22.5\%。
+这也许并不奇怪，因为手柄需要较低的精度来保持接触。
+定性地，\cref{fig:visual_tactile_only}显示了包括传感器模式切换的价值：仅触觉数据在接触之前不提供任何信息，而仅视觉数据在接触期间提供较差的触觉信息。
+
+
+
+
+\subsubsection{模式切换时序分析}\label{sec:mode_switching_timing_analysis}
+
+为了评估我们学习的模式切换策略输出的质量，我们完成了与专家标签相比的学习模式切换动作的时间分析。
+专家演示者可能更喜欢在接触发生之前或之后稍微让传感器切换模式，但对于此分析，我们将考虑最佳切换发生在接触时刻。
+对于具有力匹配、模式切换和所有三种传感方式的每个数据集，我们用手柄/旋钮与 STS 表面之间接触的时间步长手动注释每个情节，并将其与演示器提供模式切换动作标签的时间步长进行比较。
+这些时间步差异的直方图显示在\cref{fig:mode_contact_diff_histograms}的上排。
+虽然存在某些特定于任务的模式，例如处理任务的平均时间步长差异稍大，但最清晰的模式是模式切换标签通常发生在进行接触的一个时间步长（0.1 秒）内。
+下排显示相同的分析，但对象换成了自主执行的策略。
+除了一些异常值（例如，对于\texttt{FlatHandleOpen}）之外，策略已经收敛到接近接触和模式切换之间的平均零时间步长（即，消除专家数据集中的反应/预测计时错误）。
+Flat Handle 中的异常值最有可能是由于因果不匹配造成的，其中策略学习根据手臂开始打开手柄的时间（而不是接触时\cite{dehaanCausalConfusionImitation2019}）来切换模式。
+\subsection{观测空间研究}\label{sec:exp_obs_study}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/wrist_only_leg_und.pdf}
+\caption{排除 STS 数据作为策略输入时的性能。
+    本例中仍然包含力匹配。
+    来自 STS 的数据显然为学习政策提供了实质性的好处。
+    }    \label{fig:wrist_vs_no_wrist}
+\end{figure}
+
+我们希望回答的第二个实验问题是，我们的门操纵任务是否可以仅通过安装在手腕上的手眼摄像头来完成，以及包含 STS 数据是否可以提高性能。
+为了完成这些测试，我们不收集任何新的人类演示数据或任何新的重放数据，而是在训练期间有选择地排除一些观察结果。 %
+所有策略均在启用力匹配的情况下进行训练，并且使用 STS 数据训练的策略包括模式切换。
+对于排除 STS 数据的策略，我们将传感器设置为仅视觉模式，因为腕式摄像头捕获可能提供接触提示的 STS 照明变化。
+这些测试的结果显示在\cref{fig:wrist_vs_no_wrist}中。
+添加 STS 传感器作为输入可使跨任务性能平均提高 42.5\%.
+值得重申的是，这种性能增益仅对应于排除 STS 数据作为策略输入的情况； STS 本身仍然通过使用力匹配来间接用于这些策略。
+详细说明，对于此基线，STS 传感器仅在触觉模式下使用，并且可以用常规视觉触觉传感器或手指安装的力扭矩传感器替换。
+在没有力匹配的情况下，相对于基线的性能增益为 64.2\%（如\cref{sec:system_perf}中所示），表明单独的力匹配提供了一些好处，但 STS 作为策略输入仍然相当有价值。
+\texttt{GlassKnob} 策略的平均性能增益 50\% 再次高于 \texttt{FlatHandle} 策略的 35\%，这再次表明 STS 作为策略输入的效用部分依赖于任务。
+\subsubsection{相对位姿输入的贡献}\label{sec:exp_relative_pose_input}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/relative_pose_leg_und.pdf}
+\caption{性能结果说明相对姿态作为策略输入的贡献。 
+    相对位姿本身并不能解决任务，但将其与我们的每个传感器一起使用确实会对性能产生积极影响。
+    }    \label{fig:rel_pose_vs_no_rel_pose}
+\end{figure}
+
+为了更好地理解相对位姿作为输入的价值，我们训练有和没有相对位姿的策略，以及以\textit{仅}相对位姿作为输入的策略（没有其他变化）。
+这三种配置的训练和测试结果如\cref{fig:rel_pose_vs_no_rel_pose}所示。
+排除相对位姿的策略的相对较高的性能表明，仅视觉数据通常可以提供足够的信息来解决任务。
+但是，包括相对位姿仍然会产生 17.5\%. 的平均跨任务策略改进。
+
+
+
+\subsection{仅 STS 策略性能}\label{exp:sts_only_study}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/sts_only_perf_leg_und.pdf}
+\caption{在保持力匹配和模式切换启用的情况下排除手眼腕式RGB相机数据的效果的性能比较。
+    在 \texttt{FlatHandleOpen} 中性能略有下降，在 \texttt{GlassKnobClose} 中性能显着下降，但仅 STS 策略在某些情况下确实表现良好。
+    }    \label{fig:perf_sts_only}
+    \vspace{-.3cm}
+\end{figure}
+
+我们的第三个实验问题涉及 STS 摄像头是否能够单独提供足够的反馈来完成这些具有挑战性的门操作任务。
+之前的工作表明，简单地向学习模型添加更多传感器数据并不总能提高性能\cite{limoyoHeteroscedasticUncertaintyRobust2020, hansenVisuotactileRLLearningMultimodal2022, mandlekarWhatMattersLearning2021}。
+在本节中，我们训练并测试一些策略，而不使用来自腕式手眼相机的数据。
+\cref{fig:perf_sts_only} 中的结果显示，使用腕式摄像头数据，平均跨任务绝对性能提高了 25.0\%。
+改进的程度因任务而异，但是，\texttt{FlatHandleClose} 和 \texttt{GlassKnobOpen} 没有改进，但 \texttt{GlassKnobClose} 有显着改进。
+这至少部分是因为\texttt{GlassKnobClose}中的初始触及比任何其他任务都更困难，并且腕式摄像头提供了该方法的清晰视图。
+从策略输入中排除腕式摄像头数据（\cref{fig:perf_sts_only}，红色）的成功率比排除 STS 数据（\cref{fig:wrist_vs_no_wrist}，浅绿色）高 17.5\%。
+这一发现可能表明，接触式丰富的门任务从单独的多模态 STS 传感器中获益比单独从腕式摄像头中获益更多。
+\subsubsection{模式切换性能（仅 STS）}\label{sec:policy_mode_switching_perf_sts_only}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/sts_only_ms_perf_leg_und.pdf}
+\caption{之前\cref{fig:perf_ms}中显示的模式切换性能结果的仅 STS 变体。
+    类似的模式也出现了，凸显了模式切换的价值。 
+    在仅 STS 的情况下，仅触觉策略明显比仅视觉策略差。}    \label{fig:perf_ms_sts_only}
+\end{figure}
+
+我们还评估了策略模式切换输出的好处，复制\cref{sec:policy_mode_switching_perf}中的实验，但不包括腕式摄像头数据。
+具体来说，我们使用 STS 数据和三种配置来训练和测试策略：启用模式切换、STS 模式设置为仅视觉、模式设置为仅触觉。
+如\cref{sec:policy_mode_switching_perf}、我们包括力匹配和相对位姿。
+结果显示在\cref{fig:perf_ms_sts_only}中。
+仅视觉和仅触觉组合的平均跨任务性能增益为 27.9\%。 
+这与 \cref{sec:policy_mode_switching_perf} 中显示的 30.4\% 的增加相当（当包含腕部相机数据时）。
+一个显着差异是仅触觉策略的模式切换性能提高了 40.8\%，而相比仅视觉策略仅提高了 15.0\%。
+这些任务需要伸手与手柄或旋钮充分接触，并且由于视觉 STS 数据和手眼手腕数据都缺失，任务变得更加困难。
+纯触觉性能与\texttt{GlassKnobOpen}的纯视觉性能相匹配，这可能是因为，即使在触觉模式下，玻璃旋钮也隐约出现在 STS 传感器图像中（参见\cref{fig:glass_knob_tactile_only_example}）。
+然而，即使对于\texttt{GlassKnobOpen}，模式切换显然也是使用 STS 传感器的最佳配置。
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figs/glass_knob_tactile_only/glass_knob_tactile_only_examples_with_wrist_60dpi.png}
+\caption{\texttt{GlassKnobOpen} 运行的短子轨迹，显示 STS 传感器设置为仅触觉模式时的到达阶段。
+    顶行显示手腕相机视图以供参考，中间行显示（触觉）STS 图像，底行显示自上一个时间步以来已更改的像素。 
+    玻璃旋钮隐隐约约地出现，这解释了来自\cref{fig:perf_ms_sts_only}的\texttt{GlassKnobOpen}中仅STS仅触觉策略的令人惊讶的良好性能。
+    }    \label{fig:glass_knob_tactile_only_example}
+    \vspace{-.3cm}
+\end{figure}
+
+
+
+
+
+\subsection{专家数据扩展}\label{sec:exp_data_scaling}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.95\columnwidth]{figs/performance/data_variant_leg_und.pdf}
+\caption{我们之前实验中代表性配置的不同数量的专家数据的性能。
+    阴影表示一个标准差。
+    所有模式都显示出随着数据集大小的增加而提高的性能，但是没有 STS 数据的两种模式在 15 次演示时达到了稳定水平。
+    }    \label{fig:perf_data}
+\end{figure}
+
+在我们的最后一组实验中，我们从前面的部分中选择代表性配置，并使用 5、10 和 15 个专家轨迹（相比之下我们之前所有实验的 20 个）来训练和测试策略。
+\cref{fig:perf_data} 显示了这些配置的 less 训练数据的实验结果。
+大多数方法都会随着数据的增加而改进，但也有例外。
+例如，对于\texttt{FlatHandleClose}、\texttt{GlassKnobOpen}或\texttt{GlassKnobClose}，两种无STS方法都没有显着改善，表明手眼腕式相机没有提供足够的信息来单独完成任务，无论数据量如何。
+相反，眼指视觉数据以及触觉数据足以完成这三项任务，因此它们的性能随着数据的增加而提高。
+令人惊讶的发现是，对于 \texttt{FlatHandleOpen}、\texttt{FlatHandleClose} 和 \texttt{GlassKnobOpen}，即使只有五个演示，其在力匹配、模式切换、以及所有传感模式方面的性能都相当不错。
+最困难的任务，\texttt{GlassKnobClose} 的性能随着数据的增加而明显提高，但仅靠 STS 数据不足以完成此任务。
+在 15 次演示中排除 STS 输入数据平台的两种配置的结果，表明如果没有 STS，即使数据量不断增加，这些任务也可能根本无法完成。
+\subsection{将人力与接触力分离}\label{sec:decoupling_human_forces}
+
+如\cref{sec:method_force_measuing}中所述，感测末端执行器力扭矩的常见方法，例如安装在手腕上的力扭矩传感器或具有动力学建模的关节扭矩传感器，会导致记录的扳手$\tau_{f,\text{raw}}$被演示者自身对机器人的力破坏。
+为了避免这种损坏，传感器必须安装在末端执行器上的某个点上，在演示过程中，人类施加的力会被忽略，例如夹子的手指上。
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figs/panda_ft_comp/panda_ft_comp_combined_tro.pdf}
+\caption{专家演示示例，显示使用 Panda（机器人）关节扭矩传感器和动力学建模（蓝色）以及我们自己的传感器（红色）测量的力（折叠为 2-DOF）。
+    顶部轨迹对应于在不接触环境的情况下将末端执行器推向圆圈，底部轨迹对应于在固定时将末端执行器推向、抵住和远离门把手。
+    熊猫力读数会被人机交互力破坏。
+    }    \label{fig:panda_ft_comp}
+    \vspace{-.3cm}
+\end{figure}
+
+在\cref{fig:panda_ft_comp}中，我们通过使用手指安装扳手感应来验证这种损坏的存在及其解决方案。
+STS 传感器在没有接触的圆形轨迹中正确显示没有读数，并且在接触旋钮时在轨迹中显示先增大后减小的力。
+相反，Panda 力读数主要响应人类对机器人的推力，因此很难将末端执行器与环境力隔离。

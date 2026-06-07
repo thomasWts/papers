@@ -1,0 +1,374 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=.95\textwidth]{figs/env_examples/env_example_sensor_data_50dpi.png}
+    \caption{Wrist camera and STS data for two replayed demonstration trajectories per task (see \cref{fig:env_robot_example_trajectories} for corresponding examples showing the full scene).
+    Notable features are differences in initial observations due to randomized initial poses, the change in appearance before and after the STS mode switches, the informative nature of the STS data compared with the wrist camera, and the amount of slip between the handle/knob and the sensor throughout each trajectory.}
+    \label{fig:env_example_sensor_data}
+    \vspace{-.3cm}
+\end{figure*}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/sts_on_off/sts_on_off.png}
+    \caption{A front view of our finger-STS sensor in visual mode (left) and tactile mode (right), mounted on a Franka Emika Panda gripper.}
+    \label{fig:sts_on_off}
+\end{figure}
+
+Our experimental questions are as follows.
+\begin{enumerate}
+    \item What are the benefits of force matching and policy mode switching for imitation learning via kinesthetic teaching?
+    \item Is a see-through visuotactile sensor (STS) a required policy input for our door manipulation tasks, or is a wrist-mounted eye-in-hand camera sufficient?
+    \item Can an STS sensor alone (i.e., without another external sensor) provide sufficient visual and tactile information to \hl{complete our door manipulation tasks successfully, and if so, is there a benefit to including mode switching?}
+\end{enumerate}
+In \cref{sec:env_task_params}, we describe our experimental environment and task parameters.
+Next, we report the performance results of our system as a whole in \cref{sec:system_perf}, the benefits of using force matching in \cref{sec:force_matching_perf}, and the benefits of our policy mode-switching output in \cref{sec:policy_mode_switching_perf}.
+We follow with \hl{details from our observational space study (i.e., of whether success is possible with the eye-in-hand camera alone)} in \cref{sec:exp_obs_study}.
+\hl{We then give results for training and testing policies with STS data exclusively in \cref{exp:sts_only_study}.
+Finally, we examine expert data scaling in \cref{sec:exp_data_scaling}.}
+
+\subsection{Environment and Task Parameters}
+\label{sec:env_task_params}
+
+We study cabinet door opening and closing, using one door with a flat metal handle and one with a spherical glass knob (see \cref{fig:env_robot_sensor_labels}), giving us four total experimental tasks, hereafter referred to as \texttt{FlatHandleOpen}, \texttt{FlatHandleClose}, \texttt{GlassKnobOpen}, and \texttt{GlassKnobClose}.
+All tasks include an initial reaching/approach component (see \cref{fig:env_robot_sensor_labels}, \cref{fig:env_robot_example_trajectories}, and \cref{fig:env_example_sensor_data}), where the initial pose of the robot relative to the the knob or handle is \hl{randomized.}
+See \cref{fig:env_example_sensor_data} for visual examples of the continuous slipping between the finger and the knobs/handles throughout demonstrations.
+
+Door opening tasks are considered successful if the door fully opens within a given time limit.
+Door closing tasks are considered successful if the door closes without ``slamming": \hl{if the finger fully slips off of the knob or handle before the door is closed, the spring hinges cause it to loudly slam shut.}
+In either case, failure occurs because the finger loses contact with the handle or knob before the motion is \hl{complete}. %
+
+Our robotic platform is a Franka Emika Panda, and we use the default controller that comes with Polymetis \cite{Polymetis2021} as our Cartesian impedance controller.
+For all tasks, at the beginning of each episode, the initial pose of the end-effector frame is randomized to be within a 3 cm $\times$ 3 cm $\times$ 3 cm cube in free space, with the rotation about the global $z$-axis (upwards facing) randomized between $-0.15$ and $+0.15$ radians.
+Our \hl{training data} can include wrist camera 212 $\times$ 120 pixel RGB images, raw 212 $\times$ 120 STS images (in either visual or tactile mode), and the current and previous relative end-effector poses (position, quaternion).
+In this work, by \textit{relative poses}, we mean that, for each episode, the initial pose is set to $\Vector\{0,0,0,0,0,0,1\}$, although the \textit{global pose} is randomized for every episode, as previously described.
+\hl{Finally, our action space consists of 6-DOF relative position changes in the frame of the end-effector.}
+These choices are meant to simulate the situation in which an approximate reach is performed with an existing policy and global pose information between episodes \hl{is inconsistent, as is often the case in mobile manipulation \cite{ablettSeeingAllAngles2021}.}
+
+
+\begin{figure}[!b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=\columnwidth]{figs/env_examples/env_robot_example_trajectories_96dpi.png}
+    \caption{Example trajectories \hl{for each of our four tasks, showing the motion of the robot from approach through contact.}}
+    \label{fig:env_robot_example_trajectories}
+\end{figure}
+
+\hl{Our sensor is based on the one described in \cite{hoganFingerSTSCombinedProximity2022,hoganSeeingYourSkin2020}, but in a smaller form factor.}
+The finger housing is 3D-printed and mounted on the Franka Emika Panda gripper.
+Due to the fragility of the top layer of the sensor, especially when subject to large shear forces, we use the sensor with this top layer, as well as the semi-reflective paint, fully \hl{removed.}
+The LED values and camera parameters for the sensor are set using a \hl{simple tool to optimize scene visibility in visual mode, and marker visibility in tactile mode}.
+
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{figs/force_matching/with_without_new.pdf}
+    \caption{
+    \hl{Top: a raw demonstration trajectory $\tau_{x,\text{raw}}$ (blue) as well as demonstration forces $\tau_{\Tilde{f},\text{raw}}$ (red).
+    Middle: a new set of desired poses that incorporate force matching $\tau^d_{x,\text{rep}}$ (green), the new set of replayed poses $\tau_{x,\text{rep}}$ given $\tau^d_{x,\text{rep}}$ (blue), and the actual forces with the modified trajectory $\tau_{\Tilde{f},\text{rep}}$ (red).
+    Bottom: a set of desired and actual poses, along with resulting forces, that use $\tau_{x,\text{raw}}$ directly (i.e., \textit{without} force matching), while ignoring $\tau_{\Tilde{f},\text{raw}}$, to generate a replay (green, blue, and red, respectively).
+    }}
+    \label{fig:fm_with_without}
+    \vspace{-.3cm}
+\end{figure*}
+
+As detailed in \cref{sec:method_force_measuing}, a short calibration procedure allows us to solve for the parameters in \cref{eqn:new_desired_poses_actual}.
+This procedure takes about seven minutes in practice, and is fully autonomous.
+We use our glass knob as the calibration object, and move the desired pose of the end-effector 3.5 cm towards the glass knob while moving at 1 mm increments, with each trajectory starting between 1 mm and 3 mm away from the knob.
+We also generate shear by moving 1 cm laterally, and torque by moving 1 rad rotationally, after already having made initial contact with the knob.
+
+\subsection{Imitation Learning and Training Parameters}
+\label{sec:il_training_parameters}
+
+\begin{figure}[!b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/sys_perf_leg_und.pdf}
+    \caption{Performance results \hl{with and without each of the three novel additions presented in this work:} force matching, STS mode switching, and STS as a policy input.
+    There is a clear benefit across all tasks, with greater benefit for each of the \texttt{GlassKnob} tasks.
+    For this and the following figures, the average across all tasks is shown in bold on the left and black lines indicate standard deviation of seeds.}
+    \label{fig:perf_system}
+\end{figure}
+
+Kinesthetic teaching data  are collected at \hl{10 Hz} once the robot has exceeded a minimum initial movement threshold \hl{of 0.5 mm.}
+After a kinesthetic demonstration is completed, the \hl{robot} is reset to the same initial (global) pose, and the demonstration is replayed \hl{with or without force matching, and with or without the human providing a mode-switch label.}
+\hl{We} collected 20 raw kinesthetic teaching demonstrations with a human expert \hl{for each task (80 total).}
+With these demonstrations, we complete replay trajectories in a variety of configurations (described in \cref{sec:force_matching_perf,sec:policy_mode_switching_perf,sec:exp_data_scaling}, depending on which algorithm \hl{is being tested.}
+For every configuration, we train policies with three different random seeds, and complete 10 test episodes \hl{per} seed.
+
+We trained our policies in PyTorch with the Adam optimizer and a learning rate of 0.0003, halving the learning rate halfway through training.
+We use a ResNet-18 \cite{heDeepResidualLearning2016} architecture pretrained on ImageNet and ending with spatial soft-argmax \cite{levineEndtoendTrainingDeep2016} for image data, and a small fully connected network for relative pose data.
+Features from each modality are concatenated and passed through another small fully connected network before outputting our seven-dimensional action: relative position change, orientation change as a rotation vector, and STS mode.
+All layers use ReLU non-linearities.
+We train each policy for 20k gradient steps, using weight decay of 0.1 to avoid overfitting, as this has been shown to improve behavioural cloning results compared to early stopping \cite{mandlekarWhatMattersLearning2021,ablettLearningGuidedPlay2023}.
+
+\subsection{System Performance}
+\label{sec:system_perf}
+
+We evaluate the benefits of collectively including force matching, mode switching as a policy output, and STS data as a policy input by training policies with all three of these additions, as well as policies with none of them, and comparing their success rates.
+\hl{As stated in \cref{sec:il_training_parameters}, we train three seeds per task with 10 test episodes per seed, that is, 30 episodes for each task and configuration, and 120 total test episodes per configuration.}
+The comparison is visualized for each individual task, and with an overall average across all tasks, in \cref{fig:perf_system}.
+\hl{Including the three additions results in a 64.2\% average absolute across-task performance gain over the baseline where none are included, demonstrating a clear benefit.}
+There is a task-related correlation also, where the average improvement for the \texttt{FlatHandle} tasks is 46.7\%, while the average improvement for \texttt{GlassKnob} tasks is 81.7\%.
+The remaining sections ablate each of these additions individually to better understand each component's contribution.
+
+\subsection{Force Matching Performance}
+\label{sec:force_matching_perf}
+
+\begin{figure}[b]
+    \vspace{-.4cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/fm_perf_leg_und.pdf}
+    \caption{Performance results showing the effect of excluding force matching, while keeping mode switching and the STS as a policy input in both cases. 
+    Force matching improves performance in all tasks, with particularly large gains for \texttt{FlatHandleClose} and \texttt{GlassKnobOpen}.
+    }
+    \label{fig:perf_fm}
+\end{figure}
+
+To evaluate the benefit \hl{of force matching,} we complete replays of our raw expert datasets both with and without force matching and compare their performance.
+To isolate the benefits of force matching, and reduce the effect of including or excluding policy mode switching, we include policy mode switching in both configurations.
+We also include all three sensing modalities (wrist-mounted eye-in-hand RGB images, STS images, and relative positions) in \hl{both.}
+The results of these tests are shown in \cref{fig:perf_fm}.
+
+\hl{The average absolute across-task performance increase with force matching is 62.5\%, although the performance gain is greater for some tasks than for others.}
+A notable case is the discrepancy between gains for the two \texttt{GlassKnob} tasks: \hl{the \texttt{GlassKnobOpen} policy always fails without force matching, while the \texttt{GlassKnobClose} policy sees only a slight benefit from force matching.}
+This can partially be explained by the pose angle for much of the demonstration.
+This can partially be explained by the pose angle for much of the demonstration.
+For the \texttt{GlassKnobOpen} task, after contact is made with the knob, the door is almost exclusively pulled via a shear force.
+Poor initial contact caused by too little force \hl{often} results in failure (see third column, third row of \cref{fig:fm_with_without}).
+In contrast, for the \texttt{GlassKnobClose} task, the angle of the robot finger relative to the knob ensures that normal force \hl{is still applied} throughout much of the \hl{trajectory.}
+
+\hl{The force-matching results in \cref{fig:perf_fm} may appear contradictory to those from \cref{fig:perf_system}.
+In \cref{fig:perf_fm}, the use of STS data without force matching actually performs \textit{worse}, for 
+\texttt{FlatHandleClose} and \texttt{GlassKnobOpen}, than excluding STS data and force matching (as shown in \cref{fig:perf_system}).
+We hypothesize that this is due to causal mismatch \cite{dehaanCausalConfusionImitation2019}: the highly suboptimal demonstration data generated without force matching may cause the policy to learn to switch the STS modality without firm contact.
+This then causes the policy to initiate the ``open" or ``close" phase (as opposed to the ``reach" phase) of the task too early.
+We leave further investigation of this result to future work.}
+
+\subsubsection{Force Matching Trajectory Comparison}
+\label{sec:force_matching_trajectory_comparison}
+
+While our policy learning experiments in \cref{sec:force_matching_perf} implicitly illustrate the value of force matching, \cref{fig:fm_with_without} shows specific examples of how trajectories change with and without force matching.
+We label the initial timestep $t=0$, final timestep $t=T$, and a single representative timestep for each trajectory, also including a cropped STS image at the representative timestep for each trajectory.
+Note that the No FM desired poses (bottom, green) are the same as the true demo poses (top, blue), \hl{while the difference between the desired poses and actual poses in the FM row lead to increased STS force (see \cref{eqn:new_desired_poses_actual}).}
+In all four cases, the No FM replay causes the end-effector to slip off of the handle or knob, leading to failure. 
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/ms_perf_leg_und.pdf}
+    \caption{Performance results comparing the use of mode switching with setting the STS sensor to visual-only and tactile-only. 
+    Mode switching provides a clear benefit over keeping the sensor in a single mode, but there is no obvious pattern between whether a tactile-only or visual-only sensor would be preferred without mode switching.}
+    \label{fig:perf_ms}
+    \vspace{-.3cm}
+\end{figure}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=\columnwidth]{figs/mode_switch_contact/mode_contact_diff_histograms.pdf}
+    \caption{Histograms of the difference between mode switch action timestep and the true first contact timestep, for both our demonstrations and our learned policies with force matching, mode switching, and all sensing modalities.}
+    \label{fig:mode_contact_diff_histograms}
+\end{figure}
+
+We conclude that force matching generates $\tau_{x,\text{rep}}$ and $\tau_{\Tilde{f},\text{rep}}$ that better match $\tau_{x,\text{raw}}$ and $\tau_{\Tilde{f},\text{raw}}$.
+While $\tau_{\Tilde{f},\text{rep}}$ occasionally has mismatches with $\tau_{\Tilde{f},\text{raw}}$, most of these errors can be attributed to a combination of sensor reading errors \hl{(see noise in bottom of \cref{fig:calibration_normal_example})} and control \hl{errors.}
+
+\subsection{Policy STS Mode Switching Performance}
+\label{sec:policy_mode_switching_perf}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=.9\textwidth]{figs/visual-tactile-comparison/visual_tactile_only_examples_tro.pdf}
+    \caption{\hl{Partial trajectories from the same replay in visual-only and tactile-only for all four tasks.}
+    Red boxes highlight parts of the scene (knob, handle) that are significantly clearer \hl{in the respective sensor mode.}
+    The corresponding wrist camera \hl{images are provided on the top rows} for reference.}
+    \label{fig:visual_tactile_only}
+    \vspace{-.3cm}
+\end{figure*}
+
+
+\hl{To better understand how mode switching can benefit performance on a real door-opening task, we collect replays of demonstrations both with and without mode switching.}
+Specifically, we consider three configurations: mode switching enabled, tactile-only (the sensor lights are always on), and visual-only (the sensor lights are always off).
+Given the benefit of including force matching (as shown in \cref{sec:force_matching_perf}) and to isolate the benefits of mode switching, we included force matching in all three configurations.
+\hl{We also include all three sensing modalities.} 
+Our results are shown in \cref{fig:perf_ms}, using the same training and testing parameters as described in \cref{sec:il_training_parameters}.
+
+Averaging the success rates of the visual-only and tactile-only results together, the use of mode-switching results in an a task-average performance gain of 30.4\%.
+As with force matching, there are some task-specific patterns.
+\hl{Task-specific correlations are similar to \cref{sec:system_perf}: the performance gain for \texttt{GlassKnob} tasks is 38.3\%, while the performance gain for \texttt{FlatHandle} tasks is only 22.5\%.}
+This is perhaps unsurprising, given that the handle \hl{requires less precision to maintain contact.}
+\hl{Qualitatively, \cref{fig:visual_tactile_only} shows the value of including sensor mode switching: tactile-only data provides no information before contact, while visual-only data provides poor tactile information during contact.}
+
+
+
+
+
+\subsubsection{Mode Switching Timing Analysis}
+\label{sec:mode_switching_timing_analysis}
+
+To \hl{evaluate} the quality of our learned mode switching policy output, we completed an analysis of the timing of the learned mode switch action compared with the expert labels.
+An expert demonstrator may have a preference for having the sensor switch modes slightly before or after contact occurs, but for this analysis, we will consider that an optimal switch occurs at the moment of contact.
+
+For each dataset with force matching, mode switching, and all three sensing modalities, we manually annotated each episode with the timestep at which contact was made between the handle/knob and the surface of the STS, and compared that to the timestep that the demonstrator provided a mode switch action label.
+The histograms of these timestep differences are shown in the top row of \cref{fig:mode_contact_diff_histograms}.
+While there are certain task-specific patterns, such as a slightly greater timestep difference average for the handle tasks, the clearest pattern is that the mode switch label usually occurs within one timestep (0.1s) of contact being made.
+The bottom row shows the same analysis, but for autonomous policies.
+With the exception of a few outliers (e.g., for \texttt{FlatHandleOpen}), the policies have converged to be close to an average of zero timesteps between contact and mode switching (i.e., smoothing out the reactive/predictive timing errors from the expert dataset).
+The outliers in Flat Handle are \hl{most likely} due to a causal mismatch, where the policy learns to switch modes based on when the arm starts opening the handle, instead of at the moment of contact \cite{dehaanCausalConfusionImitation2019}.
+
+\subsection{Observation Space Study}
+\label{sec:exp_obs_study}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/wrist_only_leg_und.pdf}
+    \caption{Performance when \hl{STS data are excluded} as a policy input.
+    Force matching is still included in this case.
+    The data from the STS clearly provide substantial benefit for learned policies.
+    }
+    \label{fig:wrist_vs_no_wrist}
+\end{figure}
+
+The \hl{second} experimental question we hope to answer is whether our door manipulation tasks can be complete with a wrist-mounted eye-in-hand camera alone, and whether the inclusion of STS data improves performance.
+\hl{To complete these tests, we do not collect any new human demonstration data or any new replay data, instead we selectively exclude some observations during training.} %
+\hl{All policies are trained with force matching enabled, and policies trained with STS data include mode switching.}
+For policies that exclude STS data, we set the sensor to visual-only mode, since the wrist camera \hl{captures STS lighting changes that might provide a contact cue.}
+
+Results from these tests are shown in \cref{fig:wrist_vs_no_wrist}.
+\hl{Adding the STS sensor as an input yields in an average across-task increase in performance of 42.5\%.}
+It is worth reiterating that this performance gain only corresponds to the case where STS data is excluded as an input into the policy; the STS itself is still used indirectly for these policies through the use of force matching.
+\hl{Elaborating, for this baseline, the STS sensor is used exclusively in tactile mode and could be replaced with a regular visuotactile sensor or a finger-mounted force-torque sensor.}
+Without force matching, the performance gain over the baseline is 64.2\% (as shown in \cref{sec:system_perf}), indicating that force matching alone provides some benefit, but that the STS as a policy input is still quite \hl{valuable.}
+\hl{The average performance gain of 50\% for the \texttt{GlassKnob} policies is again higher than 35\% for the \texttt{FlatHandle} policies, indicating once more that the utility of the STS as a policy input is partially task-dependent.}
+
+\subsubsection{Contribution of Relative Pose Input}
+\label{sec:exp_relative_pose_input}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/relative_pose_leg_und.pdf}
+    \caption{Performance results to illustrate the contribution of relative pose as a policy input. 
+    Relative pose alone is not capable of solving the tasks, but its inclusion along with each of our sensors does have a positive effect on performance.
+    }
+    \label{fig:rel_pose_vs_no_rel_pose}
+\end{figure}
+
+\hl{To better understand the value of relative poses as inputs, we train policies with and without relative pose, as well as policies with \textit{only} relative pose as an input (and no other changes).}
+\hl{Results for training and testing in} these three configurations are shown in \cref{fig:rel_pose_vs_no_rel_pose}.
+\hl{The relatively high performance} of policies that exclude relative pose shows that the visual data alone \hl{often provides enough information to solve the task.}
+\hl{However, including relative pose still yields an average across-task policy improvement of 17.5\%.}
+
+
+
+
+\subsection{STS-Only Policy Performance}
+\label{exp:sts_only_study}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/sts_only_perf_leg_und.pdf}
+    \caption{A performance comparison of the effect of excluding the eye-in-hand wrist-mounted RGB camera data while keeping both force matching and mode switching enabled.
+    \hl{Performance deteriorates slightly in \texttt{FlatHandleOpen} and dramatically in \texttt{GlassKnobClose}, but an STS-only policy does perform adequately in certain cases.}
+    }
+    \label{fig:perf_sts_only}
+    \vspace{-.3cm}
+\end{figure}
+
+\hl{Our third experimental question concerns whether an STS camera alone provides enough feedback to complete these challenging door manipulation tasks.}
+\hl{Prior work has shown that simply adding more sensor data} to learned models does not always lead to improved performance \cite{limoyoHeteroscedasticUncertaintyRobust2020, hansenVisuotactileRLLearningMultimodal2022, mandlekarWhatMattersLearning2021}.
+In this section, we train \hl{and test} several policies without using data from the wrist-mounted eye-in-hand \hl{camera.}
+
+The results in \cref{fig:perf_sts_only} show an average across-task absolute performance increase of 25.0\% with the wrist camera data.
+\hl{The amount of improvement varies significantly by task, however, with no improvement for \texttt{FlatHandleClose} and \texttt{GlassKnobOpen}, but a dramatic improvement for \texttt{GlassKnobClose}.}
+\hl{This is at least partially because the initial reach in \texttt{GlassKnobClose} is more difficult than for any of the other tasks, and the wrist camera provides a clear view of the approach.}
+\hl{Excluding the wrist camera data (\cref{fig:perf_sts_only}, red) from policy inputs results in a 17.5\% higher success rate than excluding the STS data (\cref{fig:wrist_vs_no_wrist}, light green).}
+This finding \hl{may indicate} that contact-rich door tasks benefit more from a multimodal STS sensor alone than from a wrist camera alone.
+
+\subsubsection{Mode Switching Performance (STS-Only)}
+\label{sec:policy_mode_switching_perf_sts_only}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.9\columnwidth]{figs/performance/vertical/sts_only_ms_perf_leg_und.pdf}
+    \caption{An STS-only variant of the mode switching performance results shown previously in \cref{fig:perf_ms}.
+    A similar pattern emerges, highlighting the value of mode switching. 
+    In the STS-only case, tactile-only policies are shown to be significantly poorer than visual-only policies.}
+    \label{fig:perf_ms_sts_only}
+\end{figure}
+
+\hl{We also evaluate the benefits of our policy mode switching output, replicating the experiments in \cref{sec:policy_mode_switching_perf}, but excluding the wrist camera data.}
+\hl{Specifically, we train and test policies using STS data and in three configurations: with mode switching enabled, with the STS mode set to visual-only, and with the mode set to tactile-only.}
+As in \cref{sec:policy_mode_switching_perf}, \hl{we include both force matching and relative poses.}
+\hl{Results are shown in \cref{fig:perf_ms_sts_only}.
+The average across-task performance gain, for visual-only and tactile-only combined, is 27.9\%. 
+This is comparable to the increase of 30.4\% shown in \cref{sec:policy_mode_switching_perf} when wrist camera data is included.}
+
+\hl{One striking difference is the performance increase from mode switching over tactile-only policies of 40.8\%, compared to only a 15.0\% increase over visual-only policies.}
+\hl{These tasks require reaching to make adequate contact with the handle or knob, and with both visual STS data and eye-in-hand wrist data absent, the tasks become much more difficult.}
+\hl{Tactile-only performance matches visual-only performance for \texttt{GlassKnobOpen}, which may be because, even in tactile mode, the glass knob faintly shows up in the STS sensor images (see \cref{fig:glass_knob_tactile_only_example}).}
+\hl{However, even for \texttt{GlassKnobOpen}, mode switching is clearly the optimal configuration in which to use the STS sensor.}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figs/glass_knob_tactile_only/glass_knob_tactile_only_examples_with_wrist_60dpi.png}
+    \caption{A short sub-trajectory of a \texttt{GlassKnobOpen} run showing the reaching phase with the STS sensor set to tactile-only \hl{mode}.
+    The top row shows the wrist camera view for reference, the middle row shows the (tactile) STS images, and the bottom row shows pixels that have changed since the previous timestep. 
+    The glass knob shows up faintly, explaining the surprisingly good performance of STS-only tactile-only policies in \texttt{GlassKnobOpen} from \cref{fig:perf_ms_sts_only}.
+    }
+    \label{fig:glass_knob_tactile_only_example}
+    \vspace{-.3cm}
+\end{figure}
+
+
+
+
+
+\subsection{Expert Data Scaling}
+\label{sec:exp_data_scaling}
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=.95\columnwidth]{figs/performance/data_variant_leg_und.pdf}
+    \caption{Performance with varying amounts of expert data for representative configurations from our prior experiments.
+    The shading indicates one standard deviation.
+    All modalities show increasing performance with increasing dataset sizes, but the two modalities without STS data reach a plateau at 15 demonstrations.
+    }
+    \label{fig:perf_data}
+\end{figure}
+
+In our final set of experiments, we choose representative configurations from the preceding sections and train and test policies with 5, 10, and 15 expert trajectories (compared with 20 for all of our previous experiments).
+\cref{fig:perf_data} shows the results of experiments with \hl{less} training data for these configurations.
+Most methods improve with more data, but there are exceptions.
+For example, both STS-free methods do not improve significantly for \hl{\texttt{FlatHandleClose}, \texttt{GlassKnobOpen}, or \texttt{GlassKnobClose},} indicating that the eye-in-hand wrist camera \hl{does not provide sufficient} information to complete the task alone, regardless of data quantity.
+Conversely, eye-in-finger visual data, as well as tactile data, \hl{are sufficient for these three tasks,} so their performance scales up with increasing data.
+A surprising finding is that for \texttt{FlatHandleOpen}, \texttt{FlatHandleClose}, and \texttt{GlassKnobOpen}, performance is quite good with force matching, mode switching, \hl{and across all sensing modalities}, even with only five demonstrations.
+Performance on \hl{the most difficult task, \texttt{GlassKnobClose}, clearly increases with more data, but the STS data alone are not sufficient to complete this task.}
+\hl{Results for the two configurations that exclude STS input data plateau at 15 demonstrations, indicating that these tasks may be simply not possible to complete without the STS, even with an increasing amount of data.}
+
+\hl{\subsection{Decoupling Human Forces from Contact Forces}
+\label{sec:decoupling_human_forces}
+
+As described in \cref{sec:method_force_measuing}, common approaches to sensing end-effector force-torque, such as wrist-mounted force-torque sensors or joint-torque sensors with dynamics modelling, cause recorded wrenches $\tau_{f,\text{raw}}$ to be corrupted by the demonstrator's own force against the robot.
+To avoid this corruption, a sensor must be mounted at a point on the end-effector where human-applied forces are ignored during demonstrations, such as on the finger of a gripper.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figs/panda_ft_comp/panda_ft_comp_combined_tro.pdf}
+    \caption{Example expert demonstrations showing measured forces (collapsed to 2-DOF) with Panda (the robot) joint-torque sensors and dynamics modelling (blue) and our own sensor (red).
+    The top trajectory corresponds to pushing the end-effector in a circle without environmental contact, and the bottom trajectory corresponds to pushing the end-effector towards, against, and away from the door knob while fixed.
+    Panda force readings are corrupted by human-robot interaction forces.
+    }
+    \label{fig:panda_ft_comp}
+    \vspace{-.3cm}
+\end{figure}
+
+In \cref{fig:panda_ft_comp}, we validate the presence of this corruption, and its resolution through the use of finger-mounted wrench sensing.
+The STS sensor correctly shows no readings in the circular trajectory, where there is no contact, and shows increasing and then decreasing force during contact in the trajectory where it is pushed against the knob.
+Conversely, the Panda force readings are primarily in response to the human pushing force against the robot, making it difficult to isolate end-effector to environment forces.
+}

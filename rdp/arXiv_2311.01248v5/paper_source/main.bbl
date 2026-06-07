@@ -1,0 +1,155 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{#1}
+\csname url@rmstyle\endcsname
+\providecommand{\newblock}{\relax}
+\providecommand{\bibinfo}[2]{#2}
+\providecommand\BIBentrySTDinterwordspacing{\spaceskip=0pt\relax}
+\providecommand\BIBentryALTinterwordstretchfactor{4}
+\providecommand\BIBentryALTinterwordspacing{\spaceskip=\fontdimen2\font plus
+\BIBentryALTinterwordstretchfactor\fontdimen3\font minus \fontdimen4\font\relax}
+\providecommand\BIBforeignlanguage[2]{{%
+\expandafter\ifx\csname l@#1\endcsname\relax
+\typeout{** WARNING: IEEEtran.bst: No hyphenation pattern has been}%
+\typeout{** loaded for the language `#1'. Using the pattern for}%
+\typeout{** the default language instead.}%
+\else
+\language=\csname l@#1\endcsname
+\fi
+#2}}
+
+\bibitem{chiRecentProgressTechnologies2018}
+C.~Chi, X.~Sun, N.~Xue, T.~Li, and C.~Liu, ``Recent {{Progress}} in {{Technologies}} for {{Tactile Sensors}},'' \emph{Sensors}, vol.~18, no.~4, p. 948, Apr. 2018.
+
+\bibitem{yuanGelSightHighResolutionRobot2017}
+W.~Yuan, S.~Dong, and E.~H. Adelson, ``{{GelSight}}: {{High-Resolution Robot Tactile Sensors}} for {{Estimating Geometry}} and {{Force}},'' \emph{Sensors}, vol.~17, no.~12, p. 2762, Dec. 2017.
+
+\bibitem{padmanabhaOmniTactMultiDirectionalHighResolution2020}
+A.~Padmanabha, F.~Ebert, S.~Tian, R.~Calandra, C.~Finn, and S.~Levine, ``{{OmniTact}}: {{A Multi-Directional High-Resolution Touch Sensor}},'' in \emph{2020 {{IEEE International Conference}} on {{Robotics}} and {{Automation}} ({{ICRA}})}, May 2020, pp. 618--624.
+
+\bibitem{maDenseTactileForce2019}
+D.~Ma, E.~Donlon, S.~Dong, and A.~Rodriguez, ``Dense {{Tactile Force Estimation}} using {{GelSlim}} and inverse {{FEM}},'' in \emph{2019 {{International Conference}} on {{Robotics}} and {{Automation}} ({{ICRA}})}, May 2019, pp. 5418--5424.
+
+\bibitem{hoganSeeingYourSkin2020}
+F.~R. Hogan, M.~Jenkin, S.~{Rezaei-Shoshtari}, Y.~Girdhar, D.~Meger, and G.~Dudek, ``Seeing {{Through}} your {{Skin}}: {{Recognizing Objects}} with a {{Novel Visuotactile Sensor}},'' Dec. 2020.
+
+\bibitem{hoganFingerSTSCombinedProximity2022}
+F.~R. Hogan, J.-F. Tremblay, B.~H. Baghi, M.~Jenkin, K.~Siddiqi, and G.~Dudek, ``Finger-{{STS}}: {{Combined Proximity}} and {{Tactile Sensing}} for {{Robotic Manipulation}},'' \emph{IEEE Robotics and Automation Letters}, vol.~7, no.~4, pp. 10\,865--10\,872, Oct. 2022.
+
+\bibitem{billardLearningHumans2016}
+A.~G. Billard, S.~Calinon, and R.~Dillmann, ``Learning from {{Humans}},'' in \emph{Springer {{Handbook}} of {{Robotics}}}, B.~Siciliano and O.~Khatib, Eds.\hskip 1em plus 0.5em minus 0.4em\relax Cham: Springer International Publishing, 2016, pp. 1995--2014.
+
+\bibitem{ablettSeeingAllAngles2021}
+T.~Ablett, Y.~Zhai, and J.~Kelly, ``Seeing {{All}} the {{Angles}}: {{Learning Multiview Manipulation Policies}} for {{Contact-Rich Tasks}} from {{Demonstrations}},'' in \emph{Proceedings of the {{IEEE}}/{{RSJ International Conference}} on {{Intelligent Robots}} and {{Systems}} ({{IROS}}'21)}, Prague, Czech Republic, Sept. 2021.
+
+\bibitem{liImmersiveDemonstrationsAre2023}
+K.~Li, D.~Chappell, and N.~Rojas, ``Immersive {{Demonstrations}} are the {{Key}} to {{Imitation Learning}},'' Jan. 2023.
+
+\bibitem{pervezNovelLearningDemonstration2017}
+A.~Pervez, A.~Ali, J.-H. Ryu, and D.~Lee, ``Novel learning from demonstration approach for repetitive teleoperation tasks,'' in \emph{2017 {{IEEE World Haptics Conference}} ({{WHC}})}.\hskip 1em plus 0.5em minus 0.4em\relax Munich, Germany: IEEE, June 2017, pp. 60--65.
+
+\bibitem{fischerComparisonTypesRobot2016}
+K.~Fischer, \emph{et~al.}, ``A comparison of types of robot control for programming by {{Demonstration}},'' in \emph{2016 11th {{ACM}}/{{IEEE International Conference}} on {{Human-Robot Interaction}} ({{HRI}})}, Mar. 2016, pp. 213--220.
+
+\bibitem{akgunRobotLearningDemonstration2011}
+B.~Akgun and K.~Subramanian, ``Robot {{Learning}} from {{Demonstration}}: {{Kinesthetic Teaching}} vs. {{Teleoperation}},'' \emph{Technical Report}, 2011.
+
+\bibitem{hoganImpedanceControlApproach1984}
+N.~Hogan, ``Impedance {{Control}}: {{An Approach}} to {{Manipulation}},'' in \emph{1984 {{American Control Conference}}}, June 1984, pp. 304--313.
+
+\bibitem{sicilianoForceControl2009}
+B.~Siciliano, ``Force {{Control}},'' in \emph{Robotics: {{Modelling}}, {{Planning}} and {{Control}}}, ser. Advanced {{Textbooks}} in {{Control}} and {{Signal Processing}}, L.~Sciavicco, L.~Villani, and G.~Oriolo, Eds.\hskip 1em plus 0.5em minus 0.4em\relax London: Springer, 2009, pp. 363--405.
+
+\bibitem{raibertHybridPositionForce1981}
+M.~H. Raibert and J.~J. Craig, ``Hybrid {{Position}}/{{Force Control}} of {{Manipulators}},'' \emph{Journal of Dynamic Systems, Measurement, and Control}, vol. 103, no.~2, pp. 126--133, June 1981.
+
+\bibitem{yamaguchiImplementingTactileBehaviors2017}
+A.~Yamaguchi and C.~G. Atkeson, ``Implementing tactile behaviors using {{FingerVision}},'' in \emph{2017 {{IEEE-RAS}} 17th {{International Conference}} on {{Humanoid Robotics}} ({{Humanoids}})}, Nov. 2017, pp. 241--248.
+
+\bibitem{yuanTactileMeasurementGelSight2014}
+W.~Yuan, ``Tactile {{Measurement}} with a {{GelSight Sensor}},'' Master's thesis, Massachusetts Institute of Technology, 2014.
+
+\bibitem{kimUVtacSwitchableUV2022}
+W.~Kim, W.~D. Kim, J.-J. Kim, C.-H. Kim, and J.~Kim, ``{{UVtac}}: {{Switchable UV Marker-Based Tactile Sensing Finger}} for {{Effective Force Estimation}} and {{Object Localization}},'' \emph{IEEE Robotics and Automation Letters}, vol.~7, no.~3, pp. 6036--6043, July 2022.
+
+\bibitem{jilaniTactileRecoveryShape2024}
+A.~Jilani, ``Tactile recovery of shape from texture deformation,'' Master's thesis, McGill University, Jan. 2024.
+
+\bibitem{bainFrameworkBehaviouralCloning1996}
+M.~Bain and C.~Sammut, ``A {{Framework}} for {{Behavioural Cloning}},'' in \emph{Machine {{Intelligence}} 15}.\hskip 1em plus 0.5em minus 0.4em\relax Oxford University Press, 1996, pp. 103--129.
+
+\bibitem{abbeelApprenticeshipLearningInverse2004}
+P.~Abbeel and A.~Y. Ng, ``Apprenticeship learning via inverse reinforcement learning,'' in \emph{International {{Conference}} on {{Machine Learning}} ({{ICML}}'04)}.\hskip 1em plus 0.5em minus 0.4em\relax Banff, Alberta, Canada: ACM Press, 2004.
+
+\bibitem{mandlekarWhatMattersLearning2021}
+A.~Mandlekar, \emph{et~al.}, ``What {{Matters}} in {{Learning}} from {{Offline Human Demonstrations}} for {{Robot Manipulation}},'' in \emph{Conference on {{Robot Learning}}}, Nov. 2021.
+
+\bibitem{zhangDeepImitationLearning2018}
+T.~Zhang, \emph{et~al.}, ``Deep {{Imitation Learning}} for {{Complex Manipulation Tasks}} from {{Virtual Reality Teleoperation}},'' in \emph{Proceedings of the {{IEEE}} International Conference on Robotics and Automation ({{ICRA}}'18)}.\hskip 1em plus 0.5em minus 0.4em\relax Brisbane, QLD, Australia: IEEE, May 2018, pp. 5628--5635.
+
+\bibitem{ablettLearningGuidedPlay2023}
+T.~Ablett, B.~Chan, and J.~Kelly, ``Learning {{From Guided Play}}: {{Improving Exploration}} for {{Adversarial Imitation Learning With Simple Auxiliary Tasks}},'' \emph{IEEE Robotics and Automation Letters}, vol.~8, no.~3, pp. 1263--1270, Mar. 2023.
+
+\bibitem{changImitationLearningObservation2023}
+W.-D. Chang, S.~Fujimoto, D.~Meger, and G.~Dudek, ``Imitation {{Learning}} from {{Observation}} through {{Optimal Transport}},'' Oct. 2023.
+
+\bibitem{orsiniWhatMattersAdversarial2021}
+M.~Orsini, \emph{et~al.}, ``What {{Matters}} for {{Adversarial Imitation Learning}}?'' in \emph{Conference on {{Neural Information Processing Systems}}}, June 2021.
+
+\bibitem{leeLearningForcebasedManipulation2015}
+A.~X. Lee, H.~Lu, A.~Gupta, S.~Levine, and P.~Abbeel, ``Learning force-based manipulation of deformable objects from multiple demonstrations,'' in \emph{2015 {{IEEE International Conference}} on {{Robotics}} and {{Automation}} ({{ICRA}})}, May 2015, pp. 177--184.
+
+\bibitem{abu-dakkaForcebasedVariableImpedance2018}
+F.~J. {Abu-Dakka}, L.~Rozo, and D.~G. Caldwell, ``Force-based variable impedance learning for robotic manipulation,'' \emph{Robotics and Autonomous Systems}, vol. 109, pp. 156--167, Nov. 2018.
+
+\bibitem{kormushevImitationLearningPositional2011}
+P.~Kormushev, S.~Calinon, and D.~G. Caldwell, ``Imitation {{Learning}} of {{Positional}} and {{Force Skills Demonstrated}} via {{Kinesthetic Teaching}} and {{Haptic Input}},'' \emph{Advanced Robotics}, vol.~25, no.~5, pp. 581--603, Jan. 2011.
+
+\bibitem{chebotarLearningRobotTactile2014}
+Y.~Chebotar, O.~Kroemer, and J.~Peters, ``Learning robot tactile sensing for object manipulation,'' in \emph{2014 {{IEEE}}/{{RSJ International Conference}} on {{Intelligent Robots}} and {{Systems}}}, Sept. 2014, pp. 3368--3375.
+
+\bibitem{limoyoLearningSequentialLatent2023}
+O.~Limoyo, T.~Ablett, and J.~Kelly, ``Learning {{Sequential Latent Variable Models}} from~{{Multimodal Time Series Data}},'' in \emph{Intelligent {{Autonomous Systems}} 17}, ser. Lecture {{Notes}} in {{Networks}} and {{Systems}}, I.~Petrovic, E.~Menegatti, and I.~Markovi{\'c}, Eds.\hskip 1em plus 0.5em minus 0.4em\relax Cham: Springer Nature Switzerland, 2023, pp. 511--528.
+
+\bibitem{hansenVisuotactileRLLearningMultimodal2022}
+J.~Hansen, F.~Hogan, D.~Rivkin, D.~Meger, M.~Jenkin, and G.~Dudek, ``Visuotactile-{{RL}}: {{Learning Multimodal Manipulation Policies}} with {{Deep Reinforcement Learning}},'' in \emph{2022 {{International Conference}} on {{Robotics}} and {{Automation}} ({{ICRA}})}, May 2022, pp. 8298--8304.
+
+\bibitem{huangRobotLearningDemonstration2020}
+I.~Huang and R.~Bajcsy, ``Robot {{Learning}} from {{Demonstration}} with {{Tactile Signals}} for {{Geometry-Dependent Tasks}},'' in \emph{2020 {{IEEE}}/{{RSJ International Conference}} on {{Intelligent Robots}} and {{Systems}} ({{IROS}})}.\hskip 1em plus 0.5em minus 0.4em\relax Las Vegas, NV, USA: IEEE, Oct. 2020, pp. 8323--8328.
+
+\bibitem{liSeeHearFeel2022}
+H.~Li, \emph{et~al.}, ``See, {{Hear}}, and {{Feel}}: {{Smart Sensory Fusion}} for {{Robotic Manipulation}},'' in \emph{6th {{Annual Conference}} on {{Robot Learning}}}, Nov. 2022.
+
+\bibitem{dasariRB2RoboticManipulation2021}
+S.~Dasari, \emph{et~al.}, ``{{RB2}}: {{Robotic Manipulation Benchmarking}} with a {{Twist}},'' in \emph{Thirty-Fifth {{Conference}} on {{Neural Information Processing Systems Datasets}} and {{Benchmarks Track}} ({{Round}} 2)}, Oct. 2021.
+
+\bibitem{figueroaEasykinestheticrecording2023}
+N.~Figueroa, ``Easy-kinesthetic-recording,'' https://github.com/nbfigueroa/easy-kinesthetic-recording, Oct. 2023.
+
+\bibitem{villaniForceControl2016}
+L.~Villani and J.~De~Schutter, ``Force {{Control}},'' in \emph{Springer {{Handbook}} of {{Robotics}}}, ser. Springer {{Handbooks}}, B.~Siciliano and O.~Khatib, Eds.\hskip 1em plus 0.5em minus 0.4em\relax Cham: Springer International Publishing, 2016, pp. 195--220.
+
+\bibitem{opencv_library}
+G.~Bradski, ``The {{OpenCV}} library,'' \emph{Dr. Dobb's Journal of Software Tools}, 2000.
+
+\bibitem{tsaiNewTechniqueFully1989}
+R.~Tsai and R.~Lenz, ``A new technique for fully autonomous and efficient {{3D}} robotics hand/eye calibration,'' \emph{IEEE Transactions on Robotics and Automation}, vol.~5, no.~3, pp. 345--358, June 1989.
+
+\bibitem{limoyoSelfCalibrationMobileManipulator2018}
+O.~Limoyo, T.~Ablett, F.~Mari{\'c}, L.~Volpatti, and J.~Kelly, ``Self-{{Calibration}} of {{Mobile Manipulator Kinematic}} and {{Sensor Extrinsic Parameters Through Contact-Based Interaction}},'' in \emph{2018 {{IEEE International Conference}} on {{Robotics}} and {{Automation}} ({{ICRA}})}, May 2018, pp. 1--8.
+
+\bibitem{Polymetis2021}
+Y.~Lin, A.~S. Wang, G.~Sutanto, A.~Rai, and F.~Meier, ``Polymetis,'' https://facebookresearch.github.io/fairo/polymetis/, 2021.
+
+\bibitem{heDeepResidualLearning2016}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep {{Residual Learning}} for {{Image Recognition}},'' in \emph{Proceedings of the {{IEEE}} Conference on Computer Vision and Pattern Recognition ({{CVPR}}'16)}.\hskip 1em plus 0.5em minus 0.4em\relax Las Vegas, NV, USA: IEEE, June 2016, pp. 770--778.
+
+\bibitem{levineEndtoendTrainingDeep2016}
+S.~Levine, C.~Finn, T.~Darrell, and P.~Abbeel, ``End-to-end training of deep visuomotor policies,'' \emph{Journal of Machine Learning Research}, vol.~17, no.~39, pp. 1--40, 2016.
+
+\bibitem{dehaanCausalConfusionImitation2019}
+P.~{de Haan}, D.~Jayaraman, and S.~Levine, ``Causal {{Confusion}} in {{Imitation Learning}},'' in \emph{Advances in {{Neural Information Processing Systems}} ({{Neurips}}'19)}, 2019, pp. 11\,693--11\,704.
+
+\bibitem{limoyoHeteroscedasticUncertaintyRobust2020}
+O.~Limoyo, B.~Chan, F.~Mari{\'c}, B.~Wagstaff, A.~R. Mahmood, and J.~Kelly, ``Heteroscedastic {{Uncertainty}} for {{Robust Generative Latent Dynamics}},'' \emph{IEEE Robotics and Automation Letters}, vol.~5, no.~4, pp. 6654--6661, Oct. 2020.
+
+\end{thebibliography}

@@ -1,0 +1,72 @@
+\section{简介}\label{sec:introduction}
+
+用机器人操纵铰接式物体（例如门和抽屉）的传统方法依赖于牢固、稳定地握住手柄，然后大臂运动来完成打开/关闭任务。
+相比之下，人类能够通过放松对把手的抓握并允许手指和把手之间的相对运动，以最小的手臂运动来打开和关闭门（参见\cref{fig:grasp_press}）。
+本文旨在通过利用高分辨率视觉和触觉反馈来控制机器人末端执行器和手柄之间的接触交互，学习更符合人类操作的机器人开门策略。
+光学触觉传感器\cite{chiRecentProgressTechnologies2018}将凝胶材料与内部摄像头相结合，产生丰富的触觉信息\cite{yuanGelSightHighResolutionRobot2017}，并能够提供灵巧操作所需的反馈\cite{padmanabhaOmniTactMultiDirectionalHighResolution2020, maDenseTactileForce2019}。
+最近推出的透视皮肤 (STS) 多模态光学传感器变体通过利用透明膜和可控照明\cite{hoganSeeingYourSkin2020, hoganFingerSTSCombinedProximity2022}将视觉传感与触觉传感相结合。
+该传感器能够感知完整的交互，从接近，到初始接触，再到抓握、拉动或推动。
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figs/sts_switch_example/sts_switch_example_100dpi.png}
+\caption{我们的 STS 传感器在开门任务 （左列）期间与橱柜旋钮 （中列）接触之前和期间 （右列）。
+    在\textit{视觉}模式中，摄像头透过凝胶膜观察，从而可以找到旋钮，而\textit{触觉}模式在初始接触和打开过程中通过凝胶变形和由此产生的点位移提供基于接触的反馈。
+    红色圆圈突出显示传感器视图中的旋钮。}    \label{fig:ex_sts}
+    \vspace{-3mm}
+\end{figure}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figs/system/system_tro_100dpi_rebuttal_nosub.png}
+\caption{我们系统每个组件的视觉表示：
+    (1) 原始，人类演示是通过动觉教学生成的。 
+    (2) 在演示过程中，处于触觉模式的 STS 传感器允许我们读取 未标度扳手的四个尺寸：$x$、$y$、$z$，以及围绕 $z$ 旋转。
+    (3) 对于来自(1)的演示轨迹的每个时间步$t$，每个原始演示位姿$\Vector{x}_{\text{raw},t}$使用线性校准参数$\Mat{A}$和$\Vector{b}$(将来自(2)的未缩放$\tilde{\Force}$与控制误差$\Vector{e}$相关)和来自(2)的测量扳手$\tilde{\Force}_{\text{raw},t}$来生成\textit{力匹配}重播位姿$\Vector{x}^d_{\text{rep},t}$。
+    (4) 新的、修改后的重放位姿用于重放演示，同时由人类提供 STS 模式切换标签。
+    这些重播的力匹配演示存储在专家数据集中，其中包含 STS、腕式摄像机和相对位姿数据（作为观察值），以及机器人运动和 STS 模式标签（作为动作）。
+    (5) 我们使用部分或全部STS、手腕相机和相对位姿数据以及行为克隆}来训练策略。    \label{fig:system}
+    \vspace{-.3cm}
+\end{figure*}
+
+在本文中，我们研究了如何在真实的机器人平台上利用视觉触觉传感进行模仿学习 (IL)，以执行富含接触的操作任务。
+我们专注于打开和关闭带有挑战性手柄几何形状（例如平面和球形旋钮）的柜门的任务，这些几何形状很难用平行钳口夹具抓握，并且需要精细的电机控制和触觉反馈。
+我们使用 7-DOF 机器人系统完成这些任务，该系统集成了配备了 STS 视觉触觉传感器（参见\cref{fig:ex_sts}）的单机器人手指（参见\cref{fig:ex_sts}），总共评估了四项任务。
+基于人类的IL专家演示可以通过多种方式生成，尽管大多数方法通常属于动觉教学（其中人直接移动并推动手臂来完成任务）或远程操作（其中人通过辅助设备远程控制机器人）类别\cite{billardLearningHumans2016}。
+虽然这两种方法都不是所有情况下的最终选择，但与远程操作相比，动觉教学有两个具体的主要优势：1）向演示者提供一定程度的触觉反馈，因为他们间接感受到末端执行器和环境之间的接触（类似于人类在使用工具时感受到的触觉反馈），2）除了手臂本身之外不需要额外的设备。
+远程操作需要代理（即，单独的传感器、执行器和系统）来提供真实触觉反馈的替代品\cite{ablettSeeingAllAngles2021, liImmersiveDemonstrationsAre2023}，并且可能成本高昂或不准确。
+此外，之前的工作发现动觉教学优于远程操作，因为它易于使用且提供演示的速度\cite{pervezNovelLearningDemonstration2017, fischerComparisonTypesRobot2016, akgunRobotLearningDemonstration2011}。
+\begin{figure}[b]
+    \ifhighlight
+        \captionsetup{labelfont={color=blue}}    \fi
+    \vspace{-5mm}
+    \centering
+    \begin{subfigure}[t]{0.4\columnwidth}
+        \includegraphics[width=\textwidth]{figs/grasp_press/grasp_500dpi.png}
+\caption{\textbf{抓住并旋转。}}
+    \end{subfigure}
+    \quad
+    \begin{subfigure}[t]{0.4\columnwidth}        \includegraphics[width=\textwidth]{figs/grasp_press/press_500dpi.png}
+\caption{\textbf{按下并拉动。}}
+    \end{subfigure}
+    \caption{打开柜子的各种人类方法。
+    右侧的“按下”方法需要更少的手臂旋转，但也会在旋钮和手之间产生相对运动，从而激发使用高分辨率触觉感应来进行复制。}    \label{fig:grasp_press}
+\end{figure}
+
+不幸的是，动觉教学方法通常只测量机器人运动，而不考虑机器人环境接触力（和扭矩）。
+匹配力分布\footnote{
+我们在本节中提到了力，但该方法也适用于扳手。
+必要时，我们会指定力和扭矩的单独尺寸。
+}
+演示，除了再现这些力的机制之外，我们还需要一种测量机器人环境力的方法。
+我们的第一个贡献是\textit{触觉力匹配}方法，该方法使用 STS 传感器的读数来修改动觉教学中记录的位姿。
+我们的方法生成一条新轨迹，当用作笛卡尔阻抗控制器的输入时，恢复记录的力\textit{并}位姿生成\textit{力匹配回放}（参见\cref{fig:system}中的步骤2、3和4）。
+假设表面变形和力之间存在线性关系，我们使用跟踪点运动来测量$x$、$y$、$z$和扭矩${\tau}_z$中的近似力。
+与典型的力-扭矩传感方法相比，这具有多种优势：（i）测量机器人环境力的标准方法会被人类机器人力破坏（参见\cref{fig:fbd}），（ii）STS比类似安装的力-扭矩传感器便宜一个数量级，（iii）STS可以在视觉和触觉模式下额外使用，为学习策略提供原始传感器数据。
+为了利用 STS 传感器的视觉和触觉模式，需要一种方法来决定何时切换模式。
+之前的工作\cite{hoganFingerSTSCombinedProximity2022}使用已知的对象信息和手工制定的规则来实现这一点。
+我们的第二个贡献是一种在 STS 传感器的视觉和触觉模式之间切换的新颖方法。
+我们将模式切换作为策略输出，允许人类在演示重播期间设置传感器模式，充当专家数据集的标签（参见\cref{fig:system}的步骤4）。
+我们发现这种方法有效地学习在接触点切换传感器，与单模式传感相比，显着提高了策略性能。
+我们的第三个贡献是一项广泛的实验评估将 STS 视觉和触觉数据（取决于活动模式）作为多模态控制策略的输入的好处。 
+我们将 STS 传感器（带模式切换和不带模式切换）的使用与手眼相机的使用进行了比较。
+总之，我们的贡献通过利用 STS 传感器显着提高了接触丰富的操作任务的性能。

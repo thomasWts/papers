@@ -1,0 +1,240 @@
+\section{Methodology}
+\label{sec:method}
+
+In this section, we introduce each component of our system.
+\hl{We first provide a brief background on imitation learning (\cref{sec:background}), Cartesian impedance control (\cref{sec:impedance_control_background}), and kinesthetic teaching (\cref{sec:data_collection}).}
+\hl{We then present our methods for 
+(i) \textit{force matching}, to match expert demonstrator wrenches (\cref{sec:method_force_matching}),
+(ii) \textit{measuring unscaled forces}, where we explain how we use tactile displacement fields to provide wrench estimates (\cref{sec:method_force_measuing}),
+(iii) \textit{tactile force matching}, where we implement force matching using tactile wrench estimates (\cref{sec:signal_proportional_to_force}), and
+(iv) \textit{contact mode labelling}, to supervise the visuotactile modality during data collection (\cref{sec:method_mode_labelling}).}
+Finally, we provide our training objective in \cref{sec:method_policy_training}.
+
+\subsection[Markov Decision Processes and Imitation Learning]{\hl{Markov Decision Processes and Imitation Learning}}
+\label{sec:background}
+
+A Markov decision process (MDP) is a tuple $\mdpm = \langle \mdps, \mdpa, R, \mdpp, \mdprho \rangle$, where the sets $\mdps$ and $\mdpa$ are respectively the state and action space, $R : S \times A \rightarrow \Real$ is a reward function, $\mdpp$ is the state-transition environment dynamics distribution and $\mdprho$ is the initial state distribution.
+\hl{A deterministic policy $\pi(s)$ generates actions $a$.}
+The policy $\pi$ interacts with the environment to yield the experience $\left( s_t, a_t, r_t, s_{t + 1} \right)$ for $t = 0, \dots, T$ where $s_0 \sim \mdprho(\cdot), \hl{a_t = \pi(s_t)}, s_{t+1} \sim \mdpp(\cdot | s_t, a_t), r_t = R(s_t, a_t)$, $T$ is the finite horizon length, and $\tau_{t:T} = \{(s_t, a_t), \dots, (s_T, a_T)\}$ is the trajectory starting with $(s_t, a_t)$.
+
+
+We focus on imitation learning (IL), where $R$ is unknown during training and instead we are given a finite set of task-specific expert demonstration pairs $(s,a)$, $\mathcal{D}_E = \left\{ (s,a), \dots \right\}$.
+\hl{Our goal is to learn a policy that maximizes task performance on the same evaluation function used to generate the demonstrations, for exmaple, whether a door is fully opened.}
+
+\subsection{Impedance Control}
+\label{sec:impedance_control_background}
+
+\hl{During data collection and policy execution, we control the robot arm using Cartesian impedance control. 
+This strategy enables us to apply predictable forces on the environment by controlling the stiffness, damping, and desired position of the robot end effector in Cartesian space. 
+By adjusting these parameters, we can regulate the interaction forces between the robot and its environment while maintaining the desired position of the end effector~\cite{hoganImpedanceControlApproach1984}.
+
+Consider a robot arm with the motion equation
+\begin{equation}
+\label{eqn:uncontrolled}
+    \Force = \Matrix{\Lambda}(\Vector{q}) \ddot{\Vector{x}} + \Vector{\mu}(\Vector{x},\dot{\Vector{x}}) + \Vector{\gamma}(\Vector{q}) + \Vector{\eta}(\Vector{q}, \dot{\Vector{q}}) + \Force_{\text{ext}},
+\end{equation}
+where $\dim \Force = \dim \Vector{x} =$ 6, $\Force$ is task-space wrench, $\Vector{q}$ is joint position, $\Vector{x}$ is task-space pose (where rotations are treated as rotation vectors), $\Matrix{\Lambda}$ is the task-space inertia matrix, $\Vector{\mu}$ is the generalized Coriolis and centrifugal force, $\Vector{\gamma}$ is the gravitation, $\Vector{\eta}$ represents further non-linear terms, and $\Force_{\text{ext}}$ are environmental contacts.
+An impedance control law can be defined by
+\begin{multline}
+\label{eqn:controlled_with_smd}
+    \Force = \Matrix{K}\Vector{e} + \Matrix{D}\dot{\Vector{e}} + \Matrix{\hat{\Lambda}}(\Vector{q}) \ddot{\Vector{x}}^d + \Vector{\hat{\mu}}(\Vector{x},\dot{\Vector{x}})\\
+    + \Vector{\hat{\gamma}}(\Vector{q}) + \Vector{\hat{\eta}}(\Vector{q}, \dot{\Vector{q}}) + \Force_{\text{ext}},
+\end{multline}
+where $\Vector{x}^d$ is desired task-space pose, $\Vector{e} = \Vector{x}^d - \Vector{x}$ is the task-space error, $\Matrix{K}$ and $\Matrix{D}$ are the selected task-space stiffness and damping matrices, and $\Matrix{\hat{\Lambda}}, \Vector{\hat{\mu}}, \Vector{\hat{\gamma}}$ and $\Vector{\hat{\eta}}$ are the internal models of corresponding terms from \cref{eqn:uncontrolled}.
+Substituting \cref{eqn:controlled_with_smd} into \cref{eqn:uncontrolled}, we arrive at the closed-loop dynamics given by
+\begin{equation}
+\label{eqn:closed_loop}
+    \Force_{\text{ext}} = \Matrix{K}\Vector{e} + \Matrix{D}\dot{\Vector{e}} + \Matrix{\Lambda}\ddot{\Vector{e}}.
+\end{equation}}
+
+\subsection{Data Collection with Kinesthetic Teaching}
+\label{sec:data_collection}
+In this section, we \hl{explain} our method for \hl{generating} raw demonstrations via kinesthetic teaching using impedance control, and why this method motivates force matching.
+We collect one expert dataset $\mathcal{D}_E$ for each task separately using kinesthetic teaching, \hl{where} the expert physically pushes the robot to \hl{generate} demonstrations \cite{billardLearningHumans2016} (see left side of \cref{fig:system} for an example).
+To allow for demonstrations via kinesthetic teaching, we set $\Mat{K}$ and $\Mat{D}$ from \cref{eqn:closed_loop} very close to zero, ensuring the robot has full compliance with the environment.
+We then record end-effector poses $\Vector{x}_{E}$ at a fixed rate as the robot is moved by the human, and use these poses, or, equivalently, the changes between poses, as expert actions \hl{\cite{billardLearningHumans2016}}. %
+\hl{This recording process suffers from two limitations, however}: 
+(i) the \hl{recorded states and actions} may not accurately reflect $\mdps$ and $\mdpa$, and (ii) the \hl{recorded trajectory} is unable to replicate the \hl{reference forces} generated by the \hl{human during robot-environment contact.}
+An example the first case above for $\mdps$ would be the presence of the human demonstrator, or even the shadow of the human demonstrator, in the frame of a camera being used to generate $\mdps$.
+For $\mdpa$, it is difficult to guarantee that the controller can \hl{accurately} reproduce the motion generated under full compliance while the human is pushing the arm.
+
+This issue can be resolved with \textit{replays}, in which the demonstrator \hl{generates} a single demonstration trajectory $\tau_{x, \text{raw}} = \{ \Vector{x}_{\text{raw}, 0}, \dots, \Vector{x}_{\text{raw}, T} \}$, resets the environment to the same $s_0$, and then uses a sufficiently accurate controller to reproduce each $\Vector{x}_{\text{raw}}$ \cite{dasariRB2RoboticManipulation2021}.
+For trajectories in free space or where minimal force is exerted on the environment, this can be enough to learn effective policies \cite{dasariRB2RoboticManipulation2021, figueroaEasykinestheticrecording2023}.
+\hl{The resolution of} the second limitation requires additional sensory input, as we discuss in the next section.
+
+\subsection{Force Matching}
+\label{sec:method_force_matching}
+In this section, we explain our method for generating \textit{force-matched} replays of our raw kinesthetic teaching trajectories under the assumption \hl{that the true external end-effector contact wrench can be measured.}
+
+\hl{Assuming static equilibrium with $\dot{\Vector{e}} = \ddot{\Vector{e}} = 0$, \cref{eqn:closed_loop} simplifies to
+\begin{equation}
+\label{eqn:control_law_general}
+    \Force = \Mat{K} \Vector{e}^x,
+\end{equation}
+where the position and external force are related as a spring and where we have dropped $(\cdot)_\text{ext}$ from external wrench $\Force$ for notational convenience.
+In our case, $\dim \Force = \dim \Vector{e}^x = $ 6, since we control the robot in six degrees of freedom (three translational, three rotational).
+We treat the rotational components of $\Vector{e}^x$ as a rotation vector.}  %
+On our robot, we control joint torques\footnote{
+Note that our symbol for joint torques $\boldsymbol{\tau}$ \hl{(in bold)} does not refer to a vector form of a trajectory $\tau$. 
+We choose these symbols to be consistent with existing literature on both force control and imitation learning.}
+$\boldsymbol{\tau}$, \hl{such that
+\begin{equation}
+\label{eqn:joint_torques_control}
+    \boldsymbol{\tau} = \mathbf{J}^{\top} \Force,
+\end{equation}
+where $\mathbf{J}$ is the the current manipulator Jacobian.}
+\hl{Our per-timestep discrete control setpoints are
+\begin{align}
+    \label{eqn:control_law_static}
+    \Force_{t} & = \Mat{K} \left( \Vector{x}^d_{t} - \Vector{x}_{t} \right),\\
+    \label{eqn:control_law_joint_torques}
+    \boldsymbol{\tau}^d_{t} & = \mathbf{J}^{\top} \Force_{t}.
+\end{align}}
+Substituting \cref{eqn:control_law_static} into \cref{eqn:control_law_joint_torques} yields
+\begin{equation}
+\label{eqn:control_law_joint_torques_no_force}
+    \boldsymbol{\tau}^d_{t} = \mathbf{J}^{\top} \Mat{K} \left( \Vector{x}^d_{t} - \Vector{x}_{t} \right),
+\end{equation}
+illustrating that measuring \hl{external} end-effector contact \hl{wrenches} is not \hl{necessary for} the indirect control scheme employed by a standard impedance \hl{controller \cite{villaniForceControl2016}.}
+
+Consider a raw demonstrator trajectory of recorded end-effector poses $\tau_{x, \text{raw}} = \{ \Vector{x}_{\text{raw}, 0}, \dots, \Vector{x}_{\text{raw}, T} \}$ and wrenches $\tau_{f,\text{raw}} = \{ \Force_{\text{raw}, 0}, \dots, \Force_{\text{raw}, T} \}$ as a set of poses and wrenches that we would like our controller to achieve.
+We invert the spring relationship in \cref{eqn:control_law_static} to show how we can instead solve for desired (replay) positions $\Vector{x}^d_{\text{rep}, t}$ that would generate particular wrenches $\Force_{\text{raw}, t}$ as
+\begin{equation}
+\label{eqn:new_desired_poses}
+    \Vector{x}^d_{\text{rep}, t} = \Mat{K}^{-1} \Force_{\text{raw}, t} + \Vector{x}_{\text{raw}, t},
+\end{equation}
+as illustrated in the replay pose generation step of \cref{fig:system}.
+\hl{Considering} the modified \textit{replay} poses from \cref{eqn:new_desired_poses} and substituting these into \cref{eqn:control_law_joint_torques_no_force} as our new desired poses, we obtain
+\begin{equation}
+\label{eqn:control_law_joint_torques_extra_term}
+\begin{split}
+    \boldsymbol{\tau}^d_{t} &= \mathbf{J}^{\top} \Mat{K} \left( \Mat{K}^{-1} \Force_{\text{raw}, t} + \Vector{x}_{\text{raw}, t} - \Vector{x}_{t} \right) \\
+    &= \mathbf{J}^{\top} \Force_{\text{raw}, t} + \mathbf{J}^{\top} \Mat{K} \left( \Vector{x}_{\text{raw}, t} - \Vector{x}_{t} \right).
+\end{split}
+\end{equation}
+\cref{eqn:control_law_joint_torques_extra_term} shows that we have modified the controller with an open-loop term \hl{to directly reproduce $\Force_{\text{raw}, t}$, assuming static conditions, while maintaining the same original stiffness/impedance control term to reproduce $\Vector{x}_{\text{raw}, t}$.}
+In cases where $\Force_{\text{raw}, t} = \boldsymbol{0}$, our approach acts as a simple position-based controller.
+
+We consider the stiffness $\Mat{K}$ to be \hl{fixed} (typically a diagonal matrix with one value for all translational components, and another for all rotational ones), selected to optimally trade off control accuracy and environmental compliance.
+Using \cref{eqn:new_desired_poses}, we can generate a trajectory of replay pose setpoints $\tau^d_{x, \text{rep}} = \{ \Vector{x}^d_{\text{rep}, 0}, \dots, \Vector{x}^d_{\text{rep}, T} \}$, a new set of poses that, under static conditions, would reproduce the both the positions $\tau_{x,\text{raw}}$ and the wrenches $\tau_{f,\text{raw}}$ from the raw kinesthetic teaching \hl{trajectory.}
+
+\hl{\subsection{Measuring Unscaled Forces with A Tactile Sensor}
+\label{sec:method_force_measuing}
+
+\begin{figure}[t]
+    \ifhighlight
+        \captionsetup{labelfont={color=blue}}
+    \fi
+    \centering
+    \begin{subfigure}[t]{0.47\columnwidth}
+        \includegraphics[width=\textwidth]{figs/fbd/human_fbd_200dpi.png}
+        \caption{\hl{\textbf{Kinesthetic Teaching.}}}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.47\columnwidth}
+        \includegraphics[width=\textwidth]{figs/fbd/robot_fbd_200dpi.png}
+        \caption{\hl{\textbf{Autonomous Execution.}}}
+    \end{subfigure}
+    \caption{\hl{With a human hand generating $\vec{F}_h$ and $\vec{\tau}_h$, wrenches measured at the wrist ($\vec{F}_w, \vec{\tau}_w$) via typical force-torque sensing modalities cannot isolate $\vec{F}_d$, as required for the force matching procedure outlined in \cref{sec:method_force_matching}. This notation applies only to this figure.}}
+    \label{fig:fbd}
+    \vspace{-.3cm}
+\end{figure}
+
+Our force matching method requires access to robot-environment contact wrenches.
+Common approaches to measuring external end-effector wrenches include the use of a wrist-mounted force torque sensor, or kinematics and dynamics modelling combined with joint torque sensors.
+\cref{fig:fbd} shows estimated wrist wrenches on a robotic end effector, and illustrates that robot-environment contact wrenches cannot be decoupled from human-generated wrenches, making wrist-measured wrench values inadequate for our purposes.
+Our method requires measuring wrenches at the point of contact, making our visuotactile sensor a natural choice.
+Below, we provide further detail on how we measure approximate, unscaled wrench signals $\tilde{\Force}$ with a visuotactile sensor.
+In the following section (\cref{sec:signal_proportional_to_force}), we describe how to calibrate these wrench signals for use in force matching.
+
+Prior work has shown that the relationship between surface deformation and normal force is linear for membrane-based optical tactile sensors in their elastic region \cite{yuanTactileMeasurementGelSight2014}, and as such, our approaches to approximating wrenches are based on measuring surface deformation via sensor surface marker tracking.
+We track the locations of these markers in the RGB camera using OpenCV's adaptive threshold \cite{opencv_library} as well as common filtering strategies, including low-pass filtering and a scheme for rejecting outlier marker displacements based on nearest neighbour distributions.
+Values for $\tilde{\mathcal{F}}_x, \tilde{\mathcal{F}}_y, \tilde{\mathcal{F}}_z$ and $\tilde{\tau}_z$ are then measured via separate methods, described below (we do not attempt to measure $\tilde{\tau}_x$ or $\tilde{\tau}_y$).}  %
+
+For \hl{$\tilde{\mathcal{F}}_z$} (i.e., perpendicular to the surface of the finger), we use a method for estimating membrane depth, where depth is inferred from marker movement on the surface of the membrane.
+\hl{The method, introduced in \cite{jilaniTactileRecoveryShape2024}, uses a} perspective camera model \hl{to recover} a relationship between the separation of markers (locally), and the amount of displacement \hl{of the surface} towards the camera.
+\hl{Specifically, the Voronoi diagram between the markers and its corresponding medial axis are used to compute the changes in nearest-neighbour marker distance, giving a robust estimate of each marker's displacement towards the camera \cite{jilaniTactileRecoveryShape2024}.}
+We use the average of each of these marker depths \hl{(displacements)} for the normal force $\Tilde{\mathcal{F}}_z$.
+\cref{fig:calibration_normal_example} shows examples of both dot displacement and corresponding estimated depth at all points as the knob is pushed against the sensor, as well as our corresponding estimates for $\Tilde{\mathcal{F}}_z$.
+
+For \hl{approximate} shear forces \hl{($\tilde{\mathcal{F}}_x$ and $\tilde{\mathcal{F}}_y)$}, we use the average of the tracked dot movement in both the horizontal and vertical directions parallel to the sensor plane, 
+For torque \hl{(only $\tilde{\tau}_z$)}, we use the average of the tracked dot movement that is perpendicular to an estimate of a centre point of maximal normal \hl{force.}
+\hl{Finally, while it would be possible to calibrate the transform between our robot and sensor frames} using standard eye-in-hand manipulator calibration \cite{tsaiNewTechniqueFully1989} or a form of touch-based eye-in-hand calibration \cite{limoyoSelfCalibrationMobileManipulator2018}, we find that assuming a fixed transformation is adequate.
+
+\subsection[Tactile Force Matching via Calibration]{\hl{Tactile Force Matching via Calibration}}
+\label{sec:signal_proportional_to_force}
+
+
+
+\begin{figure}[b]
+    \vspace{-.3cm}
+    \centering
+    \includegraphics[width=\columnwidth]{figs/calibration/calibration_example_tro.pdf}
+    \caption{Example raw images \hl{along with corresponding marker displacements, inferred depths \cite{jilaniTactileRecoveryShape2024}, and $e_z$ and $\Tilde{\mathcal{F}}_z$ values}, along with the piecewise linear relationship between $e_z$ and $\Tilde{\mathcal{F}}_z$.
+    See supplementary materials for corresponding video.}
+    \label{fig:calibration_normal_example}
+\end{figure}
+
+\hl{As a reminder, our goal is to generate replay trajectories $\tau^d_{x, \text{rep}}$ with \cref{eqn:new_desired_poses} using a means of sensing robot-environment wrenches $\tau_{f,\text{raw}}$.
+Under the assumption that the deformation signals described in \cref{sec:method_force_measuing} are linear with respect to applied wrench, and the assumption that our impedance controller adequately models the spring relationship in \cref{eqn:control_law_general}, we can directly find the relationship between our unscaled wrench $\tilde{F}$ and control position error $\Vector{e}^x = \Vector{x}^d_{t} - \Vector{x}_{t}$ by solving the linear least squares problem
+\begin{equation}
+\label{eqn:force_linear_relationship}
+    \Tilde{\Force} = \Matrix{A} \Vector{e} + \Vector{b},
+\end{equation}
+where we drop the superscript $x$ from $\Vector{e}^x$ for brevity, and $\Matrix{A}$ and $\Vector{b}$ are a matrix and vector, respectively, defining the linear relationship between $\Tilde{\Force}$ and $\Vector{e}$.} %
+
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=.9\textwidth]{figs/env_examples/env_robot_sensor_labels.pdf}
+    \caption{Our robot and sensor setup for \texttt{FlatHandleOpen} and \texttt{GlassKnobOpen}, showing example sensor data and a zoomed in view of STS and the handle/knob.
+    \hl{Note that the glass knob on the top door is not used for experiments.}}
+    \label{fig:env_robot_sensor_labels}
+    \vspace{-.3cm}
+\end{figure*}
+
+\hl{We generate values for $\tilde{\Force}$ and $\Vector{e}$ through a short calibration procedure, where we incrementally push the sensor against the static environment numerous times, providing small initial perturbations to each trajectory to increase robustness.
+The calibration procedure is not object-specific and is only performed once before completing all of our experiments.
+Furthermore, we modify \cref{eqn:force_linear_relationship} to be piecewise linear, as we find that this fits our data more adequately.
+See the bottom of \cref{fig:calibration_normal_example} for an example of collected $\tilde{\mathcal{F}}_z$ and $e_z$ values, as well as the corresponding piecewise linear model. 
+For further description of specific design choices related to this procedure in practice, see \cref{sec:env_task_params}.}
+
+
+
+
+\hl{Returning to our original goal}, we can rearrange \cref{eqn:force_linear_relationship} to resemble \cref{eqn:new_desired_poses}, yielding the individual poses in $\tau^d_{x, \text{rep}}$ as
+\begin{equation}
+\label{eqn:new_desired_poses_actual}
+    \Vector{x}^d_{\text{rep}, t} = \Matrix{A}^{-1} \left( \Tilde{\Force}_{\text{raw}, t} - \Vector{b} \right) + \Vector{x}_{\text{raw}, t}.
+\end{equation}
+An advantage of this approach is that it is valid for any type of sensor \hl{that follows Hooke's law} (e.g. visuotactile, pressure, or strain-gauge sensors).
+\hl{Furthermore}, any repeatable control errors (where true \hl{joint} torques do not match desired \hl{joint} torques specified in \cref{eqn:control_law_joint_torques}) or mild physical deformation of the sensor housing are accommodated, whereas simply using a \hl{finger-mounted} force-torque sensor with \cref{eqn:new_desired_poses} would not handle these issues.
+We identify \hl{three potential} sources of error in this procedure: (i) measurement errors, where the same $\Vector{e}^x$ value will result in different values for $\Tilde{\Force}$, and (ii) \hl{hysteresis errors, which we do not attempt to mitigate,
+and (iii) aliasing errors, where different true six-dimensional $\Force$ values project to the same four-dimensional $\tilde{\Force}$.}
+
+
+\subsection{STS Sensor Mode Labelling}
+\label{sec:method_mode_labelling}
+
+\hl{Unlike a regular visuotactile sensor \cite{yuanTactileMeasurementGelSight2014, maDenseTactileForce2019}, an STS sensor has a semi-transparent membrane and a ring of controllable LED lights, as shown in \cref{fig:sts_on_off}. %
+The STS sensor can operate in two modes: \textit{visual mode}, where the LEDs are off, allowing for pre-contact scene observation by the camera, and \textit{tactile mode}, where the LEDs are on, enabling contact feedback.}
+
+An STS sensor requires a method to control the switching between visual and tactile \hl{modes.}
+We treat the mode switching \hl{signal} as an output from our control policy, and let the human demonstrator switch the mode of the sensor as part of their demonstration.
+\hl{During the replay phase}, the controller autonomously generates $\tau_{x, \text{rep}}$, and the demonstrator observes and presses a button to change the sensor mode.
+This mode change is also used as an action label for training policy outputs.
+Our approach ensures that the visuotactile images that are added to the expert dataset $\mathcal{D}_E$ contain both visual and tactile data, since the initial demonstration of $\tau_{x, \text{raw}}$ had the sensor mode exclusively set to to tactile mode \hl{to read $\tilde{\Force}$.} %
+
+\hl{An advantage of this data collection method} is that the demonstrator can choose on a task-by-task basis whether the sensor mode switch should occur before contact, at the point of contact, or after contact.
+Tasks that require \hl{scene tracking} until the point of contact may benefit from having the mode switch occur post-contact, while tasks which require a delicate and less forceful touch or grasp may benefit from the \hl{opposite.}
+
+
+\subsection{Policy Training}
+\label{sec:method_policy_training}
+\hl{The previous sections detailed how we go from the human demonstration trajectories $\tau_{x, \text{raw}}$ to force-matched replay trajectories $\tau_{x, \text{rep}}$.
+The motion commands used to generate these replay trajectories (the \textit{desired} replay trajectories, $\tau^d_{x, \text{rep}}$) comprise the motion components of our actions $a$ used for training policies.}
+Our policies are trained with a standard mean-squared-error behavioural cloning loss, 
+\begin{equation}
+    \mathcal{L}(\pi) = \sum_{(s,a) \in \mathcal{D}_E} \left(\pi(s) - a \right)^2,
+\end{equation}
+where $s \in \mdps$ and $a \in \mdpa$. 
+$\mdps$ can include any or all of raw STS images, wrist camera images, and robot pose information, while $\mdpa$ includes motion control and sensor mode commands (see \cref{sec:env_task_params} for more details).
