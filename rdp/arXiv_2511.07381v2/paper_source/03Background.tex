@@ -1,0 +1,29 @@
+
+\section{Background}
+\begin{figure*}[t]
+    \vspace{0cm}
+    \begin{center}
+    % \captionsetup{font=footnotesize}
+    \includegraphics[width=1\textwidth]{Figures/point.png}
+    \captionof{figure}{\textbf{Overview of our tactile-guided manipulation framework with equivariant orientation correction.
+    } The system begins with a Flow Matching Policy (top) that predicts basic action chunks from multimodal inputs including robot proprioception, tactile images, and three camera views. During action execution (middle), tactile images are processed through a Normal Reconstructor to obtain normal maps, which are fed into an $\SO(2)$-equivariant network. The equivariant network will predict the angular residual between the object's current and target orientations, enabling real-time correction of the action chunk to correct for misalignment. The bottom row shows (i) the data-collection setup with ideal object placement and (ii) the results of executing the base and corrected trajectories under placement deviations at rollout.}
+    \label{fig:teaser}
+    \end{center}
+\end{figure*}
+\subsection{Equivariance}
+Let $G$ be a symmetry group, a function $f:\mathbb{R}^n\!\to\!\mathbb{R}^m$ is \emph{equivariant} with respect to $G$ if applying a group transform before $f$ is equivalent to transforming the output after $f$:
+\[
+f\!\big(\rho_{\text{in}}(g)\,x\big)=\rho_{\text{out}}(g)\,f(x),\qquad \forall g\in G.
+\]
+
+In this work, we focus on planar rotations $G = \SO(2)$. Here, $\rho_\text{in}$ and $\rho_\text{out}$ are called the group representations that define how the input and output  transform under a rotation $g\in \mathrm{SO}(2)$. For example, $\rho=1$ corresponds to the trivial (invariant) representation acting on scalars under rotation, and $\rho=R_g=\begin{bmatrix}
+\cos g & -\sin g\\
+\sin g & \cos g
+\end{bmatrix}$ represents the standard represnetations of $\SO(2)$ acting on vectors.
+
+\subsection{Flow Matching Policy}\label{Flow_matching}
+Flow-based policy learning \cite{black2024pi_0, zhang2024affordance} is a class of imitation learning methods that model action generation as a continuous-time transport process using learned velocity fields. These methods learn to transform noise samples into structured actions through ordinary differential equation (ODE) integration, conditioned on multi-modal observations. Formally, given an observation encoding $c$ (which may include visual features, tactile signals, and proprioceptive states) and a flow time $t \in [0,1]$, the policy learns a time-dependent velocity field $v_{\theta}(x, t, c)$ that transports a noise sample $x_0 \!\sim\! \mathcal{N}(0, \sigma^2 I)$ toward a target action $x_1$. During training, the method constructs interpolated states via $x_t = (1 - t)\,x_0 + t\,x_1$, where the ground-truth velocity is $\frac{d x_t}{d t} = x_1 - x_0$. The model is trained to minimize the velocity-matching objective:
+\[
+\mathcal{L} = \mathbb{E}_{x_0,x_1,t} \big\|\,v_{\theta}(x_t, t, c) - (x_1 - x_0)\,\big\|^2.
+\]
+At test time, the policy generates actions by sampling $x_0 \!\sim\! \mathcal{N}(0, \sigma^2 I)$ and numerically integrating the learned ODE $\frac{d x}{d t} = v_{\theta}(x, t, c)$ with initial condition $x(0) = x_0$. The integration is performed from $t=0$ to $t=1$ using $N$ Euler steps: $x_{i+1} = x_i + \frac{1}{N}\, v_{\theta}(x_i, t_i, c)$ where $t_i = \frac{i}{N}$, yielding the final action $x_N$.

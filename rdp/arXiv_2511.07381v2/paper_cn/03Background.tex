@@ -1,0 +1,29 @@
+
+\section{背景}
+\begin{figure*}[t]
+    \vspace{0cm}
+    \begin{center}
+    % \captionsetup{font=footnotesize}
+    \includegraphics[width=1\textwidth]{Figures/point.png}
+    \captionof{figure}{\textbf{带等变姿态校正的触觉引导操作框架概览。
+    } 系统首先使用 Flow Matching Policy（上方），从包含机器人本体感知、触觉图像和三个相机视角的多模态输入中预测基础动作块。在动作执行期间（中间），触觉图像经由法向重建器处理得到法向图，并输入 $\SO(2)$-等变网络。等变网络预测物体当前姿态与目标姿态之间的角度残差，从而实时校正动作块以修正未对齐。底部展示了（i）理想物体放置下的数据采集设置，以及（ii）rollout 时在放置偏差下执行基础轨迹和校正轨迹的结果。}
+    \label{fig:teaser}
+    \end{center}
+\end{figure*}
+\subsection{等变性}
+设 $G$ 为一个对称群。如果在函数 $f:\mathbb{R}^n\!\to\!\mathbb{R}^m$ 之前施加群变换，等价于在 $f$ 之后对输出施加变换，则称 $f$ 关于 $G$ 是\emph{等变}的：
+\[
+f\!\big(\rho_{\text{in}}(g)\,x\big)=\rho_{\text{out}}(g)\,f(x),\qquad \forall g\in G.
+\]
+
+本文关注平面旋转 $G = \SO(2)$。其中，$\rho_\text{in}$ 和 $\rho_\text{out}$ 被称为群表示，用于定义输入和输出在旋转 $g\in \mathrm{SO}(2)$ 下如何变换。例如，$\rho=1$ 对应作用于标量的平凡（不变）表示，而 $\rho=R_g=\begin{bmatrix}
+\cos g & -\sin g\\
+\sin g & \cos g
+\end{bmatrix}$ 表示作用于向量的 $\SO(2)$ 标准表示。
+
+\subsection{Flow Matching Policy}\label{Flow_matching}
+基于流的策略学习 \cite{black2024pi_0, zhang2024affordance} 是一类模仿学习方法，它使用学习到的速度场将动作生成建模为连续时间传输过程。这些方法在多模态观测条件下，通过常微分方程（ODE）积分学习将噪声样本转换为结构化动作。形式化地，给定观测编码 $c$（可包括视觉特征、触觉信号和本体感知状态）以及流时间 $t \in [0,1]$，策略学习一个时间相关速度场 $v_{\theta}(x, t, c)$，将噪声样本 $x_0 \!\sim\! \mathcal{N}(0, \sigma^2 I)$ 传输到目标动作 $x_1$。训练期间，该方法通过 $x_t = (1 - t)\,x_0 + t\,x_1$ 构造插值状态，其中真实速度为 $\frac{d x_t}{d t} = x_1 - x_0$。模型通过最小化速度匹配目标进行训练：
+\[
+\mathcal{L} = \mathbb{E}_{x_0,x_1,t} \big\|\,v_{\theta}(x_t, t, c) - (x_1 - x_0)\,\big\|^2.
+\]
+测试时，策略通过采样 $x_0 \!\sim\! \mathcal{N}(0, \sigma^2 I)$ 并以初始条件 $x(0) = x_0$ 对学习到的 ODE $\frac{d x}{d t} = v_{\theta}(x, t, c)$ 进行数值积分来生成动作。积分从 $t=0$ 到 $t=1$，使用 $N$ 个 Euler 步：$x_{i+1} = x_i + \frac{1}{N}\, v_{\theta}(x_i, t_i, c)$，其中 $t_i = \frac{i}{N}$，最终得到动作 $x_N$。

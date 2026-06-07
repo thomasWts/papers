@@ -1,0 +1,71 @@
+\section{Method}
+\subsection{Problem Statement}
+
+We study closed-loop visuotactile policy learning for contact-rich robotic manipulation that can generalize to unseen object orientations, formulated as imitation learning from expert demonstrations. Specifically, we consider an expert demonstration dataset $\mathcal{D}=\{(\mathcal{O},\mathcal{A})\}_{t=1}^{N}$, where $\mathcal{O}=\mathcal{O}_v\times \mathcal{O}_p \times \mathcal{O}_\text{tac} $ includes visual observations from RGB cameras, proprioceptive readings from the robot, and tactile measurements from a touch sensor. $\{a_1, a_2, \dots, a_m\}\in \mathcal{A}$ denotes an action chunk consisting of a sequence of robot actions in the next $m$ time steps. 
+
+The goal is to learn a policy that integrates a visuomotor base policy $\pi_b$ with a tactile residual policy $\pi_r$. The base policy $\pi_b: \mathcal{O} \to \mathcal{A}$ first predicts an action chunk from multi-modal observations, then the tactile residual policy $\pi_r: \mathcal{O}^{\mathrm{tac}} \times \mathcal{A} \to \mathcal{A}$ generates the corrected action chunk from the tactile feedback and the base actions. Together, the goal for the composed policy $\pi = \pi_r \circ \pi_b$ is to achieve robust manipulation under varying in-hand object orientations. 
+\subsection{Overview of EquiTac}
+
+\autoref{fig:teaser} shows the overview of EquiTac. Given a multimodal observation consisting of RGB camera images, robot proprioception, and a tactile image, we first use a flow-matching policy $\pi_b$ to produce a base action chunk. In parallel, an equivariant tactile residual policy $\pi_r$ will generate an in-hand rotation residual, which is applied to the base action chunk to correct the angular error caused by the unseen in-hand object pose.
+
+\begin{wrapfigure}[14]{r}{0.15\textwidth}  
+    \centering
+    \vspace{-8pt}     \includegraphics[width=\linewidth]{Figures/Frame.png}
+    \caption{Sensor on the gripper fingertip, $z$-axis denotes the finger normal.}
+    \label{fig:Frame}
+\end{wrapfigure}
+
+Our equivariant tactile residual policy $\pi_r$ has three main steps. First, we use a learnable mapping to convert the raw tactile image into a normal map. Second, taking the normal map as the input, an equivariant network predicts a target \emph{in-hand yaw} rotation. Let $\{x, y, z\}$ be the fingertip local frame with $z$ the contact normal, in-hand yaw is the rotation about $z$, i.e., the rotation about the fingertip surface normal (\autoref{fig:Frame}). Finally, we calculate a rotation residual between the predicted target yaw and the current gripper orientation, and apply it incrementally to the base action sequence to refine the gripper’s rotation.
+
+\subsection{Surface Normal Map Reconstruction}
+To enable rotational equivariance, the tactile representation must transform consistently with the object’s true in-hand rotation. Vision-based tactile sensors illuminated by fixed RGB LEDs do not satisfy this property directly, as identical local geometry can yield different colors as the object rotates. Consequently, naively using RGB image rotation as the representation does not align with contact geometry.
+
+We resolve this by reconstructing a surface normal map $N\in\mathbb{R}^{3\times H\times W}$ using a lightweight MLP, where each pixel of the normal map stores a unit normal vector,
+$\vec{n} = ({n_x}, {n_y}, {n_z})$. Under an in-hand object rotation $g\in\mathrm{SO}(2)$ about the fingertip normal, all the pixels in the normal map will rotate accordingly. Moreover, for each individual vector $\vec{n}$, the in-plane components $(n_x, n_y)$ rotate as a 2-vector, while $n_z$ remains invariant,
+\[
+g\cdot\vec{n} = \begin{bmatrix}
+R_g & 0 \\
+0 & 1
+\end{bmatrix} (n_x, n_y, n_z)^T,
+\]
+where $R_g$ is the $2\times 2$ rotation matrix for $g$.
+\autoref{fig:Equi} shows an example of such transformation. We denote $g\cdot N$ as this vector field rotation. This representation provides the correct carriers for $\mathrm{SO}(2)$-equivariant reasoning and ensures the representation co-rotates with the object.
+
+We follow the standard GelSight calibration procedure~\cite{wang2021gelsight,huang2024normalflow} to obtain pixel-wise ground truth geometry for training the normal reconstructor.
+Specifically, a metal calibration sphere is pressed against the sensor surface at multiple locations to generate contact samples with known geometry. For each contact, the local surface gradient is computed analytically from the known spherical geometry.
+Using these gradients as supervision, an MLP is trained to directly predict the surface gradient at each pixel from its color and spatial location $(R, G, B, U, V)$. The predicted gradient map is then converted into a surface normal map via standard gradient-to-normal conversion.
+
+\subsection{Equivariant Angular Residual Tracking} \label{Equivariant Angular Residual Tracking}
+\begin{figure}[t]
+    \centering
+\includegraphics[width=0.47\textwidth]{Figures/Equi_show.png}
+    \caption{\textbf{Equivariance of the normal map.} When the object rotates in hand, the normal map co-rotates as a vector field.}
+    \label{fig:Equi}
+\end{figure}
+
+After acquiring the normal map $N$, we aim to train an equivariant network $\phi: N\mapsto (\cos-\alpha_t, \sin-\alpha_t)$ that predicts the target in-hand yaw $\alpha_t$ in the form of a unit vector on a unit circle. The model satisfies 
+\[
+\phi (g\cdot N) = g\cdot \phi(N) = R_g (\cos-\alpha_t, \sin -\alpha_t)^T,
+\]
+where $R_g$ is the standard $2\times 2$ rotation matrix. Thus, when the object rotates on the finger by $g\in \SO(2)$, the input normal map $N$ becomes $g\cdot N$, and the output target in-hand yaw vector will counter-rotate accordingly, compensating for the in-hand object rotation. This property facilitates zero-shot generalization, achieving precise angular estimation without training on tactile images with different object orientations. 
+
+In practice, although an ideal equivariant function can theoretically generalize to unseen orientations without additional training, the discretization of $\SO(2)$ in implementation leads to incomplete coverage of the rotation space.
+
+To address this, we augment the training data by randomly rotating the entire normal map with uniformly sampled angles, thereby preserving geometric consistency with the equivariant structure of the model.
+
+\subsection{Equivariant Angular Residual Correction}
+
+We use Flow Matching (\ref{Flow_matching}) as the base policy $\pi_b$ to progressively denoise an initial noisy action and obtain a base action chunk $\{a_i=(T^{b}_i,p_i)\}_{i=1}^m$, where $T^{b}_i\in \mathbb{R}^{4\times 4}$ is a transformation matrix representing the center of the gripper fingertips in the world frame, and $p_i$ is the gripper command. The equivariant tactile residual policy $\pi_r$ uses $\phi$ to estimate the in-hand yaw target $\alpha_t$, then apply a proportional update to $T^b_i$ by a rotation in the gripper frame. Specifically, given the current in-hand yaw $\alpha$ we define the residual transformation matrix as a rotation about the z-axis in the gripper frame (\autoref{fig:Frame}),
+\[
+T^r = \begin{bmatrix}
+\cos K_p(\alpha_t-\alpha) & -\sin K_p(\alpha_t-\alpha) & 0 & 0 \\
+\sin K_p(\alpha_t-\alpha) & \cos K_p(\alpha_t-\alpha) & 0 & 0 \\
+0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1
+\end{bmatrix},
+\]
+where $K_p \in (0,1)$ is a proportional gain. The residual policy correction is achieved by right multiplication $T^b_i\cdot T^r$. This proportional update mechanism ensures that each value in the angular residual gradually adjusts the rotation angle in the current action chunk toward the target. In the actual implementation, our overall policy runs at two rates: the base Flow Matching policy emits action chunks at a lower rate, while a lightweight equivariant module provides high-frequency in-hand yaw corrections.
+
+\subsection{Implementation Details}
+Our network architecture follows the theoretical formulation of $\mathrm{SO}(2)$ equivariance described in \ref{Equivariant Angular Residual Tracking}, which is a four-layer $C_8$-equivariant convolutional neural network, implemented using the ESCNN~\cite{cesa2022program} library. We adopt a double-angle representation on the output, where the network is trained to predict $(\cos -2\alpha_t, \sin -2\alpha_t)$. At inference time, the orientation is recovered via $\alpha_t = -\frac{1}{2} \arctan2(\sin -2\alpha_t, \cos -2\alpha_t)$. This double-angle representation has two advantages. First, it maps both $\alpha_t$ and $\alpha_t + \pi$ to the same output vector, preventing the ambiguity caused by many objects that are symmetric over $\pi$ rotation. Second, it ensures $\alpha_t\in [-\frac{\pi}{2}, \frac{\pi}{2} )$, restricting corrections to the forward-facing semicircle and preventing inward-pointing actions that could cause collisions.
+

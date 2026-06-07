@@ -1,0 +1,67 @@
+\section{方法}
+\subsection{问题定义}
+
+我们研究用于富接触机器人操作的闭环视觉-触觉策略学习，并要求其能够泛化到未见过的物体姿态；该问题被形式化为从专家示范中进行模仿学习。具体而言，我们考虑专家示范数据集 $\mathcal{D}=\{(\mathcal{O},\mathcal{A})\}_{t=1}^{N}$，其中 $\mathcal{O}=\mathcal{O}_v\times \mathcal{O}_p \times \mathcal{O}_\text{tac} $ 包含来自 RGB 相机的视觉观测、来自机器人的本体感知读数，以及来自触觉传感器的触觉测量。$\{a_1, a_2, \dots, a_m\}\in \mathcal{A}$ 表示一个动作块，由未来 $m$ 个时间步的机器人动作序列组成。
+
+目标是学习一个将视觉运动基础策略 $\pi_b$ 与触觉残差策略 $\pi_r$ 结合的策略。基础策略 $\pi_b: \mathcal{O} \to \mathcal{A}$ 首先从多模态观测中预测动作块，随后触觉残差策略 $\pi_r: \mathcal{O}^{\mathrm{tac}} \times \mathcal{A} \to \mathcal{A}$ 根据触觉反馈和基础动作生成校正后的动作块。整体而言，组合策略 $\pi = \pi_r \circ \pi_b$ 的目标是在变化的手内物体姿态下实现鲁棒操作。
+\subsection{EquiTac 概览}
+
+\autoref{fig:teaser} 展示了 EquiTac 概览。给定由 RGB 相机图像、机器人本体感知和触觉图像组成的多模态观测，我们首先使用 flow-matching 策略 $\pi_b$ 生成基础动作块。同时，一个等变触觉残差策略 $\pi_r$ 会生成手内旋转残差，并将其应用于基础动作块，以校正由未见过的手内物体位姿造成的角度误差。
+
+\begin{wrapfigure}[14]{r}{0.15\textwidth}  
+    \centering
+    \vspace{-8pt}     \includegraphics[width=\linewidth]{Figures/Frame.png}
+    \caption{夹爪指尖上的传感器，$z$ 轴表示手指法向。}
+    \label{fig:Frame}
+\end{wrapfigure}
+
+我们的等变触觉残差策略 $\pi_r$ 包含三个主要步骤。首先，我们使用可学习映射将原始触觉图像转换为法向图。其次，以法向图作为输入，等变网络预测目标\emph{手内偏航}旋转。设 $\{x, y, z\}$ 为指尖局部坐标系，其中 $z$ 为接触法向，则手内偏航是绕 $z$ 的旋转，即绕指尖表面法向的旋转（\autoref{fig:Frame}）。最后，我们计算预测目标偏航与当前夹爪姿态之间的旋转残差，并将其增量式应用于基础动作序列，以细化夹爪旋转。
+
+\subsection{表面法向图重建}
+为实现旋转等变性，触觉表示必须与物体真实手内旋转一致地变换。由固定 RGB LED 照明的基于视觉的触觉传感器并不直接满足这一性质，因为相同局部几何会随物体旋转产生不同颜色。因此，朴素地使用 RGB 图像旋转作为表示并不符合接触几何。
+
+我们通过使用轻量 MLP 重建表面法向图 $N\in\mathbb{R}^{3\times H\times W}$ 来解决这一问题，其中法向图的每个像素存储一个单位法向量
+$\vec{n} = ({n_x}, {n_y}, {n_z})$。在物体围绕指尖法向发生手内旋转 $g\in\mathrm{SO}(2)$ 时，法向图中的所有像素都会相应旋转。此外，对每个单独向量 $\vec{n}$，平面内分量 $(n_x, n_y)$ 作为二维向量旋转，而 $n_z$ 保持不变，
+\[
+g\cdot\vec{n} = \begin{bmatrix}
+R_g & 0 \\
+0 & 1
+\end{bmatrix} (n_x, n_y, n_z)^T,
+\]
+其中 $R_g$ 是 $g$ 对应的 $2\times 2$ 旋转矩阵。\autoref{fig:Equi} 展示了这种变换的示例。我们用 $g\cdot N$ 表示该向量场旋转。该表示为 $\mathrm{SO}(2)$-等变推理提供了正确承载，并确保表示与物体共同旋转。
+
+我们遵循标准 GelSight 标定流程~\cite{wang2021gelsight,huang2024normalflow}，获得逐像素真实几何，用于训练法向重建器。具体而言，将金属标定球在多个位置压向传感器表面，以生成具有已知几何的接触样本。对于每次接触，局部表面梯度由已知球面几何解析计算。使用这些梯度作为监督，训练 MLP 从每个像素的颜色和空间位置 $(R, G, B, U, V)$ 直接预测表面梯度。随后，预测梯度图通过标准梯度到法向转换得到表面法向图。
+
+\subsection{等变角度残差跟踪} \label{Equivariant Angular Residual Tracking}
+\begin{figure}[t]
+    \centering
+\includegraphics[width=0.47\textwidth]{Figures/Equi_show.png}
+    \caption{\textbf{法向图的等变性。} 当物体在手内旋转时，法向图作为向量场共同旋转。}
+    \label{fig:Equi}
+\end{figure}
+
+获得法向图 $N$ 后，我们希望训练一个等变网络 $\phi: N\mapsto (\cos-\alpha_t, \sin-\alpha_t)$，以单位圆上的单位向量形式预测目标手内偏航 $\alpha_t$。模型满足
+\[
+\phi (g\cdot N) = g\cdot \phi(N) = R_g (\cos-\alpha_t, \sin -\alpha_t)^T,
+\]
+其中 $R_g$ 是标准 $2\times 2$ 旋转矩阵。因此，当物体在手指上旋转 $g\in \SO(2)$ 时，输入法向图 $N$ 变为 $g\cdot N$，输出目标手内偏航向量会相应反向旋转，以补偿手内物体旋转。这一性质有助于零样本泛化，使模型无需在不同物体姿态的触觉图像上训练，也能实现精确角度估计。
+
+实践中，尽管理想等变函数理论上无需额外训练即可泛化到未见姿态，但实现中对 $\SO(2)$ 的离散化会导致旋转空间覆盖不完整。
+
+为解决这一问题，我们通过以均匀采样角度随机旋转整个法向图来增强训练数据，从而保持与模型等变结构一致的几何一致性。
+
+\subsection{等变角度残差校正}
+
+我们使用 Flow Matching（\ref{Flow_matching}）作为基础策略 $\pi_b$，逐步对初始带噪动作去噪，并得到基础动作块 $\{a_i=(T^{b}_i,p_i)\}_{i=1}^m$，其中 $T^{b}_i\in \mathbb{R}^{4\times 4}$ 是表示世界坐标系中夹爪指尖中心的变换矩阵，$p_i$ 为夹爪命令。等变触觉残差策略 $\pi_r$ 使用 $\phi$ 估计手内偏航目标 $\alpha_t$，随后通过夹爪坐标系中的旋转对 $T^b_i$ 施加比例更新。具体而言，给定当前手内偏航 $\alpha$，我们将残差变换矩阵定义为夹爪坐标系中绕 z 轴的旋转（\autoref{fig:Frame}）：
+\[
+T^r = \begin{bmatrix}
+\cos K_p(\alpha_t-\alpha) & -\sin K_p(\alpha_t-\alpha) & 0 & 0 \\
+\sin K_p(\alpha_t-\alpha) & \cos K_p(\alpha_t-\alpha) & 0 & 0 \\
+0 & 0 & 1 & 0\\
+0 & 0 & 0 & 1
+\end{bmatrix},
+\]
+其中 $K_p \in (0,1)$ 为比例增益。残差策略校正通过右乘 $T^b_i\cdot T^r$ 实现。该比例更新机制确保角度残差中的每个值都会逐步将当前动作块中的旋转角调整到目标方向。在实际实现中，整体策略以两个频率运行：基础 Flow Matching 策略以较低频率输出动作块，而轻量等变模块提供高频手内偏航校正。
+
+\subsection{实现细节}
+我们的网络架构遵循 \ref{Equivariant Angular Residual Tracking} 中描述的 $\mathrm{SO}(2)$ 等变理论形式，是一个四层 $C_8$-等变卷积神经网络，使用 ESCNN~\cite{cesa2022program} 库实现。我们在输出上采用双角度表示，网络被训练为预测 $(\cos -2\alpha_t, \sin -2\alpha_t)$。推理时，通过 $\alpha_t = -\frac{1}{2} \arctan2(\sin -2\alpha_t, \cos -2\alpha_t)$ 恢复姿态。该双角度表示有两个优势。首先，它将 $\alpha_t$ 和 $\alpha_t + \pi$ 映射到同一输出向量，避免许多物体在 $\pi$ 旋转对称下造成的歧义。其次，它保证 $\alpha_t\in [-\frac{\pi}{2}, \frac{\pi}{2} )$，将校正限制在朝前半圆内，并防止可能导致碰撞的向内动作。

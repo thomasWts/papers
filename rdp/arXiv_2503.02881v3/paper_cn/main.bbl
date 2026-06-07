@@ -1,0 +1,492 @@
+\begin{thebibliography}{72}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Aburub et~al.(2024)Aburub, Beltran-Hernandez, Kamijo, and
+  Hamaya]{aburub2024learning}
+Malek Aburub, Cristian~C Beltran-Hernandez, Tatsuya Kamijo, and Masashi Hamaya.
+\newblock Learning diffusion policies from demonstrations for compliant
+  contact-rich manipulation.
+\newblock \emph{arXiv preprint arXiv:2410.19235}, 2024.
+
+\bibitem[Ai et~al.(2024)Ai, Tian, Shi, Wang, Tan, Li, and Wu]{ai2024robopack}
+Bo~Ai, Stephen Tian, Haochen Shi, Yixuan Wang, Cheston Tan, Yunzhu Li, and
+  Jiajun Wu.
+\newblock Robopack: Learning tactile-informed dynamics models for dense
+  packing.
+\newblock 2024.
+\newblock URL \url{https://arxiv.org/abs/2407.01418}.
+
+\bibitem[ATI mini45 force/torque sensor.()]{ati_mini45}
+ATI mini45 force/torque sensor.
+\newblock \url{https://www.ati-ia.com/products/ft/ft_models.aspx?id=mini45},
+  2024.
+
+\bibitem[Bhattacharjee et~al.(2013)Bhattacharjee, Jain, Vaish, Killpack, and
+  Kemp]{bhattacharjee2013tactile}
+Tapomayukh Bhattacharjee, Advait Jain, Sarvagya Vaish, Marc~D Killpack, and
+  Charles~C Kemp.
+\newblock Tactile sensing over articulated joints with stretchable sensors.
+\newblock In \emph{2013 World Haptics Conference (WHC)}, pages 103--108. IEEE,
+  2013.
+
+\bibitem[Bhirangi et~al.(2021)Bhirangi, Hellebrekers, Majidi, and
+  Gupta]{bhirangi2021reskin}
+Raunaq Bhirangi, Tess Hellebrekers, Carmel Majidi, and Abhinav Gupta.
+\newblock Reskin: versatile, replaceable, lasting tactile skins.
+\newblock In \emph{5th Annual Conference on Robot Learning}, 2021.
+
+\bibitem[Bhirangi et~al.(2024)Bhirangi, Pattabiraman, Erciyes, Cao,
+  Hellebrekers, and Pinto]{bhirangi2024anyskin}
+Raunaq Bhirangi, Venkatesh Pattabiraman, Enes Erciyes, Yifeng Cao, Tess
+  Hellebrekers, and Lerrel Pinto.
+\newblock Anyskin: Plug-and-play skin sensing for robotic touch.
+\newblock \emph{arXiv preprint arXiv:2409.08276}, 2024.
+
+\bibitem[Black et~al.(2024)Black, Brown, Driess, Esmail, Equi, Finn, Fusai,
+  Groom, Hausman, Ichter, et~al.]{black2024pi_0}
+Kevin Black, Noah Brown, Danny Driess, Adnan Esmail, Michael Equi, Chelsea
+  Finn, Niccolo Fusai, Lachy Groom, Karol Hausman, Brian Ichter, et~al.
+\newblock {$\pi_0$: A Vision-Language-Action Flow Model for General Robot
+  Control}.
+\newblock \emph{arXiv preprint arXiv:2410.24164}, 2024.
+
+\bibitem[Bogert et~al.(2024)Bogert, Iyengar, and Fazeli]{bogert2024built}
+William van~den Bogert, Madhavan Iyengar, and Nima Fazeli.
+\newblock Built different: Tactile perception to overcome cross-embodiment
+  capability differences in collaborative manipulation.
+\newblock \emph{arXiv preprint arXiv:2409.14896}, 2024.
+
+\bibitem[Buamanee et~al.(2024)Buamanee, Kobayashi, Uranishi, and
+  Takemura]{buamanee2024bi}
+Thanpimon Buamanee, Masato Kobayashi, Yuki Uranishi, and Haruo Takemura.
+\newblock Bi-act: Bilateral control-based imitation learning via action
+  chunking with transformer.
+\newblock \emph{arXiv preprint arXiv:2401.17698}, 2024.
+
+\bibitem[Chi et~al.(2023)Chi, Xu, Feng, Cousineau, Du, Burchfiel, Tedrake, and
+  Song]{diffusion_policy}
+Cheng Chi, Zhenjia Xu, Siyuan Feng, Eric Cousineau, Yilun Du, Benjamin
+  Burchfiel, Russ Tedrake, and Shuran Song.
+\newblock Diffusion policy: Visuomotor policy learning via action diffusion.
+\newblock \emph{The International Journal of Robotics Research}, page
+  02783649241273668, 2023.
+
+\bibitem[Chi et~al.(2024)Chi, Xu, Pan, Cousineau, Burchfiel, Feng, Tedrake, and
+  Song]{chi2024universal}
+Cheng Chi, Zhenjia Xu, Chuer Pan, Eric Cousineau, Benjamin Burchfiel, Siyuan
+  Feng, Russ Tedrake, and Shuran Song.
+\newblock Universal manipulation interface: In-the-wild robot teaching without
+  in-the-wild robots.
+\newblock \emph{arXiv preprint arXiv:2402.10329}, 2024.
+
+\bibitem[Cho(2014)]{cho2014properties}
+Kyunghyun Cho.
+\newblock On the properties of neural machine translation: Encoder-decoder
+  approaches.
+\newblock \emph{arXiv preprint arXiv:1409.1259}, 2014.
+
+\bibitem[Ding et~al.(2024)Ding, Qin, Zhu, Jia, Yang, Yang, Qi, and
+  Wang]{ding2024bunny}
+Runyu Ding, Yuzhe Qin, Jiyue Zhu, Chengzhe Jia, Shiqi Yang, Ruihan Yang,
+  Xiaojuan Qi, and Xiaolong Wang.
+\newblock Bunny-visionpro: Real-time bimanual dexterous teleoperation for
+  imitation learning.
+\newblock \emph{arXiv preprint arXiv:2407.03162}, 2024.
+
+\bibitem[Fang et~al.(2024{\natexlab{a}})Fang, Fang, Tang, Liu, Wang, Wang, Zhu,
+  and Lu]{fang2024rh20t}
+Hao-Shu Fang, Hongjie Fang, Zhenyu Tang, Jirong Liu, Chenxi Wang, Junbo Wang,
+  Haoyi Zhu, and Cewu Lu.
+\newblock Rh20t: A comprehensive robotic dataset for learning diverse skills in
+  one-shot.
+\newblock In \emph{2024 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 653--660. IEEE, 2024{\natexlab{a}}.
+
+\bibitem[Fang et~al.(2024{\natexlab{b}})Fang, Fang, Wang, Ren, Chen, Zhang,
+  Wang, and Lu]{fang2024airexo}
+Hongjie Fang, Hao-Shu Fang, Yiming Wang, Jieji Ren, Jingjing Chen, Ruo Zhang,
+  Weiming Wang, and Cewu Lu.
+\newblock Airexo: Low-cost exoskeletons for learning whole-arm manipulation in
+  the wild.
+\newblock In \emph{2024 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 15031--15038. IEEE, 2024{\natexlab{b}}.
+
+\bibitem[Flanagan et~al.(2006)Flanagan, Bowman, and
+  Johansson]{flanagan2006control}
+J~Randall Flanagan, Miles~C Bowman, and Roland~S Johansson.
+\newblock Control strategies in object manipulation tasks.
+\newblock \emph{Current opinion in neurobiology}, 16\penalty0 (6):\penalty0
+  650--659, 2006.
+
+\bibitem[Flexiv Grav force control gripper.()]{flexiv_grav}
+Flexiv Grav force control gripper.
+\newblock \url{https://www.flexiv.com/products/rizon}, 2024.
+
+\bibitem[Flexiv RDK (Robotic Development Kit).()]{flexiv_rdk}
+Flexiv RDK (Robotic Development Kit).
+\newblock \url{https://www.flexiv.com/software/rdk}, 2024.
+
+\bibitem[Flexiv Rizon 4 robotic arm.()]{flexiv_rizon4}
+Flexiv Rizon 4 robotic arm.
+\newblock \url{https://www.flexiv.com/products/rizon}, 2024.
+
+\bibitem[Gelsight Mini tactile sensor.()]{gelsight_mini}
+Gelsight Mini tactile sensor.
+\newblock \url{https://www.gelsight.com/gelsightmini/}, 2024.
+
+\bibitem[Gelsight SDK.()]{gelsight_sdk}
+Gelsight SDK.
+\newblock \url{https://github.com/gelsightinc/gsrobotics}, 2024.
+
+\bibitem[Glauser et~al.(2019)Glauser, Panozzo, Hilliges, and
+  Sorkine-Hornung]{glauser2019deformation}
+Oliver Glauser, Daniele Panozzo, Otmar Hilliges, and Olga Sorkine-Hornung.
+\newblock Deformation capture via soft and stretchable sensor arrays.
+\newblock \emph{ACM Transactions on Graphics (TOG)}, 38\penalty0 (2):\penalty0
+  1--16, 2019.
+
+\bibitem[Guzey et~al.(2024)Guzey, Dai, Evans, Chintala, and
+  Pinto]{guzey2024see}
+Irmak Guzey, Yinlong Dai, Ben Evans, Soumith Chintala, and Lerrel Pinto.
+\newblock See to touch: Learning tactile dexterity through visual incentives.
+\newblock In \emph{2024 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 13825--13832. IEEE, 2024.
+
+\bibitem[He et~al.(2024)He, Fang, Chen, Fang, and Lu]{he2024foar}
+Zihao He, Hongjie Fang, Jingjing Chen, Hao-Shu Fang, and Cewu Lu.
+\newblock Foar: Force-aware reactive policy for contact-rich robotic
+  manipulation.
+\newblock \emph{arXiv preprint arXiv:2411.15753}, 2024.
+
+\bibitem[Hellebrekers et~al.(2019)Hellebrekers, Kroemer, and
+  Majidi]{hellebrekers2019soft}
+Tess Hellebrekers, Oliver Kroemer, and Carmel Majidi.
+\newblock Soft magnetic skin for continuous deformation sensing.
+\newblock \emph{Advanced Intelligent Systems}, 1\penalty0 (4):\penalty0
+  1900025, 2019.
+
+\bibitem[Hou et~al.(2024)Hou, Liu, Chi, Cousineau, Kuppuswamy, Feng, Burchfiel,
+  and Song]{hou2024adaptive}
+Yifan Hou, Zeyi Liu, Cheng Chi, Eric Cousineau, Naveen Kuppuswamy, Siyuan Feng,
+  Benjamin Burchfiel, and Shuran Song.
+\newblock Adaptive compliance policy: Learning approximate compliance for
+  diffusion guided control.
+\newblock \emph{arXiv preprint arXiv:2410.09309}, 2024.
+
+\bibitem[Huang et~al.(2024)Huang, Wang, Yang, Luo, and Li]{huang20243dvitac}
+Binghao Huang, Yixuan Wang, Xinyi Yang, Yiyue Luo, and Yunzhu Li.
+\newblock 3d vitac:learning fine-grained manipulation with visuo-tactile
+  sensing.
+\newblock In \emph{Proceedings of Robotics: Conference on Robot
+  Learning(CoRL)}, 2024.
+
+\bibitem[Iyer et~al.(2024)Iyer, Peng, Dai, Guzey, Haldar, Chintala, and
+  Pinto]{iyer2024open}
+Aadhithya Iyer, Zhuoran Peng, Yinlong Dai, Irmak Guzey, Siddhant Haldar,
+  Soumith Chintala, and Lerrel Pinto.
+\newblock Open teach: A versatile teleoperation system for robotic
+  manipulation.
+\newblock \emph{arXiv preprint arXiv:2403.07870}, 2024.
+
+\bibitem[Johansson(2007)]{johansson2007sensory}
+Roland~S Johansson.
+\newblock Sensory input and control of grip.
+\newblock In \emph{Novartis Foundation Symposium 218-Sensory Guidance of
+  Movement: Sensory Guidance of Movement: Novartis Foundation Symposium 218},
+  pages 45--63. Wiley Online Library, 2007.
+
+\bibitem[Johansson and Flanagan(2009)]{johansson2009coding}
+Roland~S Johansson and J~Randall Flanagan.
+\newblock Coding and use of tactile signals from the fingertips in object
+  manipulation tasks.
+\newblock \emph{Nature Reviews Neuroscience}, 10\penalty0 (5):\penalty0
+  345--359, 2009.
+
+\bibitem[Jones et~al.(2025)Jones, Mees, Sferrazza, Stachowicz, Abbeel, and
+  Levine]{jones2025beyond}
+Joshua Jones, Oier Mees, Carmelo Sferrazza, Kyle Stachowicz, Pieter Abbeel, and
+  Sergey Levine.
+\newblock Beyond sight: Finetuning generalist robot policies with heterogeneous
+  sensors via language grounding.
+\newblock \emph{arXiv preprint arXiv:2501.04693}, 2025.
+
+\bibitem[Kamijo et~al.(2024)Kamijo, Beltran-Hernandez, and Hamaya]{comp_act}
+Tatsuya Kamijo, Cristian~C Beltran-Hernandez, and Masashi Hamaya.
+\newblock Learning variable compliance control from a few demonstrations for
+  bimanual robot with haptic feedback teleoperation system.
+\newblock In \emph{2024 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pages 12663--12670. IEEE, 2024.
+
+\bibitem[Kingma(2013)]{kingma2013auto}
+Diederik~P Kingma.
+\newblock Auto-encoding variational bayes.
+\newblock \emph{arXiv preprint arXiv:1312.6114}, 2013.
+
+\bibitem[Kobayashi et~al.(2024)Kobayashi, Buamanee, and
+  Kobayashi]{kobayashi2024alpha}
+Masato Kobayashi, Thanpimon Buamanee, and Takumi Kobayashi.
+\newblock Alpha-$alpha$ and bi-act are all you need: Importance of position and
+  force information/control for imitation learning of unimanual and bimanual
+  robotic manipulation with low-cost system.
+\newblock \emph{arXiv preprint arXiv:2411.09942}, 2024.
+
+\bibitem[Kuppuswamy et~al.(2020)Kuppuswamy, Alspach, Uttamchandani, Creasey,
+  Ikeda, and Tedrake]{kuppuswamy2020soft}
+Naveen Kuppuswamy, Alex Alspach, Avinash Uttamchandani, Sam Creasey, Takuya
+  Ikeda, and Russ Tedrake.
+\newblock Soft-bubble grippers for robust and perceptive manipulation.
+\newblock In \emph{2020 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pages 9917--9924. IEEE, 2020.
+
+\bibitem[Lai et~al.(2022)Lai, Huang, and Gershman]{lai2022action}
+Lucy Lai, Ann~Zixiang Huang, and Samuel~J Gershman.
+\newblock Action chunking as policy compression.
+\newblock 2022.
+
+\bibitem[Lambeta et~al.(2020)Lambeta, Chou, Tian, Yang, Maloon, Most, Stroud,
+  Santos, Byagowi, Kammerer, et~al.]{lambeta2020digit}
+Mike Lambeta, Po-Wei Chou, Stephen Tian, Brian Yang, Benjamin Maloon,
+  Victoria~Rose Most, Dave Stroud, Raymond Santos, Ahmad Byagowi, Gregg
+  Kammerer, et~al.
+\newblock Digit: A novel design for a low-cost compact high-resolution tactile
+  sensor with application to in-hand manipulation.
+\newblock \emph{IEEE Robotics and Automation Letters}, 5\penalty0 (3):\penalty0
+  3838--3845, 2020.
+
+\bibitem[Lin et~al.(2023{\natexlab{a}})Lin, Lin, Wang, and Xu]{lin2023dtact}
+Changyi Lin, Ziqi Lin, Shaoxiong Wang, and Huazhe Xu.
+\newblock Dtact: A vision-based tactile sensor that measures high-resolution 3d
+  geometry directly from darkness.
+\newblock In \emph{2023 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 10359--10366. IEEE, 2023{\natexlab{a}}.
+
+\bibitem[Lin et~al.(2023{\natexlab{b}})Lin, Zhang, Xu, Wu, and
+  Xu]{lin20239dtact}
+Changyi Lin, Han Zhang, Jikai Xu, Lei Wu, and Huazhe Xu.
+\newblock 9dtact: A compact vision-based tactile sensor for accurate 3d shape
+  reconstruction and generalizable 6d force estimation.
+\newblock \emph{IEEE Robotics and Automation Letters}, 2023{\natexlab{b}}.
+
+\bibitem[Lin et~al.(2024)Lin, Zhang, Li, Qi, Yi, Levine, and Malik]{hato}
+Toru Lin, Yu~Zhang, Qiyang Li, Haozhi Qi, Brent Yi, Sergey Levine, and Jitendra
+  Malik.
+\newblock Learning visuotactile skills with two multifingered hands.
+\newblock \emph{arXiv:2404.16823}, 2024.
+
+\bibitem[Liu et~al.(2024)Liu, Wang, Wang, Wang, and Lu]{liu2024forcemimic}
+Wenhai Liu, Junbo Wang, Yiming Wang, Weiming Wang, and Cewu Lu.
+\newblock Forcemimic: Force-centric imitation learning with force-motion
+  capture system for contact-rich manipulation.
+\newblock \emph{arXiv preprint arXiv:2410.07554}, 2024.
+
+\bibitem[mctac 2.0(2025)]{mctac2}
+mctac 2.0.
+\newblock Mctac-2.0, 01 2025.
+\newblock URL \url{https://github.com/Tacxels/MCTac-2.0}.
+
+\bibitem[Oller et~al.(2024)Oller, Berenson, and Fazeli]{oller2024tactile}
+Miquel Oller, Dmitry Berenson, and Nima Fazeli.
+\newblock Tactile-driven non-prehensile object manipulation via extrinsic
+  contact mode control.
+\newblock \emph{arXiv preprint arXiv:2405.18214}, 2024.
+
+\bibitem[OpenCV.()]{opencv}
+OpenCV.
+\newblock \url{https://opencv.org/}, 2024.
+
+\bibitem[Pattabiraman et~al.(2024)Pattabiraman, Cao, Haldar, Pinto, and
+  Bhirangi]{pattabiraman2024learning}
+Venkatesh Pattabiraman, Yifeng Cao, Siddhant Haldar, Lerrel Pinto, and Raunaq
+  Bhirangi.
+\newblock Learning precise, contact-rich manipulation through uncalibrated
+  tactile skins.
+\newblock \emph{arXiv preprint arXiv:2410.17246}, 2024.
+
+\bibitem[Perez et~al.(2018)Perez, Strub, De~Vries, Dumoulin, and
+  Courville]{perez2018film}
+Ethan Perez, Florian Strub, Harm De~Vries, Vincent Dumoulin, and Aaron
+  Courville.
+\newblock Film: Visual reasoning with a general conditioning layer.
+\newblock In \emph{Proceedings of the AAAI conference on artificial
+  intelligence}, volume~32, 2018.
+
+\bibitem[Qin et~al.(2023)Qin, Yang, Huang, Van~Wyk, Su, Wang, Chao, and
+  Fox]{qin2023anyteleop}
+Yuzhe Qin, Wei Yang, Binghao Huang, Karl Van~Wyk, Hao Su, Xiaolong Wang, Yu-Wei
+  Chao, and Dieter Fox.
+\newblock Anyteleop: A general vision-based dexterous robot arm-hand
+  teleoperation system.
+\newblock \emph{arXiv preprint arXiv:2307.04577}, 2023.
+
+\bibitem[Ren et~al.(2023)Ren, Zou, and Gu]{mctac}
+Jieji Ren, Jiang Zou, and Guoying Gu.
+\newblock Mc-tac: Modular camera-based tactile sensor for robot gripper.
+\newblock In \emph{International Conference on Intelligent Robotics and
+  Applications}, pages 169--179. Springer, 2023.
+
+\bibitem[Rombach et~al.(2022)Rombach, Blattmann, Lorenz, Esser, and
+  Ommer]{rombach2022high}
+Robin Rombach, Andreas Blattmann, Dominik Lorenz, Patrick Esser, and Bj{\"o}rn
+  Ommer.
+\newblock High-resolution image synthesis with latent diffusion models.
+\newblock In \emph{Proceedings of the IEEE/CVF conference on computer vision
+  and pattern recognition}, pages 10684--10695, 2022.
+
+\bibitem[Sigma-7 haptic inteface.()]{sigma7}
+Sigma-7 haptic inteface.
+\newblock \url{https://www.forcedimension.com/products/sigma}, 2024.
+
+\bibitem[Sipos et~al.(2024)Sipos, Bogert, and Fazeli]{sipos2024gelslim}
+Andrea Sipos, William van~den Bogert, and Nima Fazeli.
+\newblock Gelslim 4.0: Focusing on touch and reproducibility.
+\newblock \emph{arXiv preprint arXiv:2409.19770}, 2024.
+
+\bibitem[Stassi et~al.(2014)Stassi, Cauda, Canavese, and
+  Pirri]{stassi2014flexible}
+Stefano Stassi, Valentina Cauda, Giancarlo Canavese, and Candido~Fabrizio
+  Pirri.
+\newblock Flexible tactile sensing based on piezoresistive composites: A
+  review.
+\newblock \emph{Sensors}, 14\penalty0 (3):\penalty0 5296--5332, 2014.
+
+\bibitem[Sundaram et~al.(2019)Sundaram, Kellnhofer, Li, Zhu, Torralba, and
+  Matusik]{sundaram2019learning}
+Subramanian Sundaram, Petr Kellnhofer, Yunzhu Li, Jun-Yan Zhu, Antonio
+  Torralba, and Wojciech Matusik.
+\newblock Learning the signatures of the human grasp using a scalable tactile
+  glove.
+\newblock \emph{Nature}, 569\penalty0 (7758):\penalty0 698--702, 2019.
+
+\bibitem[Taylor et~al.(2022)Taylor, Dong, and Rodriguez]{taylor2022gelslim}
+Ian~H Taylor, Siyuan Dong, and Alberto Rodriguez.
+\newblock Gelslim 3.0: High-resolution measurement of shape, force and slip in
+  a compact tactile-sensing finger.
+\newblock In \emph{2022 International Conference on Robotics and Automation
+  (ICRA)}, pages 10781--10787. IEEE, 2022.
+
+\bibitem[Tomo et~al.(2018)Tomo, Regoli, Schmitz, Natale, Kristanto, Somlor,
+  Jamone, Metta, and Sugano]{tomo2018new}
+Tito~Pradhono Tomo, Massimo Regoli, Alexander Schmitz, Lorenzo Natale, Harris
+  Kristanto, Sophon Somlor, Lorenzo Jamone, Giorgio Metta, and Shigeki Sugano.
+\newblock A new silicone structure for uskin—a soft, distributed, digital
+  3-axis skin sensor and its integration on the humanoid robot icub.
+\newblock \emph{IEEE Robotics and Automation Letters}, 3\penalty0 (3):\penalty0
+  2584--2591, 2018.
+
+\bibitem[Welling and Teh(2011)]{welling2011bayesian}
+Max Welling and Yee~W Teh.
+\newblock Bayesian learning via stochastic gradient langevin dynamics.
+\newblock In \emph{Proceedings of the 28th international conference on machine
+  learning (ICML-11)}, pages 681--688. Citeseer, 2011.
+
+\bibitem[Wettels et~al.(2008)Wettels, Santos, Johansson, and
+  Loeb]{wettels2008biomimetic}
+Nicholas Wettels, Veronica~J Santos, Roland~S Johansson, and Gerald~E Loeb.
+\newblock Biomimetic tactile sensor array.
+\newblock \emph{Advanced robotics}, 22\penalty0 (8):\penalty0 829--849, 2008.
+
+\bibitem[Wu et~al.(2024)Wu, Shentu, Yi, Lin, and Abbeel]{wu2024gello}
+Philipp Wu, Yide Shentu, Zhongke Yi, Xingyu Lin, and Pieter Abbeel.
+\newblock Gello: A general, low-cost, and intuitive teleoperation framework for
+  robot manipulators.
+\newblock In \emph{2024 IEEE/RSJ International Conference on Intelligent Robots
+  and Systems (IROS)}, pages 12156--12163. IEEE, 2024.
+
+\bibitem[Wu et~al.(2020)Wu, Tan, Zhang, Seyed, and Yang]{wu2020capacitivo}
+Te-Yen Wu, Lu~Tan, Yuji Zhang, Teddy Seyed, and Xing-Dong Yang.
+\newblock Capacitivo: Contact-based object recognition on interactive fabrics
+  using capacitive sensing.
+\newblock In \emph{Proceedings of the 33rd annual acm symposium on user
+  interface software and technology}, pages 649--661, 2020.
+
+\bibitem[Xu et~al.(2024)Xu, Zhong, Zhang, Liang, Virtue, Madan, and
+  Bhattacharjee]{xu2024cushsense}
+Boxin Xu, Luoyan Zhong, Grace Zhang, Xiaoyu Liang, Diego Virtue, Rishabh Madan,
+  and Tapomayukh Bhattacharjee.
+\newblock Cushsense: Soft, stretchable, and comfortable tactile-sensing skin
+  for physical human-robot interaction.
+\newblock \emph{arXiv preprint arXiv:2405.03155}, 2024.
+
+\bibitem[Xu et~al.(2015)Xu, Tairych, and Anderson]{xu2015stretch}
+Daniel Xu, Andreas Tairych, and Iain~A Anderson.
+\newblock Stretch not flex: programmable rubber keyboard.
+\newblock \emph{Smart Materials and Structures}, 25\penalty0 (1):\penalty0
+  015012, 2015.
+
+\bibitem[Yan et~al.(2021)Yan, Hu, Yang, Yuan, Song, Pan, and Shen]{yan2021soft}
+Youcan Yan, Zhe Hu, Zhengbao Yang, Wenzhen Yuan, Chaoyang Song, Jia Pan, and
+  Yajing Shen.
+\newblock Soft magnetic skin for super-resolution tactile sensing with force
+  self-decoupling.
+\newblock \emph{Science Robotics}, 6\penalty0 (51):\penalty0 eabc8801, 2021.
+
+\bibitem[Ye et~al.(2024)Ye, Hu, Bian, Kulm, and Bhattacharjee]{ye2024morpheus}
+Ruolin Ye, Yifei Hu, Yuhan~Anjelica Bian, Luke Kulm, and Tapomayukh
+  Bhattacharjee.
+\newblock Morpheus: a multimodal one-armed robot-assisted peeling system with
+  human users in-the-loop.
+\newblock In \emph{2024 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 9540--9547. IEEE, 2024.
+
+\bibitem[Yu et~al.(2024)Yu, Han, Wang, Saxena, Xu, and Zhao]{yu2024mimictouch}
+Kelin Yu, Yunhai Han, Qixian Wang, Vaibhav Saxena, Danfei Xu, and Ye~Zhao.
+\newblock Mimictouch: Leveraging multi-modal human tactile demonstrations for
+  contact-rich manipulation.
+\newblock In \emph{8th Annual Conference on Robot Learning}, 2024.
+
+\bibitem[Yu et~al.(2023)Yu, Xu, Yao, Ren, Tang, Li, Gu, and Lu]{yu2023precise}
+Zhenjun Yu, Wenqiang Xu, Siqiong Yao, Jieji Ren, Tutian Tang, Yutong Li,
+  Guoying Gu, and Cewu Lu.
+\newblock Precise robotic needle-threading with tactile perception and
+  reinforcement learning.
+\newblock In \emph{Conference on Robot Learning}, pages 3266--3276. PMLR, 2023.
+
+\bibitem[Yuan et~al.(2017)Yuan, Dong, and Adelson]{yuan2017gelsight}
+Wenzhen Yuan, Siyuan Dong, and Edward~H Adelson.
+\newblock Gelsight: High-resolution robot tactile sensors for estimating
+  geometry and force.
+\newblock \emph{Sensors}, 17\penalty0 (12):\penalty0 2762, 2017.
+
+\bibitem[Yuan et~al.(2024)Yuan, Che, Qin, Huang, Yin, Lee, Wu, Lim, and
+  Wang]{robot_synesthesia}
+Ying Yuan, Haichuan Che, Yuzhe Qin, Binghao Huang, Zhao-Heng Yin, Kang-Won Lee,
+  Yi~Wu, Soo-Chul Lim, and Xiaolong Wang.
+\newblock Robot synesthesia: In-hand manipulation with visuotactile sensing.
+\newblock In \emph{2024 IEEE International Conference on Robotics and
+  Automation (ICRA)}, pages 6558--6565. IEEE, 2024.
+
+\bibitem[Ze et~al.(2024)Ze, Zhang, Zhang, Hu, Wang, and Xu]{Ze2024DP3}
+Yanjie Ze, Gu~Zhang, Kangning Zhang, Chenyuan Hu, Muhan Wang, and Huazhe Xu.
+\newblock 3d diffusion policy: Generalizable visuomotor policy learning via
+  simple 3d representations.
+\newblock In \emph{Proceedings of Robotics: Science and Systems (RSS)}, 2024.
+
+\bibitem[Zhang et~al.(2019)Zhang, Kan, Yang, Tse, and Wang]{zhang2019effective}
+Yazhan Zhang, Zicheng Kan, Yang Yang, Yu~Alexander Tse, and Michael~Yu Wang.
+\newblock Effective estimation of contact force and torque for vision-based
+  tactile sensors with helmholtz--hodge decomposition.
+\newblock \emph{IEEE Robotics and Automation Letters}, 4\penalty0 (4):\penalty0
+  4094--4101, 2019.
+
+\bibitem[Zhao et~al.(2023{\natexlab{a}})Zhao, Kumar, Levine, and Finn]{act}
+Tony~Z Zhao, Vikash Kumar, Sergey Levine, and Chelsea Finn.
+\newblock Learning fine-grained bimanual manipulation with low-cost hardware.
+\newblock \emph{arXiv preprint arXiv:2304.13705}, 2023{\natexlab{a}}.
+
+\bibitem[Zhao et~al.(2023{\natexlab{b}})Zhao, Kumar, Levine, and
+  Finn]{zhao2023learning}
+Tony~Z Zhao, Vikash Kumar, Sergey Levine, and Chelsea Finn.
+\newblock Learning fine-grained bimanual manipulation with low-cost hardware.
+\newblock \emph{arXiv preprint arXiv:2304.13705}, 2023{\natexlab{b}}.
+
+\bibitem[Zhou et~al.(2024)Zhou, Jiao, Li, Fang, and Chen]{zhou2024contact}
+Bo~Zhou, Ruixuan Jiao, Yi~Li, Fang Fang, and Fu~Chen.
+\newblock Contact compliance visuo-proprioceptive policy for contact-rich
+  manipulation with cost-efficient haptic hand-arm teleoperation system.
+\newblock \emph{arXiv e-prints}, pages arXiv--2409, 2024.
+
+\end{thebibliography}

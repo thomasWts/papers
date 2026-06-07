@@ -1,0 +1,133 @@
+\section{Manipulation Experiments}
+\begin{figure*}
+  \centering
+\includegraphics[width=\textwidth]{Figures/EXP_main.pdf}
+  \caption{\textbf{Overview of real-world object manipulation experiments.} The left column presents the reference in-hand pose for each object, while the right columns show the robot performing four daily-life tasks including drawing on paper, straw classification, flower arrangement, and pouring tea using tactile feedback to maintain reference in-hand poses.}
+  \label{fig:robot_demo}
+\end{figure*}
+
+
+
+\subsection{Experiment Setup}
+
+In this section, we evaluate our method using a real robot system consisting of a UR5 robot, three Intel RealSense D455 RGBD cameras (RGB channels only), and a GelSight tactile sensor mounted at the center of the gripper, with its center defined as the tool center point (TCP). During data collection, demonstrations are collected using a SpaceMouse controller, with the manipulation object placed in a fixed canonical orientation. During inference, the object is initialized with a random $\SO(2)$ rotation in the gripper’s $z$-plane relative to the canonical orientation, or subjected to external perturbations, to evaluate the model’s robustness to in-hand rotational variations.
+
+
+% \subsection{Main Experiment}
+We evaluate our correction module across four challenging real-world tasks, as shown in \autoref{fig:robot_demo}.
+
+
+\begin{enumerate}
+\item \textbf{Draw on Paper.}
+The robot grasps a hanging paintbrush and draws a rectangle on paper. 
+
+
+\item \textbf{Flower Arrangement.}
+The robot grasps a flower stem and inserts it into a vase. 
+
+
+\item \textbf{Straw Classification.}
+The robot picks up straws with different surface textures and places them into their corresponding cups. 
+
+
+\item \textbf{Pouring Tea.}
+The robot grasps a teacup and performs a pouring motion.
+
+\end{enumerate}
+
+\begin{figure}[t]
+    \centering
+\includegraphics[width=0.4\textwidth]{Figures/Variation.png}
+\caption{\textbf{Illustration of the three evaluation conditions in the Flower Arrangement task.} (a) No Var.: the flower stem starts upright, matching the training distribution; (b) Var. Init.: the stem is initialized with unseen tilted orientations; (c) Pert.: external human disturbance is applied during execution, inducing in-hand orientation shifts.}
+    \label{fig:Variation}
+\end{figure}
+
+
+\begin{table*}
+\centering   
+\caption{\textbf{Real-world Experiment.} Success rate (\%) of 4 physical experiments over 20 evaluation episodes}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l|ccc|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} 
+&
+\multicolumn{3}{c|}{\textbf{Draw (20 demos)}} &
+\multicolumn{3}{c|}{\textbf{Flower (10 demos)}} &
+\multicolumn{3}{c|}{\textbf{Straw (40 demos)}} &
+\multicolumn{3}{c}{\textbf{Pouring (10 demos)}} \\
+\cmidrule(lr){2-13}
+& No Var. & Var. Init. & Pert. & No Var. & Var. Init. & Pert. & No Var. & Var. Init. & Pert.& No Var. & Var. Init. & Pert. \\
+\midrule
+FM (RGB)          & \textbf{1.00} & 0.05 & 0.00 & 0.90 & 0.00 & 0.05 & 0.45 & 0.25&0.40 &0.90 &0.45 &0.40  \\
+FM (RGB w/T) & 0.95 & 0.15 & 0.00 & 0.90 & 0.05 & 0.00 & \textbf{0.90} & 0.35& 0.50&\textbf{1.00} &0.30 & 0.35 \\
+EquiTac (Ours)           & \textbf{1.00} & \textbf{0.90} & \textbf{0.95} & \textbf{1.00} & \textbf{0.85} & \textbf{0.90} & \textbf{0.90} & \textbf{0.85}& \textbf{0.90}&\textbf{1.00} &\textbf{0.95} &\textbf{0.95}  \\
+\bottomrule
+\end{tabular}
+\label{fig:real_world_data}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{Performance comparison under different tactile information configurations under both \textbf{No Var.} and \textbf{Pert.} conditions.}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}  
+\begin{tabular}{l|cc|cc|cc|cc}
+\toprule
+\multirow{2}{*}{\textbf{Method}} &
+\multicolumn{2}{c|}{\textbf{Draw}} &
+\multicolumn{2}{c|}{\textbf{Flower}} &
+\multicolumn{2}{c|}{\textbf{Straw}} &
+\multicolumn{2}{c}{\textbf{Tea}} \\
+\cmidrule(lr){2-9}
+ & w/o & w/ & w/o & w/ & w/o & w/ & w/o & w/ \\
+\midrule
+EquiTac (RGB)  & 1.00 & 0.15 & 0.95 & 0.3 & 0.80 & 0.60 & 1.00 & 0.50 \\
+EquiTac (Normal) & 1.00 &0.95  &1.00  &0.80  &0.90  &0.90  &1.00  & 0.95 \\
+\bottomrule
+\end{tabular}
+\label{tab:perturbation_results}
+\end{table}
+
+
+
+In our experiments, we consider three evaluation conditions as shwon in \autoref{fig:Variation}. 
+(1) No Var.: the object is evaluated under the same initial orientation distribution as the training data, without any variation. 
+% The vertical orientation is defined as the canonical reference.
+(2) Var. Init.: the object is initialized with unseen orientations, such as the paintbrush or flower starting from a non-vertical pose.
+(3) Pert.: external perturbations from human are applied during inference, e.g., the object is poked by a human to alter its in-hand angle. Both Var. Init. and Pert. introduce variations in the in-hand object orientation that are not present during training. The goal is to evaluate whether our correction module enables adaptive robustness under real-world out-of-distribution conditions.
+\subsection{Results}
+
+We compare our method against two baselines:
+
+\begin{enumerate}
+    \item \textbf{FM (RGB)}: A baseline Flow Matching policy that takes multi-view RGB images and proprioceptive input.
+    \item \textbf{FM (RGB w/T)}: A Flow Matching policy that additionally incorporates tactile images alongside multi-view RGB and proprioceptive inputs.
+\end{enumerate}
+
+As shown in \autoref{fig:real_world_data}, our method performs similarly as the baseline FM (RGB w/T) under no variations. However, when variations in initial orientation or human perturbations are introduced, 
+our method significantly outperforms the baselines. For example, in the \textit{Draw on Paper} and \textit{Flower Arrangement} tasks, where precise contact stability and orientation control are critical, the baseline models (\textit{FM (RGB)} and \textit{FM (RGB w/T)}) show large drops in success rate under perturbations, decreasing from 1.00 to 0.15 and from 1.00 to 0.30, respectively. In contrast, our proposed \textit{EquiTac} maintains a high success rate of 0.95 under both perturbation conditions. This improvement demonstrates that our tactile correction module effectively detects in-hand object pose deviations and generates corresponding compensatory adjustments in real time. 
+
+To better understand the effect of tactile representation, we conduct an ablation study comparing normal-map inputs with raw tactile RGB images in the equivariant correction network. As shown in \autoref{tab:perturbation_results}, replacing the normal map with RGB inputs causes a clear drop in performance across all tasks, especially under perturbation conditions. The reason is that tactile RGB images do not preserve rotation information, making it harder for the network to estimate and correct object orientation accurately. In contrast, normal maps provide direct cues about surface geometry and contact orientation, helping the model maintain stable in-hand poses and recover quickly from external disturbances. These results confirm that combining the equivariant structure with normal-map tactile inputs is key to achieving consistent and reliable correction behavior.
+
+
+
+\subsection{Sample Efficiency Evaluation}
+
+To evaluate the sample efficiency of our approach, we augmented the training dataset, which explicitly demonstrates reorientation with variations in the initial object orientation and external perturbations during manipulation. As shown in~\autoref{fig:Sample_eff}, with only 10 demonstrations, \textit{EquiTac} achieves a success rate of 90\%, whereas the baseline reaches at most 75\% even when trained with 60 demonstrations. This result demonstrates that \textit{EquiTac} achieves higher sample efficiency by leveraging equivariant tactile representation, allowing it to learn robust correction behaviors from fewer examples. 
+
+\begin{figure}[t]
+    \centering
+\includegraphics[width=0.47\textwidth]{Figures/Sample_eff.png}
+    \caption{\textbf{Sample efficiency comparison on the Flower Arrangement task.} The Flow Matching (RGB w/T) baseline is trained with 10–60 demonstrations, while EquiTac achieves higher success rates using only 10 demonstrations.}
+    \label{fig:Sample_eff}
+\end{figure}
+\vspace{5pt}
+
+
+
+
+
+
+
+

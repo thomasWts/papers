@@ -1,0 +1,144 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\citation{yang2022touch}
+\citation{huang2024normalflow}
+\citation{fu2024touch}
+\citation{yang2024equibot}
+\citation{zhang2025canonical}
+\citation{wang2022mathrm}
+\citation{zhao2025hierarchical}
+\citation{zhu2022sample}
+\citation{andrychowicz2020learning}
+\citation{khandate2023sampling}
+\citation{Suresh2021TactileSLAM}
+\citation{Sodhi2021TactileFactorGraph}
+\citation{Villalonga2021FirstTouch}
+\citation{Kelestemur2022TactileAAMAS}
+\citation{huang20243d}
+\citation{nonnengiesser2025hand}
+\citation{huang2025vt}
+\citation{xue2025reactive}
+\citation{zhu2025touch}
+\HyPL@Entry{0<</S/D>>}
+\@writefile{toc}{\contentsline {section}{\numberline {I}引言}{1}{section.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {EquiTac 中的等变性。} 当触觉观测发生旋转时，预测动作也一致地旋转。}}{1}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:1}{{1}{1}{\textbf {EquiTac 中的等变性。} 当触觉观测发生旋转时，预测动作也一致地旋转。}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {II}相关工作}{1}{section.2}\protected@file@percent }
+\citation{johannink2019residual}
+\citation{ankile2025imitation}
+\citation{yuan2024policy}
+\citation{dong2025expo}
+\citation{ankile2025imitation}
+\citation{jiang2024transic}
+\citation{xu2025compliant}
+\citation{kelly2019hg}
+\citation{wang2022mathrm}
+\citation{zhu2022sample}
+\citation{huang2022equivariant}
+\citation{hu2024orbitgrasp}
+\citation{zhao2025hierarchical}
+\citation{huang2024fourier}
+\citation{qi2025two}
+\citation{hu2025push}
+\citation{zhu2025equact}
+\citation{wang2023onrobot}
+\citation{wang2022equiq}
+\citation{zhu2023grasp}
+\citation{wang2024equivariant}
+\citation{hu20253d}
+\citation{black2024pi_0}
+\citation{zhang2024affordance}
+\@writefile{toc}{\contentsline {section}{\numberline {III}背景}{2}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}等变性}{2}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Flow Matching Policy}{2}{subsection.3.2}\protected@file@percent }
+\newlabel{Flow_matching}{{\mbox  {III-B}}{2}{Flow Matching Policy}{subsection.3.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}方法}{2}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}问题定义}{2}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}EquiTac 概览}{2}{subsection.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 夹爪指尖上的传感器，$z$ 轴表示手指法向。}}{2}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:Frame}{{3}{2}{夹爪指尖上的传感器，$z$ 轴表示手指法向。}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}表面法向图重建}{2}{subsection.4.3}\protected@file@percent }
+\citation{wang2021gelsight}
+\citation{huang2024normalflow}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {带等变姿态校正的触觉引导操作框架概览。 } 系统首先使用 Flow Matching Policy（上方），从包含机器人本体感知、触觉图像和三个相机视角的多模态输入中预测基础动作块。在动作执行期间（中间），触觉图像经由法向重建器处理得到法向图，并输入 $\mathrm  {SO}(2)$-等变网络。等变网络预测物体当前姿态与目标姿态之间的角度残差，从而实时校正动作块以修正未对齐。底部展示了（i）理想物体放置下的数据采集设置，以及（ii）rollout 时在放置偏差下执行基础轨迹和校正轨迹的结果。}}{3}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:teaser}{{2}{3}{\textbf {带等变姿态校正的触觉引导操作框架概览。 } 系统首先使用 Flow Matching Policy（上方），从包含机器人本体感知、触觉图像和三个相机视角的多模态输入中预测基础动作块。在动作执行期间（中间），触觉图像经由法向重建器处理得到法向图，并输入 $\SO (2)$-等变网络。等变网络预测物体当前姿态与目标姿态之间的角度残差，从而实时校正动作块以修正未对齐。底部展示了（i）理想物体放置下的数据采集设置，以及（ii）rollout 时在放置偏差下执行基础轨迹和校正轨迹的结果。}{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}等变角度残差跟踪}{3}{subsection.4.4}\protected@file@percent }
+\newlabel{Equivariant Angular Residual Tracking}{{\mbox  {IV-D}}{3}{等变角度残差跟踪}{subsection.4.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces \textbf  {法向图的等变性。} 当物体在手内旋转时，法向图作为向量场共同旋转。}}{3}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:Equi}{{4}{3}{\textbf {法向图的等变性。} 当物体在手内旋转时，法向图作为向量场共同旋转。}{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-E}}等变角度残差校正}{3}{subsection.4.5}\protected@file@percent }
+\citation{cesa2022program}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 不同模型配置下角度估计的定性比较。}}{4}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:compare_visual}{{5}{4}{不同模型配置下角度估计的定性比较。}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-F}}实现细节}{4}{subsection.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}模型评估}{4}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}模型设计和输入表示的消融实验}{4}{subsection.5.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces \textbf  {模型设计和输入表示的消融实验。} 四个物体上的角度估计误差（单位：度），每行展示移除一个组件后的模型变体。}}{4}{table.caption.6}\protected@file@percent }
+\newlabel{tab:ablation}{{I}{4}{\textbf {模型设计和输入表示的消融实验。} 四个物体上的角度估计误差（单位：度），每行展示移除一个组件后的模型变体。}{table.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \textbf  {用于泛化评估的螺丝几何。} 左：训练螺丝。右：四个具有不同螺纹模式和纹理的新测试螺丝。}}{4}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:screw_compare}{{6}{4}{\textbf {用于泛化评估的螺丝几何。} 左：训练螺丝。右：四个具有不同螺纹模式和纹理的新测试螺丝。}{figure.caption.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}对输入变化的鲁棒性}{4}{subsection.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces \textbf  {对未见螺丝几何的泛化。} 在单一螺丝类型上训练并在四种新螺纹模式上测试时的角度误差（单位：度）。}}{4}{table.caption.8}\protected@file@percent }
+\newlabel{tab:screw_generalization}{{II}{4}{\textbf {对未见螺丝几何的泛化。} 在单一螺丝类型上训练并在四种新螺纹模式上测试时的角度误差（单位：度）。}{table.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces \textbf  {真实世界物体操作实验概览。} 左列展示每个物体的参考手内姿态，右侧各列展示机器人执行四个日常任务，包括在纸上绘图、吸管分类、插花和倒茶；机器人利用触觉反馈维持参考手内姿态。}}{5}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:robot_demo}{{7}{5}{\textbf {真实世界物体操作实验概览。} 左列展示每个物体的参考手内姿态，右侧各列展示机器人执行四个日常任务，包括在纸上绘图、吸管分类、插花和倒茶；机器人利用触觉反馈维持参考手内姿态。}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}操作实验}{5}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}实验设置}{5}{subsection.6.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces \textbf  {插花任务中三种评估条件示意图。} (a) No Var.：花茎以竖直姿态开始，匹配训练分布；(b) Var. Init.：花茎以未见过的倾斜姿态初始化；(c) Pert.：执行过程中施加外部人类扰动，引起手内姿态偏移。}}{5}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:Variation}{{8}{5}{\textbf {插花任务中三种评估条件示意图。} (a) No Var.：花茎以竖直姿态开始，匹配训练分布；(b) Var. Init.：花茎以未见过的倾斜姿态初始化；(c) Pert.：执行过程中施加外部人类扰动，引起手内姿态偏移。}{figure.caption.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}结果}{5}{subsection.6.2}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{reference}
+\bibcite{yang2022touch}{1}
+\bibcite{huang2024normalflow}{2}
+\bibcite{fu2024touch}{3}
+\bibcite{yang2024equibot}{4}
+\bibcite{zhang2025canonical}{5}
+\bibcite{wang2022mathrm}{6}
+\bibcite{zhao2025hierarchical}{7}
+\bibcite{zhu2022sample}{8}
+\bibcite{andrychowicz2020learning}{9}
+\bibcite{khandate2023sampling}{10}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces \textbf  {真实世界实验。} 四个物理实验在 20 次评估 episode 上的成功率（\%）}}{6}{table.caption.11}\protected@file@percent }
+\newlabel{fig:real_world_data}{{III}{6}{\textbf {真实世界实验。} 四个物理实验在 20 次评估 episode 上的成功率（\%）}{table.caption.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces 在 \textbf  {No Var.} 和 \textbf  {Pert.} 条件下，不同触觉信息配置的性能比较。}}{6}{table.caption.12}\protected@file@percent }
+\newlabel{tab:perturbation_results}{{IV}{6}{在 \textbf {No Var.} 和 \textbf {Pert.} 条件下，不同触觉信息配置的性能比较。}{table.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}样本效率评估}{6}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VII}结论与局限}{6}{section.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces \textbf  {插花任务上的样本效率比较。} Flow Matching (RGB w/T) 基线使用 10--60 条示范训练，而 EquiTac 仅使用 10 条示范便达到更高成功率。}}{6}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:Sample_eff}{{9}{6}{\textbf {插花任务上的样本效率比较。} Flow Matching (RGB w/T) 基线使用 10--60 条示范训练，而 EquiTac 仅使用 10 条示范便达到更高成功率。}{figure.caption.13}{}}
+\@writefile{toc}{\contentsline {section}{参考文献}{6}{section*.14}\protected@file@percent }
+\bibcite{Suresh2021TactileSLAM}{11}
+\bibcite{Sodhi2021TactileFactorGraph}{12}
+\bibcite{Villalonga2021FirstTouch}{13}
+\bibcite{Kelestemur2022TactileAAMAS}{14}
+\bibcite{huang20243d}{15}
+\bibcite{nonnengiesser2025hand}{16}
+\bibcite{huang2025vt}{17}
+\bibcite{xue2025reactive}{18}
+\bibcite{zhu2025touch}{19}
+\bibcite{johannink2019residual}{20}
+\bibcite{ankile2025imitation}{21}
+\bibcite{yuan2024policy}{22}
+\bibcite{dong2025expo}{23}
+\bibcite{jiang2024transic}{24}
+\bibcite{xu2025compliant}{25}
+\bibcite{kelly2019hg}{26}
+\bibcite{huang2022equivariant}{27}
+\bibcite{hu2024orbitgrasp}{28}
+\bibcite{huang2024fourier}{29}
+\bibcite{qi2025two}{30}
+\bibcite{hu2025push}{31}
+\bibcite{zhu2025equact}{32}
+\bibcite{wang2023onrobot}{33}
+\bibcite{wang2022equiq}{34}
+\bibcite{zhu2023grasp}{35}
+\bibcite{wang2024equivariant}{36}
+\bibcite{hu20253d}{37}
+\bibcite{black2024pi_0}{38}
+\bibcite{zhang2024affordance}{39}
+\bibcite{wang2021gelsight}{40}
+\bibcite{cesa2022program}{41}
+\gdef \@abspage@last{7}

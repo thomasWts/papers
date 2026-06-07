@@ -1,0 +1,357 @@
+\begin{thebibliography}{86}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{DOI:\discretionary{}{}{}#1}\else
+  \providecommand{\doi}{DOI:\discretionary{}{}{}\begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Agrawal et~al.(2016)Agrawal, Nair, Abbeel, Malik and Levine}]{agrawal2016learning}
+Agrawal P, Nair AV, Abbeel P, Malik J and Levine S (2016) Learning to poke by poking: Experiential learning of intuitive physics.
+\newblock \emph{Advances in neural information processing systems} 29.
+
+\bibitem[{Aquilina et~al.(2019)Aquilina, Barton and Lepora}]{aquilina2019}
+Aquilina K, Barton DAW and Lepora NF (2019) Shear-invariant sliding contact perception with a soft tactile sensor.
+\newblock In: \emph{2019 International Conference on Robotics and Automation (ICRA)}. pp. 4283--4289.
+
+\bibitem[{Barfoot(2017)}]{barfoot2017state}
+Barfoot TD (2017) \emph{State estimation for robotics}.
+\newblock Cambridge University Press.
+
+\bibitem[{Barfoot and Furgale(2014)}]{barfoot2014associating}
+Barfoot TD and Furgale PT (2014) Associating uncertainty with three-dimensional poses for use in estimation problems.
+\newblock \emph{IEEE Transactions on Robotics} 30(3): 679--693.
+
+\bibitem[{Bauza et~al.(2022)Bauza, Bronars and Rodriguez}]{bauza2022tac2pose}
+Bauza M, Bronars A and Rodriguez A (2022) Tac2pose: Tactile object pose estimation from the first touch.
+\newblock \emph{arXiv preprint arXiv:2204.11701} .
+
+\bibitem[{Bauza et~al.(2018)Bauza, Hogan and Rodriguez}]{bauza2018data}
+Bauza M, Hogan FR and Rodriguez A (2018) A data-efficient approach to precise and controlled pushing.
+\newblock In: \emph{Conference on Robot Learning}. PMLR, pp. 336--345.
+
+\bibitem[{Berger and Khosla(1991)}]{berger1991using}
+Berger AD and Khosla PK (1991) Using tactile data for real-time feedback.
+\newblock \emph{The International journal of robotics research} 10(2): 88--102.
+
+\bibitem[{Bicchi et~al.(1993)Bicchi, Salisbury and Brock}]{bicchi1993contact}
+Bicchi A, Salisbury JK and Brock DL (1993) Contact sensing from force measurements.
+\newblock \emph{The International Journal of Robotics Research} 12(3): 249--262.
+
+\bibitem[{Bimbo et~al.(2015)Bimbo, Kormushev, Althoefer and Liu}]{bimbo2015global}
+Bimbo J, Kormushev P, Althoefer K and Liu H (2015) Global estimation of an object’s pose using tactile sensing.
+\newblock \emph{Advanced Robotics} 29(5): 363--374.
+
+\bibitem[{Bishop(1994)}]{bishop1994mixture}
+Bishop CM (1994) Mixture density networks.
+\newblock Technical Report NCRG/94/004, Neural Computing Research Group, Aston University, Birmingham.
+
+\bibitem[{Bishop(2006)}]{bishop2006pattern}
+Bishop CM (2006) \emph{Pattern Recognition and Machine Learning}.
+\newblock Springer New York.
+
+\bibitem[{Bourmaud et~al.(2016)Bourmaud, M{\'e}gret, Giremus and Berthoumieu}]{bourmaud2016intrinsic}
+Bourmaud G, M{\'e}gret R, Giremus A and Berthoumieu Y (2016) From intrinsic optimization to iterated extended {Kalman} filtering on {Lie} groups.
+\newblock \emph{Journal of Mathematical Imaging and Vision} 55(3): 284--303.
+
+\bibitem[{Bromiley(2003)}]{bromiley2003products}
+Bromiley P (2003) Products and convolutions of {Gaussian} probability density functions.
+\newblock \emph{Tina-Vision Memo} 3(4): 1.
+
+\bibitem[{Burkhart et~al.(2020)Burkhart, Brandman, Franco, Hochberg and Harrison}]{burkhart2020discriminative}
+Burkhart MC, Brandman DM, Franco B, Hochberg LR and Harrison MT (2020) The discriminative {Kalman} filter for {Bayesian} filtering with nonlinear and non-{Gaussian} observation models.
+\newblock \emph{Neural computation} 32(5): 969--1017.
+
+\bibitem[{Byravan and Fox(2017)}]{byravan2017se3}
+Byravan A and Fox D (2017) Se3-nets: Learning rigid body motion using deep neural networks.
+\newblock In: \emph{2017 IEEE International Conference on Robotics and Automation (ICRA)}. pp. 173--180.
+
+\bibitem[{Caddeo et~al.(2023)Caddeo, Piga, Bottarel and Natale}]{caddeo2023collision}
+Caddeo GM, Piga NA, Bottarel F and Natale L (2023) Collision-aware in-hand 6d object pose estimation using multiple vision-based tactile sensors.
+\newblock In: \emph{2023 IEEE International Conference on Robotics and Automation (ICRA)}. pp. 719--725.
+
+\bibitem[{Calli et~al.(2015)Calli, Walsman, Singh, Srinivasa, Abbeel and Dollar}]{calli2015benchmarking}
+Calli B, Walsman A, Singh A, Srinivasa S, Abbeel P and Dollar AM (2015) Benchmarking in manipulation research: Using the {Yale-CMU-Berkeley} object and model set.
+\newblock \emph{IEEE Robotics \& Automation Magazine} 22(3): 36--52.
+
+\bibitem[{Chaumette and Hutchinson(2006)}]{chaumette2006visual}
+Chaumette F and Hutchinson S (2006) Visual servo control. i. basic approaches.
+\newblock \emph{IEEE Robotics \& Automation Magazine} 13(4): 82--90.
+
+\bibitem[{Chen et~al.(1995)Chen, Zhang and Rink}]{chen1995edge}
+Chen N, Zhang H and Rink R (1995) Edge tracking using tactile servo.
+\newblock In: \emph{Proceedings 1995 IEEE/RSJ International Conference on Intelligent Robots and Systems. Human Robot Interaction and Cooperative Robots}, volume~2. pp. 84--89.
+
+\bibitem[{Chorley et~al.(2009)Chorley, Melhuish, Pipe and Rossiter}]{chorley2009development}
+Chorley C, Melhuish C, Pipe T and Rossiter J (2009) Development of a tactile sensor based on biologically inspired edge encoding.
+\newblock In: \emph{2009 International Conference on Advanced Robotics}. pp. 1--6.
+
+\bibitem[{Clavera et~al.(2017)Clavera, Held and Abbeel}]{clavera2017policy}
+Clavera I, Held D and Abbeel P (2017) Policy transfer via modularity and reward guiding.
+\newblock In: \emph{2017 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}. pp. 1537--1544.
+
+\bibitem[{Cramphorn et~al.(2018)Cramphorn, Lloyd and Lepora}]{cramphorn2018voronoi}
+Cramphorn L, Lloyd J and Lepora NF (2018) Voronoi features for tactile sensing: Direct inference of pressure, shear, and contact locations.
+\newblock In: \emph{2018 IEEE International Conference on Robotics and Automation (ICRA)}. pp. 2752--2757.
+
+\bibitem[{Dengler et~al.(2022)Dengler, Gro{\ss}klaus and Bennewitz}]{dengler2022learning}
+Dengler N, Gro{\ss}klaus D and Bennewitz M (2022) Learning goal-oriented non-prehensile pushing in cluttered scenes.
+\newblock In: \emph{2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}. pp. 1116--1122.
+
+\bibitem[{Espiau et~al.(1992)Espiau, Chaumette and Rives}]{espiau1992new}
+Espiau B, Chaumette F and Rives P (1992) A new approach to visual servoing in robotics.
+\newblock \emph{IEEE Transactions on Robotics and Automation} 8(3): 313--326.
+
+\bibitem[{Ford et~al.(2023)Ford, Li, Lloyd, Catalano, Bianchi, Psomopoulou and Lepora}]{ford2023tactile}
+Ford CJ, Li H, Lloyd J, Catalano MG, Bianchi M, Psomopoulou E and Lepora NF (2023) Tactile-driven gentle grasping for human-robot collaborative tasks.
+\newblock In: \emph{2023 IEEE International Conference on Robotics and Automation (ICRA)}. pp. 10394--10400.
+
+\bibitem[{Franka(2017)}]{franka2015fci}
+Franka E (2017) Franka control interface (fci) documentation.
+\newblock \url{https://frankaemika.github.io/docs/}.
+\newblock Accessed: 2022-11-23.
+
+\bibitem[{Gelb et~al.(1974)}]{gelb1974applied}
+Gelb A et~al. (1974) \emph{Applied optimal estimation}.
+\newblock MIT press.
+
+\bibitem[{Goyal et~al.(1989)Goyal, Ruina and Papadopoulos}]{goyal1989limit}
+Goyal S, Ruina A and Papadopoulos J (1989) Limit surface and moment function descriptions of planar sliding.
+\newblock In: \emph{1989 IEEE International Conference on Robotics and Automation}. IEEE Computer Society, pp. 794--795.
+
+\bibitem[{Gupta et~al.(2022)Gupta, Aitchison and Lepora}]{pmlr-v164-gupta22a}
+Gupta AK, Aitchison L and Lepora NF (2022) Tactile image-to-image disentanglement of contact geometry from motion-induced shear.
+\newblock In: \emph{Proceedings of the 5th Conference on Robot Learning (CoRL)}. pp. 14--23.
+
+\bibitem[{Hermans et~al.(2013)Hermans, Rehg and Bobick}]{hermans2013decoupling}
+Hermans T, Rehg JM and Bobick AF (2013) Decoupling behavior, perception, and control for autonomous learning of affordances.
+\newblock In: \emph{2013 IEEE International Conference on Robotics and Automation}. pp. 4989--4996.
+
+\bibitem[{Hjorth and Nabney(1999)}]{hjorth1999regularisation}
+Hjorth LU and Nabney IT (1999) Regularisation of mixture density networks.
+\newblock In: \emph{1999 Ninth International Conference on Artificial Neural Networks ICANN 99.}, volume~2. IET, pp. 521--526.
+
+\bibitem[{Howe and Cutkosky(1996)}]{howe1996practical}
+Howe RD and Cutkosky MR (1996) Practical force-motion models for sliding manipulation.
+\newblock \emph{The International Journal of Robotics Research} 15(6): 557--572.
+
+\bibitem[{Hutchinson et~al.(1996)Hutchinson, Hager and Corke}]{hutchinson1996tutorial}
+Hutchinson S, Hager GD and Corke PI (1996) A tutorial on visual servo control.
+\newblock \emph{IEEE transactions on robotics and automation} 12(5): 651--670.
+
+\bibitem[{Ioffe and Szegedy(2015)}]{ioffe2015batch}
+Ioffe S and Szegedy C (2015) Batch normalization: Accelerating deep network training by reducing internal covariate shift.
+\newblock In: \emph{International conference on machine learning (ICML)}. PMLR, pp. 448--456.
+
+\bibitem[{James and Lepora(2020)}]{james2020slip}
+James JW and Lepora NF (2020) Slip detection for grasp stabilization with a multifingered tactile robot hand.
+\newblock \emph{IEEE Transactions on Robotics} 37(2): 506--519.
+
+\bibitem[{James et~al.(2018)James, Pestell and Lepora}]{james2018slip}
+James JW, Pestell N and Lepora NF (2018) Slip detection with a biomimetic tactile sensor.
+\newblock \emph{IEEE Robotics and Automation Letters} 3(4): 3340--3346.
+
+\bibitem[{Jia and Erdmann(1999)}]{jia1999pose}
+Jia YB and Erdmann M (1999) Pose and motion from contact.
+\newblock \emph{The International Journal of Robotics Research} 18(5): 466--487.
+
+\bibitem[{Julier and Uhlmann(1997)}]{julier1997new}
+Julier SJ and Uhlmann JK (1997) New extension of the {Kalman} filter to nonlinear systems.
+\newblock In: \emph{Signal processing, sensor fusion, and target recognition VI}, volume 3068. Spie, pp. 182--193.
+
+\bibitem[{Julier et~al.(1995)Julier, Uhlmann and Durrant-Whyte}]{julier1995new}
+Julier SJ, Uhlmann JK and Durrant-Whyte HF (1995) A new approach for filtering nonlinear systems.
+\newblock In: \emph{Proceedings of 1995 American Control Conference-ACC'95}, volume~3. pp. 1628--1632.
+
+\bibitem[{Kalman(1960)}]{kalman1960new}
+Kalman RE (1960) A new approach to linear filtering and prediction problems.
+\newblock \emph{Transactions of the ASME--Journal of Basic Engineering} 82(Series D): 35--45.
+
+\bibitem[{Kalman and Bucy(1961)}]{kalman1961new}
+Kalman RE and Bucy RS (1961) New results in linear filtering and prediction theory.
+\newblock \emph{ASME Transactions--Journal of Basics Engineering} 83(Part D): 95--103.
+
+\bibitem[{Kappassov et~al.(2020)Kappassov, Corrales and Perdereau}]{kappassov2020touch}
+Kappassov Z, Corrales JA and Perdereau V (2020) Touch driven controller and tactile features for physical interactions.
+\newblock \emph{Robotics and Autonomous Systems} 123: 103332.
+
+\bibitem[{Kelestemur et~al.(2022)Kelestemur, Platt and Padir}]{kelestemur2022tactile}
+Kelestemur T, Platt R and Padir T (2022) Tactile pose estimation and policy learning for unknown object manipulation.
+\newblock In: \emph{21st International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2022)}. pp. 742--750.
+
+\bibitem[{Kopicki et~al.(2011)Kopicki, Zurek, Stolkin, M{\"o}rwald and Wyatt}]{kopicki2011learning}
+Kopicki M, Zurek S, Stolkin R, M{\"o}rwald T and Wyatt J (2011) Learning to predict how rigid objects behave under simple manipulation.
+\newblock In: \emph{2011 IEEE international conference on robotics and automation}. pp. 5722--5729.
+
+\bibitem[{Krivic and Piater(2019)}]{krivic2019pushing}
+Krivic S and Piater J (2019) Pushing corridors for delivering unknown objects with a mobile robot.
+\newblock \emph{Autonomous Robots} 43: 1435--1452.
+
+\bibitem[{Lee and Cutkosky(1991)}]{lee1991fixture}
+Lee SH and Cutkosky MR (1991) Fixture planning with friction.
+\newblock \emph{Journal of Engineering for Industry} 113(3): 320--327.
+
+\bibitem[{Lepora(2021)}]{lepora2021soft}
+Lepora NF (2021) Soft biomimetic optical tactile sensing with the {TacTip}: {A} review.
+\newblock \emph{IEEE Sensors Journal} 21(19): 21131--21143.
+
+\bibitem[{Lepora et~al.(2017)Lepora, Aquilina and Cramphorn}]{lepora2017exploratory}
+Lepora NF, Aquilina K and Cramphorn L (2017) Exploratory tactile servoing with active touch.
+\newblock \emph{IEEE Robotics and Automation Letters} 2(2): 1156--1163.
+
+\bibitem[{Lepora et~al.(2019)Lepora, Church, De~Kerckhove, Hadsell and Lloyd}]{lepora2019pixels}
+Lepora NF, Church A, De~Kerckhove C, Hadsell R and Lloyd J (2019) From pixels to percepts: Highly robust edge perception and contour following using deep learning and an optical biomimetic tactile sensor.
+\newblock \emph{IEEE Robotics and Automation Letters} 4(2): 2101--2107.
+
+\bibitem[{Lepora et~al.(2022)Lepora, Lin, Money-Coomes and Lloyd}]{lepora2022digitac}
+Lepora NF, Lin Y, Money-Coomes B and Lloyd J (2022) {DigiTac}: A {DIGIT-TacTip} hybrid tactile sensor for comparing low-cost high-resolution robot touch.
+\newblock \emph{IEEE Robotics and Automation Letters} 7(4): 9382--9388.
+
+\bibitem[{Lepora and Lloyd(2020)}]{lepora2020optimal}
+Lepora NF and Lloyd J (2020) Optimal deep learning for robot touch: Training accurate pose models of 3d surfaces and edges.
+\newblock \emph{IEEE Robotics \& Automation Magazine} 27(2): 66--77.
+
+\bibitem[{Lepora and Lloyd(2021)}]{lepora2021pose}
+Lepora NF and Lloyd J (2021) Pose-based tactile servoing: Controlled soft touch using deep learning.
+\newblock \emph{IEEE Robotics \& Automation Magazine} 28(4): 43--55.
+
+\bibitem[{Li et~al.(2018)Li, Lee and Hsu}]{li2018push}
+Li JK, Lee WS and Hsu D (2018) Push-net: Deep planar pushing for objects with unknown physical properties.
+\newblock In: \emph{Robotics: Science and Systems}, volume~14. pp. 1--9.
+
+\bibitem[{Li et~al.(2020)Li, Kroemer, Su, Veiga, Kaboli and Ritter}]{li2020review}
+Li Q, Kroemer O, Su Z, Veiga FF, Kaboli M and Ritter HJ (2020) A review of tactile information: Perception and action through touch.
+\newblock \emph{IEEE Transactions on Robotics} 36(6): 1619--1634.
+
+\bibitem[{Li et~al.(2013)Li, Sch{\"u}rmann, Haschke and Ritter}]{li2013control}
+Li Q, Sch{\"u}rmann C, Haschke R and Ritter HJ (2013) A control framework for tactile servoing.
+\newblock In: \emph{Robotics: Science and systems}. Citeseer.
+\newblock \doi{10.15607/RSS.2013.IX.045}.
+
+\bibitem[{Lloyd and Lepora(2021)}]{lloyd2021goal}
+Lloyd J and Lepora NF (2021) Goal-driven robotic pushing using tactile and proprioceptive feedback.
+\newblock \emph{IEEE Transactions on Robotics} 38(2): 1201--1212.
+
+\bibitem[{Lloyd et~al.(2021)Lloyd, Lin and Lepora}]{lloyd-RSS-21}
+Lloyd J, Lin Y and Lepora NF (2021) {Probabilistic Discriminative Models address the Tactile Perceptual Aliasing Problem}.
+\newblock In: \emph{Proceedings of Robotics: Science and Systems}.
+\newblock \doi{10.15607/RSS.2021.XVII.057}.
+
+\bibitem[{Luo et~al.(2017)Luo, Bimbo, Dahiya and Liu}]{luo2017robotic}
+Luo S, Bimbo J, Dahiya R and Liu H (2017) Robotic tactile perception of object properties: A review.
+\newblock \emph{Mechatronics} 48: 54--67.
+
+\bibitem[{Lynch et~al.(1992)Lynch, Maekawa and Tanie}]{lynch1992manipulation}
+Lynch K, Maekawa H and Tanie K (1992) Manipulation and active sensing by pushing using tactile feedback.
+\newblock In: \emph{Proceedings of the IEEE/RSJ International Conference on Intelligent Robots and Systems}, volume~1. pp. 416--421.
+
+\bibitem[{Lynch and Mason(1996)}]{lynch1996stable}
+Lynch KM and Mason MT (1996) Stable pushing: Mechanics, controllability, and planning.
+\newblock \emph{The international journal of robotics research} 15(6): 533--556.
+
+\bibitem[{Lynch and Park(2017)}]{lynch2017modern}
+Lynch KM and Park FC (2017) \emph{Modern robotics}.
+\newblock Cambridge University Press.
+
+\bibitem[{Makansi et~al.(2019)Makansi, Ilg, Cicek and Brox}]{makansi2019overcoming}
+Makansi O, Ilg E, Cicek O and Brox T (2019) Overcoming limitations of mixture density networks: A sampling and fitting framework for multimodal future prediction.
+\newblock In: \emph{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition}. pp. 7144--7153.
+
+\bibitem[{Martinez-Hernandez et~al.(2017)Martinez-Hernandez, Dodd, Evans, Prescott and Lepora}]{martinez2017active}
+Martinez-Hernandez U, Dodd TJ, Evans MH, Prescott TJ and Lepora NF (2017) Active sensorimotor control for tactile exploration.
+\newblock \emph{Robotics and Autonomous Systems} 87: 15--27.
+
+\bibitem[{Martinez-Hernandez et~al.(2013)Martinez-Hernandez, Metta, Dodd, Prescott, Natale and Lepora}]{martinez2013active}
+Martinez-Hernandez U, Metta G, Dodd TJ, Prescott TJ, Natale L and Lepora NF (2013) Active contour following to explore object shape with robot touch.
+\newblock In: \emph{2013 World Haptics Conference (WHC)}. pp. 341--346.
+
+\bibitem[{Mason(1986)}]{mason1986mechanics}
+Mason MT (1986) Mechanics and planning of manipulator pushing operations.
+\newblock \emph{The International Journal of Robotics Research} 5(3): 53--71.
+
+\bibitem[{Meier et~al.(2016)Meier, Walck, Haschke and Ritter}]{meier2016distinguishing}
+Meier M, Walck G, Haschke R and Ritter HJ (2016) Distinguishing sliding from slipping during object pushing.
+\newblock In: \emph{2016 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}. pp. 5579--5584.
+
+\bibitem[{Murray et~al.(2017)Murray, Li and Sastry}]{murray2017mathematical}
+Murray RM, Li Z and Sastry SS (2017) \emph{A mathematical introduction to robotic manipulation}.
+\newblock CRC press.
+
+\bibitem[{Pestell et~al.(2022)Pestell, Griffith and Lepora}]{pestell2022artificial}
+Pestell N, Griffith T and Lepora NF (2022) Artificial {SA-I} and {RA-I} afferents for tactile sensing of ridges and gratings.
+\newblock \emph{Journal of the Royal Society Interface} 19(189): 20210822.
+
+\bibitem[{Petersen et~al.(2008)Petersen, Pedersen et~al.}]{petersen2008matrix}
+Petersen KB, Pedersen MS et~al. (2008) The matrix cookbook.
+\newblock \emph{Technical University of Denmark} 7(15): 510.
+
+\bibitem[{S{\"a}rkk{\"a}(2013)}]{sarkka2013bayesian}
+S{\"a}rkk{\"a} S (2013) \emph{Bayesian filtering and smoothing}.
+\newblock 3. Cambridge university press.
+
+\bibitem[{Sikka et~al.(2005)Sikka, Zhang and Sutphen}]{sikka2005tactile}
+Sikka P, Zhang H and Sutphen S (2005) Tactile servo: Control of touch-driven robot motion.
+\newblock In: \emph{Experimental Robotics III: The 3rd International Symposium, Kyoto, Japan, October 28--30, 1993}. Springer, pp. 219--233.
+
+\bibitem[{Silverman(2018)}]{silverman2018density}
+Silverman BW (2018) \emph{Density estimation for statistics and data analysis.}
+\newblock Routledge.
+
+\bibitem[{Simon(2015)}]{simon2015generating}
+Simon C (2015) Generating uniformly distributed numbers on a sphere.
+\newblock \url{http://corysimon.github.io/articles/uniformdistn-on-sphere/}.
+\newblock Accessed: 2022-11-23.
+
+\bibitem[{Smith et~al.(2003)Smith, Drummond and Roussopoulos}]{smith2003computing}
+Smith P, Drummond T and Roussopoulos K (2003) Computing map trajectories by representing, propagating and combining pdfs over groups.
+\newblock In: \emph{ICCV}. pp. 1275--1282.
+
+\bibitem[{Sola et~al.(2018)Sola, Deray and Atchuthan}]{sola2018micro}
+Sola J, Deray J and Atchuthan D (2018) A micro {Lie} theory for state estimation in robotics.
+\newblock \emph{arXiv preprint arXiv:1812.01537} .
+
+\bibitem[{Srivastava et~al.(2014)Srivastava, Hinton, Krizhevsky, Sutskever and Salakhutdinov}]{srivastava2014dropout}
+Srivastava N, Hinton G, Krizhevsky A, Sutskever I and Salakhutdinov R (2014) Dropout: a simple way to prevent neural networks from overfitting.
+\newblock \emph{The journal of machine learning research} 15(1): 1929--1958.
+
+\bibitem[{St{\"u}ber et~al.(2020)St{\"u}ber, Zito and Stolkin}]{stuber2020let}
+St{\"u}ber J, Zito C and Stolkin R (2020) Let's push things forward: A survey on robot pushing.
+\newblock \emph{Frontiers in Robotics and AI} : 8.
+
+\bibitem[{Suresh et~al.(2021)Suresh, Bauza, Yu, Mangelson, Rodriguez and Kaess}]{suresh2021tactile}
+Suresh S, Bauza M, Yu KT, Mangelson JG, Rodriguez A and Kaess M (2021) Tactile slam: Real-time inference of shape and pose from planar pushing.
+\newblock In: \emph{2021 IEEE International Conference on Robotics and Automation (ICRA)}. pp. 11322--11328.
+
+\bibitem[{Sutanto et~al.(2019)Sutanto, Ratliff, Sundaralingam, Chebotar, Su, Handa and Fox}]{sutanto2019learning}
+Sutanto G, Ratliff N, Sundaralingam B, Chebotar Y, Su Z, Handa A and Fox D (2019) Learning latent space dynamics for tactile servoing.
+\newblock In: \emph{2019 International Conference on Robotics and Automation (ICRA)}. pp. 3622--3628.
+
+\bibitem[{Villalonga et~al.(2021)Villalonga, Rodriguez, Lim, Valls and Sechopoulos}]{villalonga2021tactile}
+Villalonga MB, Rodriguez A, Lim B, Valls E and Sechopoulos T (2021) Tactile object pose estimation from the first touch with geometric contact rendering.
+\newblock In: \emph{Conference on Robot Learning}. PMLR, pp. 1015--1029.
+
+\bibitem[{Ward-Cherrier et~al.(2018)Ward-Cherrier, Pestell, Cramphorn, Winstone, Giannaccini, Rossiter and Lepora}]{ward2018tactip}
+Ward-Cherrier B, Pestell N, Cramphorn L, Winstone B, Giannaccini ME, Rossiter J and Lepora NF (2018) The {TacTip} family: {Soft} optical tactile sensors with 3d-printed biomimetic morphologies.
+\newblock \emph{Soft robotics} 5(2): 216--227.
+
+\bibitem[{Yu et~al.(2016)Yu, Bauza, Fazeli and Rodriguez}]{yu2016more}
+Yu KT, Bauza M, Fazeli N and Rodriguez A (2016) More than a million ways to be pushed. a high-fidelity experimental dataset of planar pushing.
+\newblock In: \emph{2016 IEEE/RSJ international conference on intelligent robots and systems (IROS)}. pp. 30--37.
+
+\bibitem[{Yuan et~al.(2017)Yuan, Dong and Adelson}]{yuan2017gelsight}
+Yuan W, Dong S and Adelson EH (2017) {GelSight}: High-resolution robot tactile sensors for estimating geometry and force.
+\newblock \emph{Sensors} 17(12): 2762.
+
+\bibitem[{Yuan et~al.(2015)Yuan, Li, Srinivasan and Adelson}]{yuan2015measurement}
+Yuan W, Li R, Srinivasan MA and Adelson EH (2015) Measurement of shear and slip with a gelsight tactile sensor.
+\newblock In: \emph{2015 IEEE International Conference on Robotics and Automation (ICRA)}. pp. 304--311.
+
+\bibitem[{Zhang and Chen(2000)}]{zhang2000control}
+Zhang H and Chen NN (2000) Control of contact via tactile sensing.
+\newblock \emph{IEEE Transactions on Robotics and Automation} 16(5): 482--495.
+
+\bibitem[{Zhou et~al.(2018)Zhou, Mason, Paolini and Bagnell}]{zhou2018convex}
+Zhou J, Mason MT, Paolini R and Bagnell D (2018) A convex polynomial model for planar sliding mechanics: theory, application, and experimental validation.
+\newblock \emph{The International Journal of Robotics Research} 37(2-3): 249--265.
+
+\end{thebibliography}

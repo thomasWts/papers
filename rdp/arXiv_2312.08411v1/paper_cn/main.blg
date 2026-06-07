@@ -1,0 +1,49 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: SageH.bst
+Database file #1: references.bib
+Warning--empty pages in li2013control
+Warning--empty pages in lloyd-RSS-21
+You've used 86 entries,
+            2921 wiz_defined-function locations,
+            1084 strings with 20955 characters,
+and the built_in function-call counts, 93014 in all, are:
+= -- 9654
+> -- 2300
+< -- 69
++ -- 910
+- -- 799
+* -- 6660
+:= -- 11417
+add.period$ -- 209
+call.type$ -- 86
+change.case$ -- 757
+chr.to.int$ -- 87
+cite$ -- 88
+duplicate$ -- 9152
+empty$ -- 7191
+format.name$ -- 1073
+if$ -- 19276
+int.to.chr$ -- 1
+int.to.str$ -- 1
+missing$ -- 874
+newline$ -- 357
+num.names$ -- 344
+pop$ -- 4399
+preamble$ -- 1
+purify$ -- 610
+quote$ -- 0
+skip$ -- 1813
+stack$ -- 0
+substring$ -- 9995
+swap$ -- 2368
+text.length$ -- 38
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 753
+warning$ -- 2
+while$ -- 686
+width$ -- 0
+write$ -- 1044
+(There were 2 warnings)

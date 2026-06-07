@@ -1,0 +1,75 @@
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+\documentclass[conference]{IEEEtran}
+% \documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+\usepackage{comment}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{pifont}
+\usepackage{wrapfig}
+\usepackage{subcaption}
+\usepackage{amsmath,amsfonts,amssymb, bm}
+\usepackage{xcolor}
+\usepackage{booktabs,siunitx}
+\definecolor{DodgerBlue}{RGB}{30,144,255}
+\setlength{\marginparwidth}{2cm}
+\usepackage{todonotes}
+\newcommand{\SE}{\mathrm{SE}}
+\newcommand{\SO}{\mathrm{SO}}
+\makeatletter
+\let\NAT@parse\undefined
+\makeatother
+\usepackage[colorlinks=true]{hyperref}
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins                           
+\hypersetup{breaklinks=true,bookmarks=true,colorlinks=true,linkcolor=DodgerBlue,urlcolor=DodgerBlue, citecolor=DodgerBlue,}
+\title{\LARGE \bf
+Residual Rotation Correction using Tactile Equivariance
+}
+
+
+\author{Yizhe Zhu$^{1}$, Zhang Ye$^{1}$, Boce Hu$^{1}$, Haibo Zhao$^{1}$, Yu Qi$^{1}$, Dian Wang$^{2\dagger}$, and Robert Platt$^{1\dagger}$% <-this % stops a space
+
+\thanks{$^{\dagger}$Equal Advising. Corresponding to \tt\small dianwang@stanford.edu }\
+
+\thanks{$^{1}$Yizhe Zhu, Zhang Ye, Boce Hu, Haibo Zhao, Yu Qi and Robert Platt are with Northeastern University, Massachusetts, MA, USA {\tt\small \{zhu.yizhe, ye.zhang1, hu.boce, zhao.haib,  qi.yu2, r.platt@northeastern.edu }}%
+\thanks{$^{2}$Dian Wang is with Stanford University, California, CA, USA
+        {\tt\small dianwang@stanford.edu }}%
+}
+
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+Visuotactile policy learning augments vision-only policies with tactile input, facilitating contact-rich manipulation. However, the high cost of tactile data collection makes sample efficiency the key requirement for developing visuotactile policies. We present EquiTac, a framework that exploits the inherent $\SO(2)$ symmetry of in-hand object rotation to improve sample efficiency and generalization for visuotactile policy learning. EquiTac first reconstructs surface normals from raw RGB inputs of vision-based tactile sensors, so rotations of the normal vector field correspond to in-hand object rotations. An $\SO(2)$-equivariant network then predicts a residual rotation action that augments a base visuomotor policy at test time, enabling real-time rotation correction without additional reorientation demonstrations. On a real robot, EquiTac accurately achieves robust zero-shot generalization to unseen in-hand orientations with very few training samples, where baselines fail even with more training data. To our knowledge, this is the first tactile learning method to explicitly encode tactile equivariance for policy learning, yielding a lightweight, symmetry-aware module that improves reliability in contact-rich tasks.
+\href{https://yizhezhu0925.github.io/equitac.github.io/}{https://yizhezhu0925.github.io/equitac.github.io/}.
+
+\end{abstract}
+
+
+\input{01Introduction.tex}
+\input{02RelatedWork.tex}
+\input{03Background.tex}
+\input{04Methods.tex}
+\input{05ModelEvaluation.tex}
+\input{06Experiments.tex}
+\input{07Conclusion.tex}
+
+% Acknowledgement after accepted
+%\section*{ACKNOWLEDGMENT}
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}

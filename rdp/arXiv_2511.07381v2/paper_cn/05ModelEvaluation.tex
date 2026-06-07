@@ -1,0 +1,77 @@
+\section{模型评估}
+\begin{figure}[t]
+\centering
+\includegraphics[width=1\linewidth]{Figures/compare.png}
+\caption{不同模型配置下角度估计的定性比较。}
+\label{fig:compare_visual}
+\end{figure}
+
+\subsection{模型设计和输入表示的消融实验}
+我们进行消融实验，以评估等变网络 $\phi$ 和输入表示对手内物体姿态预测的影响。实验在四个代表性物体上进行：\emph{刷子}、\emph{硬币}、\emph{钥匙}和\emph{螺丝}。对于每个物体，$\phi$ 在单一物体姿态上结合数据增强进行训练，并在 100 个随机采样姿态上测试；为公平比较，所有变体使用相同测试姿态。完整模型与三个修改版本进行比较。
+\begin{itemize} 
+\item \textbf{无法向图}: 模型使用原始触觉 RGB 图像作为输入，而非重建的表面法向图。
+\item \textbf{无等变性}: 在保持相同骨干架构和数据增强的情况下，将所有 $\SO(2)$-等变层替换为标准卷积层。
+
+\item \textbf{无数据增强}: 训练模型时不应用任何旋转数据增强技术。
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{模型设计和输入表示的消融实验。} 四个物体上的角度估计误差（单位：度），每行展示移除一个组件后的模型变体。}
+\setlength{\tabcolsep}{6.5pt}
+\footnotesize
+\begin{tabular}{l *{4}{c}|c}
+\toprule
+配置 & 刷子 & 硬币 & 钥匙 & 螺丝 & 平均 \\
+\midrule
+完整模型（本文） & \textbf{2.7} & \textbf{2.4} & \textbf{3.0} & \textbf{3.7} & \textbf{2.9} \\
+\midrule
+无法向图 & 29.2 & 26.3 & 30.4 & 23.8 & 27.4 \\
+无等变性 & 10.5 & 19.6 & 13.3 & 10.5 & 13.5 \\
+
+无数据增强 & 9.3 & 12.5 & 7.6 & 8.3 & 9.4 \\
+\bottomrule
+\end{tabular}
+\label{tab:ablation}
+\end{table}
+
+
+如 \autoref{tab:ablation} 所示，包含全部组件的完整模型平均角度估计误差仅为 2.9$^\circ$，表明其具有高精度。不同配置下的定性结果如 \autoref{fig:compare_visual} 所示，突出了完整模型在角度对齐上的改进。将法向图替换为原始 RGB 触觉输入会造成最显著退化，使平均误差增至约 27$^\circ$。这说明法向图表示对捕捉几何一致的旋转线索并准确反映物体姿态至关重要。在保留法向图的同时移除网络中的 $\SO(2)$ 等变性，会使平均误差增加到约 14$^\circ$，证实等变结构进一步提升了角度估计精度。
+最后，为评估数据增强的作用，我们在没有旋转增强的情况下训练等变网络。这产生了平均 9.4$^\circ$ 的误差，略高于完整模型，但仍低于使用增强训练的非等变基线。
+% removing either the normal map or the equivariant structure, both of which are trained with data augmentation. 
+这一结果表明，尽管数据增强带来收益，主要性能提升仍来自模型的等变架构和法向图输入。
+
+\subsection{对输入变化的鲁棒性}
+我们通过在单个螺丝实例的触觉数据上训练网络 $\phi$，并在若干具有相似但不同几何形状的未见螺丝上测试，来评估模型泛化能力（\autoref{fig:screw_compare}）。每个测试螺丝具有不同螺纹模式，模型在每个实例的 100 个随机采样物体姿态上进行评估。
+
+如 \autoref{tab:screw_generalization} 所示，模型能够准确估计这些未见螺丝类型的角度残差。尽管仅在单一螺丝几何上训练，它在新实例上仍保持较低预测误差，相比训练实例仅有适度增加。这证明了模型具有强泛化能力，归因于等变结构和具备几何感知的法向图表示。
+
+
+\begin{figure}[t]
+\centering
+
+\centering
+\includegraphics[width=0.48\textwidth]{Figures/screw_compare.png}
+\caption{\textbf{用于泛化评估的螺丝几何。} 左：训练螺丝。右：四个具有不同螺纹模式和纹理的新测试螺丝。}
+\label{fig:screw_compare}
+\end{figure}
+
+\vspace{0.5em} 
+
+\begin{table}
+\centering
+\captionof{table}{\textbf{对未见螺丝几何的泛化。} 在单一螺丝类型上训练并在四种新螺纹模式上测试时的角度误差（单位：度）。}
+\vspace{0.2em}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular*}{0.98\linewidth}{@{\extracolsep{\fill}} l c c c c c @{}}
+\toprule
+方法 & 训练 & 测试 1 & 测试 2 & 测试 3 & 测试 4 \\
+\midrule
+本文方法 & 3.7 & 4.6 & 5.3 & 4.1 & 5.6 \\
+\bottomrule
+\end{tabular*}
+\label{tab:screw_generalization}
+
+\end{table}

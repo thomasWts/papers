@@ -1,0 +1,88 @@
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%2345678901234567890123456789012345678901234567890123456789012345678901234567890
+%        1         2         3         4         5         6         7         8
+\documentclass[conference]{IEEEtran}
+% \documentclass[letterpaper, 10 pt, conference]{ieeeconf}  % Comment this line out if you need a4paper
+\usepackage{comment}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{pifont}
+\usepackage{wrapfig}
+\usepackage{subcaption}
+\usepackage{amsmath,amsfonts,amssymb, bm}
+\usepackage{xcolor}
+\usepackage{booktabs,siunitx}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}[ItalicFont=AR PL KaitiM GB]
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\raggedbottom
+\definecolor{DodgerBlue}{RGB}{30,144,255}
+\setlength{\marginparwidth}{2cm}
+\usepackage{todonotes}
+\newcommand{\SE}{\mathrm{SE}}
+\newcommand{\SO}{\mathrm{SO}}
+\makeatletter
+\let\NAT@parse\undefined
+\makeatother
+\usepackage[colorlinks=true]{hyperref}
+\renewcommand{\figureautorefname}{图}
+\renewcommand{\tableautorefname}{表}
+\renewcommand{\sectionautorefname}{节}
+\renewcommand{\subsectionautorefname}{节}
+
+\IEEEoverridecommandlockouts                              % This command is only needed if 
+                                                          % you want to use the \thanks command
+
+\overrideIEEEmargins                           
+\hypersetup{breaklinks=true,bookmarks=true,colorlinks=true,linkcolor=DodgerBlue,urlcolor=DodgerBlue, citecolor=DodgerBlue,}
+\title{\LARGE \bf
+基于触觉等变性的残差旋转校正
+}
+
+
+\author{Yizhe Zhu$^{1}$, Zhang Ye$^{1}$, Boce Hu$^{1}$, Haibo Zhao$^{1}$, Yu Qi$^{1}$, Dian Wang$^{2\dagger}$, and Robert Platt$^{1\dagger}$% <-this % stops a space
+
+\thanks{$^{\dagger}$同等指导。通讯邮箱：\tt\small dianwang@stanford.edu }\
+
+\thanks{$^{1}$Yizhe Zhu, Zhang Ye, Boce Hu, Haibo Zhao, Yu Qi and Robert Platt are with Northeastern University, Massachusetts, MA, USA {\tt\small \{zhu.yizhe, ye.zhang1, hu.boce, zhao.haib,  qi.yu2, r.platt@northeastern.edu }}%
+\thanks{$^{2}$Dian Wang is with Stanford University, California, CA, USA
+        {\tt\small dianwang@stanford.edu }}%
+}
+
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+视觉-触觉策略学习通过引入触觉输入增强纯视觉策略，从而促进富接触操作。然而，触觉数据采集成本很高，使样本效率成为开发视觉-触觉策略的关键要求。我们提出 EquiTac，一个利用手内物体旋转固有 $\SO(2)$ 对称性的框架，以提升视觉-触觉策略学习的样本效率和泛化能力。EquiTac 首先从基于视觉的触觉传感器原始 RGB 输入中重建表面法向，使法向量场的旋转对应于手内物体旋转。随后，一个 $\SO(2)$-等变网络预测残差旋转动作，在测试时增强基础视觉运动策略，从而无需额外重定向示范即可实现实时旋转校正。在真实机器人上，EquiTac 仅用极少训练样本便能对未见过的手内姿态实现准确且鲁棒的零样本泛化，而基线方法即使用更多训练数据也会失败。据我们所知，这是首个为策略学习显式编码触觉等变性的触觉学习方法，形成了一个轻量、具备对称性感知能力的模块，可提升富接触任务中的可靠性。
+\href{https://yizhezhu0925.github.io/equitac.github.io/}{https://yizhezhu0925.github.io/equitac.github.io/}.
+
+\end{abstract}
+
+
+\input{01Introduction.tex}
+\input{02RelatedWork.tex}
+\input{03Background.tex}
+\input{04Methods.tex}
+\input{05ModelEvaluation.tex}
+\input{06Experiments.tex}
+\input{07Conclusion.tex}
+
+% Acknowledgement after accepted
+%\section*{ACKNOWLEDGMENT}
+
+
+\bibliographystyle{IEEEtran}
+\bibliography{reference}
+
+\end{document}

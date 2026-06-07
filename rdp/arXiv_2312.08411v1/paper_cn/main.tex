@@ -1,0 +1,1643 @@
+\documentclass[Afour,sageh,times]{sagej}
+
+\usepackage{moreverb,url}
+
+\usepackage[colorlinks,bookmarksopen,bookmarksnumbered,citecolor=blue,urlcolor=blue]{hyperref}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[title]{appendix}
+\usepackage{enumitem}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}[ItalicFont=AR PL KaitiM GB]
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\raggedbottom
+
+\newcommand\BibTeX{{\rmfamily B\kern-.05em \textsc{i\kern-.025em b}\kern-.08em
+T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\renewcommand{\algorithmicrequire}{\textbf{输入：}}
+\renewcommand{\algorithmicensure}{\textbf{输出：}}
+
+\def\volumeyear{2023}
+\def\journalname{\mbox{The International Journal of} Robotics~Research}
+
+\setcounter{secnumdepth}{3}
+
+\begin{document}
+
+\runninghead{Lloyd and Lepora}
+
+\title{基于位姿和剪切的触觉伺服}
+
+\author{John Lloyd\affilnum{1,2} and Nathan F. Lepora\affilnum{1,2}}
+
+\affiliation{\affilnum{1} School of Engineering Mathematics and Technology, University of Bristol, UK\\ \affilnum{2} Bristol Robotics Laboratory, University of Bristol, UK}
+
+\corrauth{Nathan Lepora, University of Bristol, UK}
+
+\email{n.lepora@bristol.ac.uk}
+
+\begin{abstract}
+触觉伺服是一项重要的技术，因为它使机器人能够精确地操纵物体，同时实时适应环境的变化。使用高分辨率软触觉传感器进行触觉伺服控制的一种方法是使用卷积神经网络（CNN）作为反馈信号来估计相对于物体表面的接触位姿。在本文中，我们研究了如何将表面位姿估计模型扩展到包括剪切，并利用这些组合的位姿和剪切模型来开发触觉机器人系统，该系统可以针对各种非抓取操作任务进行编程，例如对象跟踪、表面跟随、单臂对象推动和双臂对象推动。为此，必须克服两个技术挑战。首先，使用包括剪切引起的滑动的触觉数据可能会导致容易出错的估计，不适合精确控制，因此我们{\color{black}将 CNN 修改为}高斯密度神经网络，并使用判别性贝叶斯滤波器来改进利用机器人运动学的状态动力学模型的预测。其次，为了在与物体交互时在 3D 空间中实现平滑的机器人运动，我们使用了$SE(3)$基于速度的伺服控制，这需要使用李群理论重新推导贝叶斯滤波器更新方程，因为许多标准假设不适用于非欧几里得流形上定义的状态变量。未来，我们相信基于位姿和剪切的触觉伺服将能够实现许多物体操纵任务以及多指触觉机器人手的完全灵巧利用。 
+\end{abstract}
+
+\keywords{触觉感知，深度学习，贝叶斯滤波，反馈控制，触觉伺服，机器人推动，物体操纵\\
+\vspace{-1.5em}}
+
+\maketitle
+
+\section{介绍}
+\label{sec:introduction}
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=1\columnwidth,trim=85 40 85 50,clip]{figures/Fig1-System_Overview.pdf}
+	\includegraphics[width=1\columnwidth,trim=-30 100 230 0,clip]{figures/Fig1B-Robotic_Tasks.pdf}
+	\caption{基于位姿和剪切的触觉伺服控制（左）应用于四个任务（右）：(a) 物体跟踪；(b) 表面跟随；(c) 单臂物体推动；(d) 双臂物体推动。每个触觉机器人的伺服控制环包含：(1) 高斯密度网络（GDN），用于从触觉图像预测带不确定性的接触位姿和接触后剪切；(2) $SE(3)$ 判别式贝叶斯滤波器，用于降低位姿/剪切估计的误差和不确定性；(3) 前馈-反馈控制器，向 (4) 以视觉触觉传感器作为末端执行器的机器人手臂输出速度控制信号。不同接触位姿和接触后剪切下的触觉数据示例见后文图 11。
+	\label{fig:system_architecture}}
+\end{figure*}
+
+触觉传感是实现机器人与其周围环境之间受控物理交互的重要组成部分。一种称为\emph{触觉伺服} (\cite{li2013control, lepora2021pose}) 的技术使用触觉反馈来调整机器人末端执行器（例如夹具、手或工具）的位置或速度。触觉伺服是机器人技术中的一项重要技术，因为它使机器人能够精确地操纵物体，同时实时适应环境的变化。 {\color{black}触觉伺服控制基于其更成熟的对应物：视觉伺服控制~（\emph{例如}\cite{espiau1992new,hutchinson1996tutorial,chaumette2006visual}），自20世纪90年代以来，它在基于视觉的机器人技术中得到了许多应用。然而，触觉伺服尚未得到广泛部署，因为从与环境物理交互的软触觉传感器中感知相关状态信息比从视觉等非接触感知中感知相关状态信息要困难得多。例如，组合的法向运动和剪切运动的最近时间历史将影响软触觉传感器的变形。本文旨在通过展示触觉位姿和剪切状态信息如何实现许多机器人操作任务来缩小这一差距。} 
+
+使用高分辨率软触觉传感器进行触觉伺服控制的一种方法是使用卷积神经网络 (CNN) 估计相对于物体表面的接触位姿，并将其用作反馈信号：然后触觉传感器可以在未知曲面上滑动并将未知物体推向目标位置 (\cite{lepora2020optimal, lepora2021pose, lloyd2021goal})。然而，软触觉传感器在接触后会发生剪切，我们之前的工作将其视为不受欢迎的“干扰变量”，它会干扰接触位姿估计的主要目标。本文采取的新观点是，接触后剪切是一个有用的属性，可以帮助伺服和操纵任务。例如，当跟踪相对于接触区域旋转和平移的移动物体时，机器人必须能够检测并响应与触觉传感器的剪切和正常接触交互。 
+
+在本文中，我们研究了如何扩展表面位姿估计模型以包括剪切效应，并利用这些组合的位姿和剪切模型来开发触觉机器人系统，该系统可以针对各种非抓握操纵任务进行编程，例如对象跟踪、表面跟随、单臂对象推动和双臂（\emph{即}稳定）对象推动。虽然我们之前已经演示了触觉表面跟随和单臂推动，但我们的新系统能够通过连续平滑的运动而不是使用离散的位置控制运动来执行这些任务。触觉物体跟踪和双臂推动等重要的新功能之所以成为可能，是因为触觉机器人系统可以响应剪切运动。
+
+要实现具有软高分辨率触觉传感器的基于位姿和剪切的触觉伺服系统，必须克服两个技术挑战。首先，剪切下的滑动可能会导致\emph{触觉混叠}（\cite{lloyd-RSS-21}），从而非常相似的传感器图像可能与显着不同的位姿和剪切相关联，这可能导致容易出错的位姿和剪切估计，不适合精确控制。为了解决这个问题，我们{\color{black}将 CNN 修改为}高斯密度神经网络 (GDN)，用于预测位姿和剪切分量的值和相关不确定性，然后将其输入贝叶斯滤波器以准确预测位姿和剪切。第二个技术挑战涉及在 3D 空间中控制机器人平滑连续运动，同时与物体或表面交互。这一挑战需要使用$SE(3)$基于速度的伺服控制方法，这给形式主义带来了许多困难。例如，许多贝叶斯滤波器（\emph{，例如}卡尔曼滤波器）背后的标准假设（即两个高斯概率分布的归一化乘积本身就是高斯分布）在非欧几里得流形（例如$SE(3)$）上并不成立。因此，本文中的技术依赖于使用李群理论{\color{black}在$SE(3)$}中的机器人操纵控制背景下的技术推导，我们在附录中介绍了这一点。 
+
+我们的主要新颖贡献总结如下并如图~\ref{fig:system_architecture}所示：
+\begin{enumerate}[leftmargin=0.5cm]
+    \item 一种高斯密度神经网络模型，可根据触觉图像预测具有不确定性的接触位姿和接触后剪切，并将位姿和剪切表示为在 $SE(3)$ 下进行变换的单个统一向量。
+    \item 判别性贝叶斯滤波器，可减少$SE(3)$中组合位姿和剪切预测的误差和不确定性，从而能够使用准确的、降噪的估计来进行触觉伺服控制。
+    \item 使用速度控制的前馈反馈控制方法，由用于触觉伺服控制的触觉位姿和剪切估计驱动，并辅以用于基于目标的任务（例如物体推动）的控制器。  
+    \item 这些技术的应用和评估，用于平稳、准确地控制单臂和双臂触觉机器人系统，以进行物体跟踪、表面跟踪、单臂推动和双臂推动。
+\end{enumerate}
+
+本文组织如下。第~\ref{sec:background}节概述触觉位姿与剪切估计，并回顾触觉伺服和物体推动。方法部分中，第~\ref{sec:nn_pose_shear_estimate}节定义 $SE(3)$ 中的表面位姿与剪切，并介绍带回归头的 CNN 和 GDN 架构的数据采集与建模流程。第~\ref{sec:se3_bayes_filter}节推导带不确定性的 $SE(3)$ 随机变量判别式贝叶斯滤波算法，相关数学结果见附录~\ref{sec:math_prelim}-\ref{sec:se3_probabilistic_fusion}。第~\ref{sec:se3_feedforward_feedback_control}节介绍 $SE(3)$ 中位姿与剪切的前馈-反馈控制方法，包括用于单臂和双臂机器人系统的触觉伺服控制器，以及触觉伺服/推动组合控制器。第~\ref{sec:platform}节描述触觉机器人实验平台和软件。实验结果部分中，第~\ref{sec:nn_pose_shear_information}节分析触觉图像中的位姿与剪切信息；第~\ref{sec:nn_pose_shear_estimate_exp}节比较 CNN 回归模型和 GDN 模型对位姿、剪切及其不确定性的预测；第~\ref{sec:se3_bayes_filter_exp}节评估 $SE(3)$ 贝叶斯滤波带来的误差和不确定性降低。随后在四个任务上评估触觉控制器性能：(1) 物体位姿跟踪（第~\ref{sec:obj_pose_tracking_exp}节）；(2) 曲面坡道和半球上的表面跟随（第~\ref{sec:surface_follow_exp}节）；(3) 几何物体的单臂推动（第~\ref{sec:single_arm_object_pushing_exp}节）；(4) 双臂物体推动（第~\ref{sec:dual_arm_object_pushing_exp}节）。最后，第~\ref{sec:discussion}节讨论结果及局限性，重点关注触觉位姿/剪切估计和触觉伺服控制任务表现。
+
+{\color{black}实验视频作为补充材料包含在内，并可在 \href{https://www.youtube.com/watch?v=xVs4hd34ek0}{YouTube} 上公开观看。我们已在 \href{https://github.com/dexterousrobot}{github.com/dexterousrobot} 上发布了本文的数据和代码，并在 \href{https://lepora.com/pose-and-shear}{lepora.com/pose-and-shear} 上发布了指南和摘要。}
+
+\section{背景及相关工作}
+\label{sec:background}
+
+\subsection{触觉位姿和剪切估计}
+\label{sec:tactile_pose_shear_estimation}
+
+当代触觉位姿估计方法可以根据估计\emph{局部}接触位姿还是\emph{全局}物体位姿来大致分类。局部接触位姿估计往往更容易，因为它始终可以使用单个接触中提供的触觉信息，尽管可以通过使用一系列观察或接触来提高准确性。因此，它的研究时间比第二个问题更长。全局物体位姿估计问题通常更难解决，因为它涉及融合来自几种不同接触交互的信息，并将这些信息与某种形式的物体模型一起使用来估计物体位姿（\cite{bimbo2015global, suresh2021tactile, villalonga2021tactile, bauza2022tac2pose, kelestemur2022tactile, caddeo2023collision}）。因此，关于此类位姿估计问题的工作是最近才出现的，这在很大程度上是由深度学习模型的进步推动的。机器人触觉感知背景下的位姿估计的综合回顾可以在\cite{luo2017robotic}和\cite{li2020review}中找到。
+
+在触觉位姿估计的早期工作中，Bicchi 等人。提出了估计位姿和剪切信息的理论模型，并描述了设计具有此功能的触觉传感器的框架（\cite{bicchi1993contact}）。更具体地说，他们的理论模型解决了如何确定接触位置、界面处的力以及接触法线的力矩的问题。
+
+在基于高分辨率视觉的触觉传感器的背景下，Yuan 等人。表明 GelSight 传感器可用于估计传感器和物体表面之间的正常接触位姿，但由于其相当平坦的传感器几何形状，其接触角范围受到限制 (\cite{yuan2017gelsight})。同样，莱波拉等人。表明 TacTip 软仿生光学触觉传感器可用于预测 2D 接触位姿 (\cite{lepora2017exploratory,lepora2019pixels})，以及最近的 3D 接触位姿 (\cite{lepora2020optimal,lepora2021pose})。
+
+与位姿估计相比，接触后剪切的估计研究较少。袁等人。展示了如何通过在传感表面上添加印刷标记来使用 GelSight 传感器来测量接触后剪切 (\cite{yuan2015measurement})。克拉姆弗恩等人。描述了基于标记尖端销的剪切的 TacTip 传感器的类似方法（\cite{cramphorn2018voronoi}）。最近的工作考虑了数据有效的方法，通过主成分分析~（\cite{aquilina2019}）或CNN模型的潜在特征空间（\cite{pmlr-v164-gupta22a}）将混杂的接触后剪切与接触位姿估计的主要目标解耦。本研究采用不同的方法来寻找位姿接触剪切分量的预测模型，该模型可以与接触位姿模型一起用于触觉伺服控制。
+
+\subsection{触觉伺服和物体推动}
+\label{sec:tactile_servoing_pushing}
+
+机器人触觉伺服方法可以按照控制量所在的空间来划分：它们可以控制触觉传感器信号或特征的\emph{信号空间}/\emph{特征空间}属性，也可以控制与具体问题相关的\emph{任务空间}属性。对于基于视觉的触觉传感器或产生触觉单元图像的触觉传感器，如果在传感器特征空间中执行控制，则可以将其称为\emph{基于图像的触觉伺服}（IBTS）。相反，如果在任务空间中执行控制并且任务涉及跟踪相对于表面特征的参考位姿，则可以将其称为\emph{基于位姿的触觉伺服}（PBTS）（\cite{lepora2021pose}）。原则上，也可以使用混合方法，其中控制的某些方面在任务空间中执行，而另一些方面在信号或特征空间中执行。本文中使用的触觉伺服控制方法可以被视为基于位姿的触觉伺服方法（更一般地称为任务空间方法），因为我们将接触位姿和剪切运动组合成单个“表面接触位姿”，并在反馈回路中使用它来控制机器人手臂运动。但是，由于剪切在控制中的重要性，我们将其称为\emph{基于位姿和剪切的触觉伺服}。
+
+从历史上看，Berger 和 Khoslar 首先使用基于图像的边缘位置和方向触觉反馈以及反馈控制器来跟踪 2D 中的直线和弯曲边缘 (\cite{berger1991using})。陈等人。使用任务空间触觉伺服方法，使用概念上与基于位姿的触觉伺服模型类似的“逆触觉模型”，在二维中跟踪直线和弯曲边缘（\cite{chen1995edge}）。Zhang 和 Chen 使用基于图像的触觉伺服方法，并引入“触觉雅可比行列式”的概念，将图像特征误差映射到任务空间误差（\cite{zhang2000control}）。他们使用他们的系统在 2D 中跟踪直线和弯曲边缘，并在 3D 中跟踪圆柱形和球形表面。西卡等人。从基于图像的\emph{视觉}伺服中汲取灵感，使用触觉传感器产生的触觉单元图像来开发触觉类比来控制机器人手臂的运动。他们将触觉伺服系统应用于在平面上滚动圆柱销的任务（\cite{sikka2005tactile}）。
+
+后来，李等人。改进了Zhang和Chen的触觉伺服方法，以演示更广泛的伺服任务选择，包括3D对象跟踪和表面跟踪（\cite{li2013control}）。莱波拉等人。使用具有仿生主动触摸感知方法的 TacTip 软光学触觉传感器和简单的比例控制器来演示围绕多个复杂的 2D 边缘和脊的轮廓跟踪 (\cite{lepora2017exploratory})，并遵循 iCub 指尖的相关轮廓跟随方法~(\cite{martinez2017active,martinez2013active})。苏坦托等人。使用从演示中学习来构建触觉伺服动力学模型，并用它来演示 3D 接触点跟踪（\cite{sutanto2019learning}）。卡帕索夫等人。开发了一种任务空间触觉伺服系统，类似于 Li 等人开发的早期系统，并将其用于 3D 边缘跟踪和对象协同操纵（\cite{kappassov2020touch}）。最近，Lepora 和 Lloyd 描述了一种基于位姿的触觉伺服方法，该方法使用深度学习模型从触觉图像空间映射到位姿空间，首先在 2D (\cite{lepora2019pixels}) 中，然后在 3D (\cite{lepora2021pose}) 中。他们使用这种方法来演示机器人在复杂 2D 和 3D 物体上的表面和边缘跟踪。
+
+当前大多数机器人物体推动方法也分为两大类：\emph{基于分析物理的方法}，用于传统的机器人规划和控制系统； \emph{数据驱动方法}，用于学习推动器-对象交互的正向或逆向模型，或用于直接学习控制策略（例如，使用强化学习）。我们在以下段落中总结了这两种方法的工作。关于机器人物体推动的全面调查可以在\cite{stuber2020let}中找到。
+
+在基于物理的分析物体推动的情况下，梅森推导出了一个简单的规则，称为\emph{投票定理}，用于确定被推动物体的旋转方向（\cite{mason1986mechanics}）。戈亚尔等人。引入了\emph{极限面}的概念来描述被推动物体的滑动运动如何取决于其摩擦特性（\cite{goyal1989limit}）。 Lee 和 Cutkosky 导出了极限表面的椭球近似，旨在减少在实际应用中应用它的计算开销（\cite{lee1991fixture}）。林奇等人。使用椭球近似获得粘着和滑动推动相互作用的封闭式解析解（\cite{lynch1992manipulation}）。 Howe 和 Cutkosky 探索了极限曲面的其他非椭球几何形式，并提供了选择它们的指南（\cite{howe1996practical}）。 Lynch and Mason analysed the mechanics, controllability and planning of object pushing and developed a planner for finding stable pushing paths between obstacles (\cite{lynch1996stable}).
+
+在数据驱动方法的情况下，Kopicki 等人使用模块化数据驱动方法来预测推动对象的运动 (\cite{kopicki2011learning})。鲍扎等人。开发了模型来描述物体如何响应不同方式的推动而移动，并将这些模型嵌入到模型预测控制 (MPC) 系统中 (\cite{bauza2018data})。周等人。开发了一种混合分析/数据驱动的方法，使用参数化模型近似不同物体的极限表面（\cite{zhou2018convex}）。其他研究人员使用深度学习来模拟推动物体运动的正向或反向动力学（\cite{agrawal2016learning, byravan2017se3, li2018push}），或学习推动的端到端控制策略（\cite{clavera2017policy, dengler2022learning}）。一般来说，分析方法比数据驱动方法在计算上更高效、更透明，但如果其基本假设和近似值在实践中不成立，则可能表现不佳 ({\cite{yu2016more}})。
+
+虽然大多数物体推送方法依赖计算机视觉系统来跟踪被推送物体的位姿和其他状态信息，但也有一些（包括我们的）使用触觉传感器来执行此功能。林奇等人。是第一个采用触觉传感来操纵移动传送带上的矩形物体和圆盘的人（\cite{lynch1992manipulation}）。 Jia 和 Erdmann 通过理论分析表明，仅使用推动过程中生成的触觉接触信息即可确定具有已知几何形状的平面物体的位姿和运动（\cite{jia1999pose}）。最近，迈尔等人。使用基于触觉的方法通过与其上表面的摩擦接触来推动物体（\cite{meier2016distinguishing}）。
+
+从控制的角度来看，与我们的单臂机器人推动方法最相似的方法是 Hermans (\cite{hermans2013decoupling}) 和 Krivic (\cite{krivic2019pushing}) 描述的方法。 \cite{lloyd2021goal}中更详细地描述了相似点和差异，但与我们的方法的主要区别在于，它们都使用计算机视觉技术来跟踪推动对象的状态，而不是我们使用的触觉感知和本体感觉反馈。
+
+{\color{black}\section{计算方法}}
+\label{sec:methods}
+
+\subsection{具有不确定性的接触位姿和剪切预测}
+\label{sec:nn_pose_shear_estimate}
+
+\subsubsection{表面接触位姿和剪切}
+\label{sec:surface_contact_poses}
+
+在之前关于触觉位姿估计的工作中（\cite{lepora2020optimal, lepora2021pose, lloyd2021goal}），我们假设表面接触位姿可以用 6 分量向量 $\left( 0,0,z,\alpha,\beta,0 \right)$ 表示，其中 $z$ 分量表示接触深度，$\left( \alpha,\beta \right)$ 分量表示传感器相对于表面法线的两个方向角。其余三个分量设置为零，因为我们假设所有表面接触对于平行于理想化平面的$\left( x,y \right)$平移和$\gamma$旋转都是不变的。 
+
+在本文中，我们训练一个模型来估计表面接触位姿的所有六个非零分量，$\left(x,y,z,\alpha,\beta,\gamma\right)$。为此，我们像之前一样识别具有表面接触位姿的 $\left(z,\alpha,\beta\right)$ 组件，以及具有接触后剪切的 $\left(x,y,\gamma\right)$ 组件。这种将位姿和剪切组合成单个向量的方式源于平坦表面的几何形状，因为表面保持不变的位姿分量$\left(x,y,\gamma\right)$恰好沿着引起剪切的主要运动。  
+
+因此，在我们对\emph{表面接触位姿和接触后剪切}的新定义中，我们做出以下两个{\color{black}简化建模假设}：
+\begin{enumerate}[leftmargin=0.45cm]
+	\item 所有接触的表面都可以局部近似为平坦的。
+	\item 产生传感器输出的所有传感器表面接触可以近似分解为等效的法向接触运动，随后是切向接触后剪切运动。
+\end{enumerate}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\columnwidth,trim=220 100 220 90,clip]{figures/Fig4-Surface_Contact_Pose.pdf}
+	\caption{使用“法向接触运动之后接平移和旋转剪切”的两步过程来定义并生成表面接触位姿。步骤 1a：在法向接触运动之前，传感器相对于表面平面旋转欧拉角 $(\alpha,\beta)$。步骤 1b：传感器沿法向移动距离 $z$，与表面形成法向接触。步骤 2：传感器沿平行于表面的方向平移 $(x,y)$，并绕法向接触轴旋转角 $\gamma$。
+	\label{fig:surface_contact_pose_def}}
+\end{figure}
+
+\noindent {\color{black}In practise, we find that the tactile servo control methods apply equally well to curved objects and in situations when the sensor output depends on the time history of the combined normal and shear motion. Thus, with these two simplifying} assumptions in mind, we now define the surface contact poses we use to train our pose-and-shear estimation models (Figure~\ref{fig:surface_contact_pose_def}) and describe the process we use to sample and generate the data.
+
+我们首先将传感器坐标系$\{s\}$附加到半球形传感器尖端的中心，以便$z$轴从传感器尖端沿着其径向轴向外指向。 We also attach a surface feature frame $\{f\}$ to the surface so that its $z$-axis is normal to and directed inwards towards the surface.当传感器处于其初始位置时，$\{f\}$框架也被定位为与传感器框架$\{s\}$对齐，刚刚脱离与表面的正常接触。
+
+如上所述，假设表面接触运动相当于分两个阶段进行的运动：法向接触运动，随后是接触后切向剪切运动。由$\{f\}$-框架$SE(3)$变换$\boldsymbol{\mathrm{X}}_{\perp}$表示的正常接触运动，将传感器相对于表面旋转欧拉角$(\alpha,\beta)$（假设外在-$xyz$欧拉约定），然后使其与表面通过距离$z$正常接触。切向剪切运动由另一个$\{f\}$-框架$SE(3)$变换$\boldsymbol{\mathrm{X}}_{\parallel}$表示，它将传感器平移平行于表面的位移$(x,y)$，同时绕法向接触轴旋转角度$\gamma$。将这些变换组合成单个$SE(3)$变换：$\boldsymbol{\mathrm{X}}_{fs} = \boldsymbol{\mathrm{X}}_{\parallel} \boldsymbol{\mathrm{X}}_{\perp}$，我们采用欧拉表示$(x,y,z,\alpha,\beta,\gamma)$中的分量，来表示表面特征框架$\{f\}$中传感器的表面接触位姿。以这种方式组合接触位姿和接触后剪切信息简化了后续的滤波和控制阶段，因为它避免了对两个单独的滤波器和两个基于位姿的控制器的需要。
+
+\subsubsection{培训数据收集。}
+\label{sec:data_collection}
+
+我们通过使用机械臂将传感器移动到与平坦表面不同的表面接触位姿，然后在记录触觉传感器图像之前应用剪切运动来收集用于训练位姿和剪切预测模型的数据。每个数据样本由触觉图像以及相应的表面位姿和剪切组成，采用外部-$xyz$欧拉格式。  
+
+与表面接触位姿和剪切$(x,y,z,\alpha,\beta,\gamma)$相关的触觉图像根据两步程序进行采样，该过程反映了上一节（算法~\ref{alg:data_collection}）中给出的表面接触位姿和剪切的定义。数据收集范围如下：
+\begin{enumerate}[leftmargin=0.5cm]
+	\item 对 $x$ 和 $y$ 进行采样，以便平移剪切位移均匀分布在以与表面法向接触的初始点为中心、半径为 $r_{\mathrm{max}}=5$\,mm 的圆盘上。
+	\item $z$在$[0.5, 6]$\,mm范围内均匀采样，{\color{black}选择提供足够的变化但不损坏传感器。}
+	\item 对$\alpha$和$\beta$进行采样，以便与传感器的接触均匀分布在传感器的球盖上，该球盖相对于其中心轴成角度$\phi_{\mathrm{max}}=25^\circ$。
+	\item $\gamma$在$[-5^\circ, 5^\circ]$范围内均匀随机采样，{\color{black}选择提供足够的变化但限制滑动。}%并且不损坏传感器。}
+\end{enumerate}
+
+\noindent The sampling of $x$ and $y$ over a disk, is specified as follows:
+\begin{equation}
+	\label{eqn:disk_random_sampling}
+	\begin{gathered}
+		x = r \cos \theta, \ \; y = r \sin \theta, \ \; r = r_{\mathrm{max}}\sqrt{r^{\prime}},\\
+		r^{\prime} \sim \mathcal{U}(0, 1), \;\; \theta \sim \mathcal{U}(0, 360^\circ),
+	\end{gathered}
+\end{equation}
+其中 $\mathcal{U}(a, b)$ 表示区间 $\left[ a, b \right]$ 上的连续均匀概率密度函数 (PDF)。 $\alpha$ 和 $\beta$ 在球冠上的采样基于 \cite{simon2015generating} 概述的方法：
+\begin{equation}
+	\label{eqn:sphere_random_sampling}
+	\begin{gathered}
+		\alpha = -\arcsin q, \;\; \beta = -\mathrm{atan2}(p, r),\\
+		p = \sin \phi \cos \theta, \;\; q = \sin \phi \sin \theta, \;\; r = \cos \phi,\\
+		\phi = \arccos (1 - (1 - \cos \phi_{\mathrm{max}}) \phi^{\prime}),\\
+		\phi^{\prime} \sim \mathcal{U}(0, 1), \;\; \theta \sim \mathcal{U}(0, 360^\circ).
+	\end{gathered}
+\end{equation}
+
+\begin{algorithm}[t]
+	\caption{训练数据收集}
+	\label{alg:data_collection}
+	\begin{algorithmic}
+	\Require Surface contact poses $\boldsymbol{\mathrm{X}}_{i}$, $i=1 \ldots N$
+	\Ensure Sensor tactile images $\boldsymbol{\mathrm{I}}_{i}$ for poses $X_{i}$, $i=1 \ldots N$
+	\For{each pose $(x,y,z,\alpha,\beta,\gamma) = \boldsymbol{\mathrm{X}}_i$, }
+		\State 1. Move sensor to start point above surface
+		\State 2. Rotate sensor to contact angle $(\alpha, \beta)$
+		\State 3. \parbox[t]{\dimexpr\linewidth-\algorithmicindent}{%
+			Move sensor normal to surface to make contact at depth $z$
+		}
+		\State 4. \parbox[t]{\dimexpr\linewidth-\algorithmicindent}{%
+			Move sensor parallel to surface through translation $(x,y)$ and rotation $\gamma$
+		}
+		\State 5. Capture sensor tactile image $\boldsymbol{\mathrm{I}}_{i}$
+	\EndFor
+	\end{algorithmic}
+\end{algorithm}
+
+使用三个不同的数据集来开发位姿剪切模型：包含 6000 个样本的训练集、用于模型选择和超参数调整的包含 2000 个样本的验证集，以及用于独立验证训练后模型性能的包含 2000 个样本的测试集。 {\color{black}所有数据均使用 3D 打印平面（VeroWhite 材料，稍后在图 6(c) 中显示）收集。}
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=\textwidth,trim=0 30 0 75,clip]{figures/Fig5-CNN_GDN_Architecture.pdf}
+	\caption{CNN {\color{black}with regression} and GDN architectures used for surface contact pose estimation. (a) Convolutional base for CNN and GDN models. (b) Convolutional block sub-layer structure. (c) CNN multi-output regression head. (d) GDN PDF estimation head.
+	\label{fig:cnn_gdn_architecture}}
+\end{figure*}
+
+\subsubsection{预处理和后处理。}
+\label{sec:pre_post_processing}
+
+我们使用以下步骤来收集和预处理训练集、验证集和测试集的触觉图像，并在模型部署后预处理触觉图像：
+\begin{enumerate}[leftmargin=0.5cm]
+    \item 以 $640 \times 480$ 像素分辨率收集并转换为 8 位灰度。
+	\item 裁剪为包围标记所在圆形区域的 $430 \times 430$ 像素正方形。
+	\item 应用$5 \times 5$中值模糊来消除传感器噪声。%（例如，由于镜头上的灰尘颗粒）。
+	\item 应用自适应阈值对图像进行二值化。
+	\item 将图像大小调整为 $128 \times 128$ 像素。
+	\item 将 8 位整数像素强度转换为浮点数并标准化为位于 $[0, 1]$ 范围内。
+\end{enumerate}
+
+我们还对位姿和剪切标签进行了预处理，以便训练后的模型预测采用正确的格式用于后续的滤波和控制器阶段：
+\begin{enumerate}[leftmargin=0.5cm]
+	\item 将位姿标签从欧拉表示转换为$4 \times 4$齐次矩阵$\boldsymbol{\mathrm{X}}_{fs} \in \mathbb{R}^{4 \times 4}$。
+	\item 反转 $4 \times 4$ 矩阵，以便不再表示表面特征帧 $\{f\}$ 中的传感器位姿，而是现在表示传感器帧 $\{s\}$ 中的表面特征位姿： $\boldsymbol{\mathrm{X}}_{sf}=\boldsymbol{\mathrm{X}}_{fs}^{-1}$。
+	\item 将逆矩阵转换为指数坐标：$\boldsymbol\xi_{sf}=\ln(\boldsymbol{\mathrm{X}}_{sf})^{\vee} \in \mathbb{R}^{6}$（参见附录~\ref{sec:math_prelim}）。
+\end{enumerate}
+
+\subsubsection{用于位姿和剪切估计的卷积神经网络。}
+\label{sec:cnn_model}
+
+继之前关于触觉位姿估计（\cite{lepora2020optimal, lepora2021pose, lloyd2021goal}）的工作之后，我们考虑使用{\color{black}具有多输出回归头的CNN}的基线模型。我们将此 CNN 架构配置为可有效预测位姿和剪切，从而产生一系列卷积层块，其中每个块由一系列子层组成：$3 \times 3$ 2D 卷积；批量归一化（\cite{ioffe2015batch}）；修正线性单元 (ReLU) 激活函数；和$2 \times 2$最大池化。由于最大池化，当我们向前移动块时，每个块的特征图尺寸都会减少一半。因此，我们通过将连续层块中的特征数量加倍来平衡特征分辨率的逐渐损失。这对于根据代表传感器标记不同空间分布的粗略特征进行准确的位姿和剪切估计非常重要。
+
+卷积基的输出输入到全连接的多输出回归头，该头由扁平层、丢失概率为$p=0.1$（\cite{srivastava2014dropout}）的丢失层和具有线性激活函数的单个全连接层组成。当预处理的传感器图像用作 CNN 的输入时，它会输出表面接触位姿和剪切估计${\boldsymbol\xi}\in\mathbb{R}^6$。如果需要，我们使用${\boldsymbol{\mathrm{X}}} = \exp({\boldsymbol\xi}^{\wedge})$将这些估计${\boldsymbol\xi}$从向量空间中的指数坐标转换为$4\times 4$齐次矩阵（参见附录~\ref{sec:math_prelim}）。
+
+我们通过最小化加权均方误差 (MSE) 损失函数来训练此 {\color{black}CNN 回归模型}，该函数是在 $N$ 训练示例和 $M=6$ 网络输出上定义的：%（三个平移分量和三个旋转分量）：
+\begin{equation}
+	\label{eqn:mse_loss_def}
+	\mathrm{MSE}
+	\, = \,
+	\frac{1}{N} \sum_{i=1}^{N} \sum_{j=1}^{M} \alpha_{j} \left(\xi_{ij}^{\mathrm{label}} - {\xi}_{ij} \right)^{2}.
+\end{equation}
+这里，$\xi_{ij}=(\xi_{j})_i$是指数坐标中第$i$样本的第${j}$位姿和剪切分量，${\xi}_{ij}$是{\color{black}回归}输出，${\xi}_{ij}^{\mathrm{label}}$是其相应的标签。损失权重$\alpha_{j}$是超参数，可以补偿不同的输出尺度，并在某些输出的误差大于其他输出时避免过度拟合。通过反复试验，我们发现了一组很好的权重，即$\boldsymbol\alpha = (1,1,1,100,100,100)$。
+
+我们使用 Adam 优化器训练了{\color{black}这些 CNN 回归}模型，批量大小为 16，采用线性上升、多项式衰减 (LRPD) 学习率计划。在我们实施这个时间表时，我们将学习率初始化为 10$^{-5}$，并在 3 个时期内线性增加到 10$^{-3}$；然后，我们将其维持一个新的纪元，然后使用$\sqrt{1-{e}/{e_{\mathrm{max}}}}$多项式衰减加权因子在$e_{\mathrm{max}} = 50$纪元上将其衰减到10$^{-7}$。我们发现，良好的学习率计划可以使训练过程对特定学习率选择不那么敏感，并且通常可以提高训练模型的性能。当验证损失在 25 个时期的“耐心”中达到最小值时，我们使用“提前停止”来终止训练过程。
+
+\subsubsection{用于具有不确定性的位姿和剪切的高斯密度网络。}
+\label{sec:gdn_model}
+
+在本文中，我们引入了对 CNN 回归头的修改，以估计（高斯）位姿剪切分布的参数，而不是产生单点估计。这使我们能够估计表面接触位姿/剪切及其相关的不确定性（图~\ref{fig:cnn_gdn_architecture}）。我们之前关于触觉混叠的工作（\cite{lloyd-RSS-21}）中讨论了这样做的动机：如果我们知道与位姿相关的不确定性，则可以使用此信息来使用其他系统组件（例如我们在下一节中描述的贝叶斯滤波器）来减少误差和不确定性。 {\color{black}在我们之前的工作中，我们考虑了由混合高斯分布组成的混合密度网络（MDN）。在目前的工作中，我们使用单个高斯与算法中推导贝叶斯滤波器更新方程的假设一致~\ref{alg:se3_bayes_filter}。}我们将此模型称为高斯密度网络（GDN），因为它预测多元高斯 PDF 的参数，捕获位姿和剪切输出中的不确定性。
+
+具体来说，我们使用第 $i$ 个触觉数据样本的 GDN 输出${\boldsymbol\mu}_{i}$ 和 ${\boldsymbol\sigma}_{i}^{-1}$ 来估计指数坐标$\boldsymbol{\xi_{i}}\in\mathbb{R}^6$中位姿和剪切分量上的多元高斯 PDF 的参数： 
+\begin{equation}
+	\label{eqn:multi_gaussian_pdf}
+	p \left( \boldsymbol\xi_{i} \right)
+	\, = \,
+	\prod_{j=1}^{M} \frac{{\sigma}_{ij}^{-1}}{\sqrt{2\pi}} 
+	\exp \left( -\textstyle\frac{1}{2}
+	\left({{\sigma}_{ij}^{-1}} \left( \xi_{ij} - {\mu}_{ij} \right) \right)^{2} \right),
+\end{equation}
+其中${\mu}_{ij} = ({\mu}_{j})_i$和${\sigma}_{ij}^{-1} = ({\sigma}_{j}^{-1})_i$。为了简化模型并减少所需的训练数据量，我们假设了一个对角协方差矩阵，以第 $i$ 个数据样本为条件：$\mathrm{diag}({\boldsymbol\sigma}_{i}^{2})= \mathrm{diag}\left(1/({\sigma}_{i1}^{-1})^2, \cdots, 1/({\sigma}_{iM}^{-1})^2\right)$。
+
+我们通过最小化标签值的平均负对数似然损失函数来训练 GDN 模型：
+\begin{multline}
+    \label{eqn:gdn_mean_nll_loss_def}
+	\hspace{-1em}\overline{\mathrm{NLL}}
+	\,=\, 
+	-\frac{1}{N}\sum_{i=1}^{N} \ln p \left( \boldsymbol\xi_{i}^{\mathrm{label}} \right)\\
+	= 
+	\frac{1}{N}\sum_{i=1}^{N} \sum_{j=1}^{M} 
+	\left[ {\textstyle\frac{1}{2}} \left( {\sigma}_{ij}^{-1} \left( \xi_{ij}^{\mathrm{label}} - {\mu}_{ij} \right) \right)^{2} - \ln {\sigma}_{ij}^{-1} \right] + c,\!\!\!
+\end{multline}
+其中$c=\frac{1}{2}M\ln(2\pi)$是可以忽略的常数项。 
+将此定义与方程~\ref{eqn:mse_loss_def}进行比较，如果${\sigma}_{ij}^{-1} = \sigma_j^{-1}$对于所有$i$，则最小化$\overline{\mathrm{NLL}}$相当于最小化加权MSE。此外，平方逆标准差与损失函数权重$\boldsymbol\alpha$的作用相同。
+
+如上所述，GDN 模型可以被视为单分量混合密度网络 (MDN)，其执行与 GDN 类似的功能，但使用高斯混合模型来对输出分布进行建模 (\cite{bishop1994mixture, bishop2006pattern})。这是相关的，因为训练 MDN 时遇到的困难都有详细记录，包括训练不稳定和模式崩溃等问题 (\cite{hjorth1999regularisation, makansi2019overcoming})。为了克服这些困难，我们在我们的架构中加入了一些新颖的扩展，如下所述。
+
+1）首先，我们不是直接估计多元高斯位姿剪切分布的分量均值和标准差（假设对角协方差矩阵），而是估计均值和\emph{逆}标准差。因此，估计值显示为平均负对数似然损失函数中的乘积而不是商。否则，我们发现使用神经网络同时估计在损失函数中显示为商的两个变量可能会导致训练过程中不稳定或进展缓慢。 
+
+2）我们引入了一个新的\emph{softbound}激活函数层。我们使用该层将（逆）标准偏差的值限制在预先指定的范围$[x_{\mathrm{min}}, x_{\mathrm{max}}]$内，以防止其变得太大或太小：
+\begin{multline}
+	\label{eqn:softbound_def}
+	\mathrm{softbound} \left( x \right)
+	\, = \,
+	x_{\mathrm{min}}
+	+ \mathrm{softplus} \left( x - x_{\mathrm{min}} \right)\\
+	- \mathrm{softplus} \left( x - x_{\mathrm{max}} \right),
+\end{multline}
+其中$\mathrm{softplus} \left( x \right)\, = \,\ln \left( 1 + \exp \left( x \right) \right)$。该软绑定层还有助于加快训练速度并减少不稳定性：
+
+3）我们为多输出神经网络引入了一种新颖的\emph{multi-dropout}配置，它允许我们将不同的dropout概率应用于不同的输出。总的来说，我们发现对于我们的位姿和剪切估计任务，dropout 比其他形式的正则化（例如 L2 正则化）更有效，因此我们需要一种方法来改变不同输出之间的 dropout 量。 
+
+我们的 GDN 架构使用与原始 CNN 架构相同的卷积基，但通过修改后的 GDN 头提供输出，其中包括上面讨论的增强功能。在 GDN 头内部，卷积基的输出被展平并复制到一组 12 个 dropout 层，每个层对应 12 个网络输出 $(\mu_j)$ 和 $(\sigma_j^{-1})$。每个 dropout 层都会馈入具有线性激活函数的不同单输出、全连接输出层。 $(\sigma_j^{-1})$ 的 6 个输出均通过软绑定层，将它们限制在范围 $\sigma_{j}^{-1} \in$ [10$^{-6}$, 10$^6$] 范围内。由于每个单输出输出层都有自己专用的 dropout 层，因此我们使用更高级别的 dropout 来增加噪声较大的剪切相关输出的正则化，并使用较低级别的 dropout 来处理剩余的位姿相关输出。通过手动调整，我们发现一组很好的 dropout 概率为 $\boldsymbol{p}_{\mu}=(0.7,0.7,0.1,0,0,0.4)$ 并且 
+$\boldsymbol{p}_{\sigma^{-1}}=(0.1,0.1,0,0,0,0.05)$. 
+
+我们以与 CNN 模型相同的方式训练 GDN 模型，使用批量大小为 16 的 Adam 优化器和相同的 LRPD 学习率计划。和以前一样，当验证损失在 25 个时期的“耐心”内达到最小值时，我们终止训练过程。
+
+\begin{figure}[t!]
+	\centering
+	\includegraphics[width=\columnwidth,trim=136 110 120 120,clip]{figures/Fig6-State_Space_Filter.pdf}
+	\caption{概率状态空间模型，用于描述本文贝叶斯滤波器中表面接触位姿和剪切（状态）与触觉传感器图像（观测）之间的关系。
+	\label{fig:state_space_model}}
+% \vspace{-1em}
+\end{figure}
+
+\subsection{位姿和剪切的贝叶斯滤波}
+\label{sec:se3_bayes_filter}
+
+\subsubsection{判别性贝叶斯滤波。}
+\label{sec:discriminative_bayes_filter}
+
+我们使用由两个相互关联的条件 PDF 序列定义的概率状态空间模型（图~\ref{fig:state_space_model}）对顺序位姿和剪切估计问题进行建模。这种类型的状态空间模型和推理方程构成了许多贝叶斯滤波算法的基础，包括卡尔曼滤波器（\cite{kalman1960new, kalman1961new}）、扩展卡尔曼滤波器（EKF）（参见\cite{gelb1974applied}）、无迹卡尔曼滤波器（UKF）（\cite{julier1995new, julier1997new}）和粒子滤波器（参见\cite{sarkka2013bayesian}）。为了简化本节的表示法，我们使用小写斜体字母来表示连续随机变量，无论它们是标量、向量还是$SE(3)$元素。
+
+\emph{状态动力学模型}描述了状态$x_{k} \sim p(x_{k}|x_{k-1})$如何从$x_{0} \sim p(x_{0})$开始跨步骤$k=1,2,\cdots$进行转换。 \emph{观测模型}描述了观测$y_{k}\sim p(y_{k}|x_{k})$如何与时间步长$k$处的状态$x_k$相关。按照此类模型的惯例，我们假设\emph{一阶马尔可夫状态动力学}和\emph{观测的条件独立性}：
+\begin{equation}
+	\label{eqn:bayes_filter_assumptions}
+	\begin{split}
+		p \left( x_{k} | x_{1:k-1}, y_{1:k-1} \right)
+		& \, = \,
+		p \left( x_{k} | x_{k-1} \right),\\
+		p \left( y_{k} | x_{1:k}, y_{1:k-1} \right)
+		& \, = \,
+		p \left( y_{k} | x_{k} \right).\nonumber
+    \end{split}
+\end{equation}
+
+然后可以从以下方程对递归地推断出状态 $x_{k}$ 上的（条件）PDF：
+\begin{align}
+	\label{eqn:bayes_filter_predict}	
+    p(x_{k}|y_{1:k-1}) &=\int p(x_{k}|x_{k-1}) \, p(x_{k-1}|y_{1:k-1}) \, dx_{k-1},\\
+    \label{eqn:bayes_filter_correct}
+    p(x_{k}|y_{1:k}) &= \frac{1}{Z_{k}} \, p(y_{k}|x_{k}) \, p(x_{k}|y_{1:k-1}),
+\end{align}
+其中归一化系数 $Z_{k}$ 为
+\begin{equation}
+	\label{eqn:bayes_filter_correct_normaliser}
+	Z_{k} \, = \, \int p(y_{k}|x_{k}) \, p(x_{k}|y_{1:k-1}) \, dx_{k}.
+\end{equation}
+这里，第一个关系（方程~\ref{eqn:bayes_filter_predict}）被称为\emph{预测步骤}或\emph{Chapman--Kolmogorov}方程，它在给定时间步骤$k-1$之前的观察的情况下，在时间步骤$k$计算状态$x_{k}$的临时PDF。由于积分边缘化了前一个时间步的状态分布，因此可以将其视为通过状态动力学模型计算前一个状态的\emph{概率变换}的PDF。同时，第二个关系（方程~\ref{eqn:bayes_filter_correct}）被称为\emph{校正步骤}，并使用贝叶斯规则来计算时间步骤$k$处状态的概率密度函数（给定时间步骤$k$之前的观察）。此步骤可以视为当前观测值与预测步骤中计算的中间状态的\emph{概率融合}。 
+
+\begin{algorithm}[t]
+	\caption{$SE(3)$判别贝叶斯滤波器}
+	\label{alg:se3_bayes_filter}
+	\begin{algorithmic}
+	\Require A sequence of surface pose estimates $\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{{\mathrm{obs}}}, \boldsymbol\Sigma_{k}^{{\mathrm{obs}}}\big)$ and sensor poses $\boldsymbol{\mathrm{X}}_{k}^{\mathrm{sens}}$;
+	$k = 0,1,2,\ldots$
+	\Ensure A sequence of filtered surface pose estimates $\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{\mathrm{fil}}, \boldsymbol\Sigma_{k}^{\mathrm{fil}}\big)$; $k = 0,1,2,\ldots$
+	\State \textit{Initialisation:} $p(x_{0}^{\mathrm{fil}}) = p(x_{0}^{\mathrm{bel}}) = p(x_{0}^{{\mathrm{obs}}})$
+    \State\hspace{\algorithmicindent} $\big(\bar{\boldsymbol{\mathrm{X}}}_{0}^{\mathrm{fil}}\!\!, \boldsymbol\Sigma_{0}^{\mathrm{fil}}\big)=\big(\bar{\boldsymbol{\mathrm{X}}}_{0}^{\mathrm{bel}}\!\!, \boldsymbol\Sigma_{0}^{\mathrm{bel}}\big)=\big(\bar{\boldsymbol{\mathrm{X}}}_{0}^{{\mathrm{obs}}}\!\!, \boldsymbol\Sigma_{0}^{{\mathrm{obs}}}\big)$
+	\For{each $\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{{\mathrm{obs}}}, \boldsymbol\Sigma_{k}^{{\mathrm{obs}}}\big)$}
+		\State \textit{Prediction step:}
+		\State \parbox[t]{\dimexpr\linewidth-\algorithmicindent}{%
+		Compute $p(x_{k}^{\mathrm{bel}})\!=\!\int p(x_{k}^{\mathrm{bel}} | x_{k - 1}^{\mathrm{fil}}) \, p(x_{k - 1}^{\mathrm{fil}}) \, dx_{k - 1}^{\mathrm{fil}}$\\
+		using:}
+		\State\hspace{\algorithmicindent} $\bar{\boldsymbol{\mathrm{X}}}_{k}^{\mathrm{bel}} = \bar{\boldsymbol{\mathrm{T}}}_{k}\, \bar{\boldsymbol{\mathrm{X}}}_{k-1}^{\mathrm{fil}}$
+		\State\hspace{\algorithmicindent} $\boldsymbol\Sigma_{k}^{\mathrm{bel}} = 
+        \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}_{k}) \,\boldsymbol\Sigma_{k - 1}^{\mathrm{fil}}\,  
+        \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}_{k})^{\top} + \boldsymbol{\Sigma}_{\boldsymbol{\phi}}$
+		\State\hspace{\algorithmicindent} and $\bar{\boldsymbol{\mathrm{T}}}_{k} = (\boldsymbol{\mathrm{X}}_{k}^{\mathrm{sens}})^{- 1} \boldsymbol{\mathrm{X}}_{k - 1}^{\mathrm{sens}}$
+		\State \textit{Correction step:}
+		\State \parbox[t]{\dimexpr\linewidth-\algorithmicindent}{%
+	  	Compute $p(x_{k}^{\mathrm{fil}}) = \frac{1}{Z}p\big(x_{k}^{{\mathrm{obs}}}\big) \, p\big(x_{k}^{\mathrm{bel}}\big)$
+	  	using the $SE(3)$ data fusion algorithm (Algorithm~\ref{alg:se3_data_fusion}) to find:
+		} 
+		\State\hspace{\algorithmicindent}\!\!\!$\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{\mathrm{fil}}\!\!, \boldsymbol\Sigma_{k}^{\mathrm{fil}}\big)$ from $\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{{\mathrm{obs}}}\!\!,\boldsymbol\Sigma_{k}^{{\mathrm{obs}}}\big)$,$\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{\mathrm{bel}}\!\!,\boldsymbol\Sigma_{k}^{\mathrm{bel}}\big)$
+	\EndFor
+	\end{algorithmic}
+\end{algorithm}
+
+观察模型可以被视为\emph{生成}模型，因为它指定了如何在给定状态$x_{k}$的情况下生成观察$y_{k}$。然而，正如第 \cite{burkhart2020discriminative} 中所指出的，我们并不总是能够访问这样的模型，而是有一个 \emph{discriminative} 模型，其形式为 $x_{k} \sim p(x_{k}|y_{k})$。这种替代类型的模型对应于我们在这里处理的情况，其中 GDN 模型在给定观察（触觉图像）的情况下估计状态（位姿和剪切）的 PDF。要在贝叶斯滤波器方程中使用这种类型的模型，我们必须首先使用贝叶斯规则的第二次应用来反转原始观测模型，然后将结果代回方程~\ref{eqn:bayes_filter_predict}的校正步骤中，以给出修改后的校正步骤：
+\begin{equation}
+	\label{eqn:bayes_filter_prob_fusion}
+	p(x_{k}|y_{1:k})
+	\, = \,
+	\frac{1}{Z_{k}^{\prime}} \,
+	\frac{p(x_{k}|y_{k}) \, p(x_{k}|y_{1:k-1})}{p(x_{k})}.
+\end{equation}
+这里，$p(y_{k})$项已被吸收到修改后的归一化常数$Z_{k}^{\prime}$中。如果我们还假设先验 $p(x_{k})$ 恒定，我们可以进一步简化此修改后的校正步骤为 PDF 的标准化乘积：
+\begin{equation}
+	\label{eqn:bayes_filter_prob_fusion_approx}
+	p(x_{k}|y_{1:k})
+	\, = \,
+	\frac{1}{Z_{k}^{\prime\prime}} \,
+	p(x_{k}|y_{k}) \, p(x_{k}|y_{1:k-1}),
+\end{equation}
+其中先验常数 $p(x_{k})$ 已被吸收到修改后的归一化常数 $Z_{k}^{\prime \prime}$ 中。
+
+然后我们可以将方程~\ref{eqn:bayes_filter_predict}和\ref{eqn:bayes_filter_prob_fusion_approx}重新解释为判别性贝叶斯滤波器，它通过步骤$k=0,1,2,\cdots$更新滤波状态PDF$p\big(x_{k}^{\mathrm{fil}}\big)$。该滤波器在预测步骤中使用置信 PDF $p\big(x_{k}^{\mathrm{bel}}\big)$ 的中间计算，该计算与校正步骤中的观测 PDF $p\big(x_{k}^{{\mathrm{obs}}}\big)$ 融合：
+\begin{align}    
+    \label{eqn:bayes_filter_prediction}
+    p\big(x_{k}^{\mathrm{bel}}\big) &\,=\, \int p\big(x_{k}^{\mathrm{bel}} | x_{k - 1}^{\mathrm{fil}}\big) \, p\big(x_{k - 1}^{\mathrm{fil}}\big) \, dx_{k - 1}^{\mathrm{fil}},\\    	
+    \label{eqn:bayes_filter_correction}
+    p\big(x_k^{\mathrm{fil}}\big) &\,=\, \frac{1}{Z}\,p\big(x_{k}^{{\mathrm{obs}}}\big) \, p\big(x_{k}^{\mathrm{bel}}\big).
+\end{align}
+
+{\color{black}对于卡尔曼滤波器，标准是}假设高斯 PDF。然后，滤波器相当于使用置信 PDF $x_{k}^{\mathrm{bel}}\sim \mathcal{N}\big(\boldsymbol{\mu}_k^{\mathrm{bel}},\boldsymbol{\Sigma}_k^{\mathrm{bel}}\big)$ 的中间估计来更新 $x_{k}^{\mathrm{fil}}\sim \mathcal{N}\big(\boldsymbol{\mu}_k^{\mathrm{fil}},\boldsymbol{\Sigma}_k^{\mathrm{fil}}\big)$ 的均值和协方差矩阵，然后将其与观测 PDF $x_{k}^{{\mathrm{obs}}}\sim \mathcal{N}\big(\boldsymbol{\mu}_k^{{\mathrm{obs}}},\boldsymbol{\Sigma}_k^{{\mathrm{obs}}}\big)$ 融合。状态动力学模型$p\big(x_{k}^{\mathrm{bel}} | x_{k-1}^{\mathrm{fil}}\big)$可以像将滤波平均值$\boldsymbol{\mu}_{k-1}^{\mathrm{fil}}$移动近似位移并将协方差矩阵$\boldsymbol{\Sigma}_{k-1}^{\mathrm{fil}}$增加恒定量一样简单。
+
+类似的方法已用于导出卡尔曼滤波器的一些判别变体，称为判别卡尔曼滤波器 (DKF) 和鲁棒 DKF (\cite{burkhart2020discriminative})。然而，在那项工作中，作者修改了推理方程\emph{after}，将状态空间模型专门化为线性高斯模型。 {\color{black}我们在这里不遵循这种方法，因为由于下一节中讨论的$SE(3)$状态变量的复杂性，我们无法专门研究标准高斯状态分布。}但是，令人放心的是，如果我们使用更一般的方程假设线性高斯模型（方程~\ref{eqn:bayes_filter_predict}与方程~\ref{eqn:bayes_filter_prob_fusion}或方程~\ref{eqn:bayes_filter_prob_fusion_approx}），我们将获得相同的滤波器更新方程和其他作品一样。
+
+\begin{algorithm}[t]
+	\caption{$SE(3)$数据融合}
+	\label{alg:se3_data_fusion}
+	\begin{algorithmic}
+	\Require $SE(3)$ factor PDF parameters:\  $(\bar{\boldsymbol{\mathrm{X}}}_{1},\boldsymbol{\mathrm{\Sigma}}_{1}),(\bar{\boldsymbol{\mathrm{X}}}_{2},\boldsymbol{\mathrm{\Sigma}}_{2})$
+	\Ensure Normalised product PDF parameters:\  $(\bar{\boldsymbol{\mathrm{X}}}_{*},\boldsymbol{\mathrm{\Sigma}}_{*})$
+	\State \textit{Initialise trial solution (operating point):}\  $\bar{\boldsymbol{\mathrm{X}}} = \bar{\boldsymbol{\mathrm{X}}}_{1}$
+	\While {not converged}
+		\State $\boldsymbol\xi_{1} = \ln \left(\bar{\boldsymbol{\mathrm{X}}} \bar{\boldsymbol{\mathrm{X}}}_{1}^{-1} \right)^{\vee}$\!, \ \ $\boldsymbol\xi_{2} = \ln \left(\bar{\boldsymbol{\mathrm{X}}} \bar{\boldsymbol{\mathrm{X}}}_{2}^{-1} \right)^{\vee}$
+		\State $\mathcal{J}_{1}^{-1} \equiv \mathcal{J}(\boldsymbol\xi_{1})^{-1}$,\ \ \ $\mathcal{J}_{2}^{-1} \equiv \mathcal{J}(\boldsymbol\xi_{2})^{-1}$ \\
+	  \hspace{2em}using $\mathcal{J}(\boldsymbol\xi)^{-1}\!\approx\boldsymbol{\mathrm{1}} - \frac{1}{2}\boldsymbol\xi^{\curlywedge} + \frac{1}{12}(\boldsymbol\xi^{\curlywedge})^{2}$, $\boldsymbol\xi^{\curlywedge}\!=\mathrm{ad}\big( \boldsymbol\xi^{\wedge} \big)$
+		\State ${\boldsymbol{\mathrm{\Sigma}}}
+			=
+			\left(
+			\mathcal{J}_{1}^{-\top}
+			\boldsymbol{\mathrm{\Sigma}}_{1}^{-1}
+			\mathcal{J}_{1}^{-1}
+			+
+			\mathcal{J}_{2}^{-\top}
+			\boldsymbol{\mathrm{\Sigma}}_{2}^{-1}
+			\mathcal{J}_{2}^{-1}
+			\right)^{-1}$
+		\State $\boldsymbol{\mathrm{\mu}}
+			=
+			-\boldsymbol{\mathrm{\Sigma}}
+			\left(
+			\mathcal{J}_{1}^{-\top}
+			\boldsymbol{\mathrm{\Sigma}}_{1}^{-1} \boldsymbol{\mathrm{\xi}}_{1}
+			+
+			\mathcal{J}_{2}^{-\top}
+			\boldsymbol{\mathrm{\Sigma}}_{2}^{-1} \boldsymbol{\mathrm{\xi}}_{2}
+			\right)$
+		\State \textit{Update trial solution (operating point):}
+		\State $\bar{\boldsymbol{\mathrm{X}}}
+		\, \leftarrow \,
+		\exp \left( \boldsymbol\mu^{\wedge} \right) \bar{\boldsymbol{\mathrm{X}}}$
+	\EndWhile
+	\State \textit{Return solution at convergence:} $(\bar{\boldsymbol{\mathrm{X}}}_{*},{\boldsymbol{\mathrm{\Sigma}}}_{*}) = (\bar{\boldsymbol{\mathrm{X}}},{\boldsymbol{\mathrm{\Sigma}}})$
+	\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{SE(3) 中的判别贝叶斯滤波。}
+\label{sec:discriminative_bayesian_filtering}
+
+我们现在描述如何在具有不确定性的$SE(3)$位姿和剪切观测序列上实现上一节中的判别性贝叶斯滤波。算法~\ref{alg:se3_bayes_filter}通过将方程~\ref{eqn:bayes_filter_prediction}中的预测步骤和方程~\ref{eqn:bayes_filter_correction}中的校正步骤应用于观察PDF序列来迭代地实现滤波器。作为此计算的一部分，算法~\ref{alg:se3_data_fusion}实现了校正步骤，因为这需要组合两个$SE(3)$ PDF，而两个$SE(3)$ PDF的融合不再具有相同的形式，这会变得复杂，因此需要一种近似方法（参见附录~\ref{sec:se3_probabilistic_fusion}）。
+
+我们假设由 GDN 模型从第 $k$th 触觉传感器图像$\boldsymbol{\mathrm{I}}_{k}$估计出一系列具有不确定性的表面位姿和剪切的观测结果$\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{{\mathrm{obs}}}, \boldsymbol\Sigma_{k}^{{\mathrm{obs}}}\big)$，以及来自机器人手臂运动学的相应传感器位姿序列$\boldsymbol{\mathrm{X}}_{k}^{\mathrm{sens}}$。 GDN 模型的位姿和剪切（平均值）估计还需要从 $\mathfrak{se}(3)$ 的 $\boldsymbol\mu_k\in\mathbb{R}^{6}$ 指数坐标表示转换为 \mbox{$4 \times 4$} 矩阵 $\bar{\boldsymbol{\mathrm{X}}}_{k}\in SE(3)$ 表示位姿和剪切的平移和旋转分量（附录~\ref{sec:math_prelim}）：
+\begin{equation}
+\label{eq:se3_inverse_transform}
+\bar{\boldsymbol{\mathrm{X}}}_{k}^{{\mathrm{obs}}} \!= \exp\big({\boldsymbol\mu}_{k}^{\wedge}\big),\ \ \  
+{\boldsymbol{\mathrm{\Sigma}}}_{k}^{{\mathrm{obs}}} \!= \mathcal{J}\big(\boldsymbol\mu_{k}\big) \,\mathrm{diag}({\boldsymbol\sigma}_{k}^{2})\, \mathcal{J}\big(\boldsymbol\mu_{k}\big)^{\top}\!.
+\end{equation}
+这里，协方差矩阵${\boldsymbol{\mathrm{\Sigma}}}_{k}=\mathrm{diag}({\boldsymbol\sigma}_{k}^{2})\in\mathbb{R}^{6\times 6}$是由雅可比矩阵$\mathcal{J}\big(\boldsymbol\mu\big)$从GDN输出转换而来的，因为我们选择的表示$SE(3)$随机变量的方法是使用被零均值高斯随机变量左扰动的均值。参考附录~\ref{sec:se3_probabilistic_transform}，我们将方程~\ref{eqn:glob_tangent_space_pdf}中的协方差表达式求逆，得到这个协方差矩阵${\boldsymbol{\mathrm{\Sigma}}}_k$。
+% NOTE  
+% NOTE POSSIBLE ASSUMPTION IN ABOVE THAT INVERSE AND -T COMMUTE
+% NOTE 
+
+状态动力学模型中使用传感器位姿序列$\boldsymbol{\mathrm{X}}_{k}^{\mathrm{sens}}$，根据步骤$k-1$和$k$之间传感器位姿的变化找到概率变换的确定性部分$\bar{\boldsymbol{\mathrm{T}}}_{k} \in SE(3)$：
+\begin{equation}
+\bar{\boldsymbol{\mathrm{T}}}_{k} = \big(\boldsymbol{\mathrm{X}}_{k}^{\mathrm{sens}}\big)^{- 1} \boldsymbol{\mathrm{X}}_{k - 1}^{\mathrm{sens}},
+\end{equation}
+我们假设它近似于这些步骤之间物体位姿的变化。围绕这个确定性组件，零均值高斯噪声项$\boldsymbol{\phi}$（协方差$\boldsymbol{\Sigma}_{\boldsymbol{\phi}}$）表示步骤之间物体位姿变化的不确定性（\emph{例如}由于物体相对于传感器的运动）。除非另有说明，我们在贝叶斯滤波器算法中使用以下状态动态噪声协方差进行本文的实验：
+\begin{equation}
+	\label{eqn:state_dynamics_noise_cov}
+	\boldsymbol\Sigma_{\boldsymbol\phi}
+	=
+ \sigma_{\boldsymbol{\phi}}^{2}\,\,\boldsymbol{1}_{6\times 6},
+	% \sigma_{\phi}^{2}\,\,\mathrm{diag}
+ % \left(
+	% 	1, 1, 1, 1, 1, 1
+ %        % \textstyle\left(\frac{\pi}{180}\right)^{2}, \left(\frac{\pi}{180}\right)^{2}, \left(\frac{\pi}{180}\right)^{2}
+ %        \right),
+\end{equation}
+与$\sigma_{\phi}=0.5$，相当于在$\boldsymbol{\phi}_{k}$的三个平移和三个旋转分量中使用0.5\,mm/s和0.5\,deg/s的标准偏差（\emph{即}不确定性）。
+
+使用$SE(3)$贝叶斯滤波器（算法~\ref{alg:se3_bayes_filter}）组合上述观察结果和状态，该滤波器计算具有不确定性的滤波后的表面位姿和剪切。预测步骤实现了一个状态动力学模型，该模型根据传感器位姿$\bar{\boldsymbol{\mathrm{T}}}_{k}$的变化更新$\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{\mathrm{bel}}, \boldsymbol\Sigma_{k}^{\mathrm{bel}}\big)$，向协方差矩阵添加噪声项$\boldsymbol\Sigma_{\boldsymbol\phi}$。校正步骤通过使用近似$SE(3)$数据融合方法~（算法~\ref{alg:se3_data_fusion}）将预测步骤的置信输出与观测到的位姿和具有不确定性的剪切相结合来更新$\big(\bar{\boldsymbol{\mathrm{X}}}_{k}^{\mathrm{fil}}, \boldsymbol\Sigma_{k}^{\mathrm{fil}}\big)$。
+
+$SE(3)$贝叶斯滤波器的预测步骤的推导在附录~\ref{sec:se3_probabilistic_transform}中给出，校正/数据融合步骤的推导在附录~\ref{sec:se3_probabilistic_fusion}中给出。
+
+\subsection{位姿和剪切的前馈反馈控制}
+\label{sec:se3_feedforward_feedback_control}
+
+\begin{figure*}
+	\centering
+	\includegraphics[width=\textwidth,trim=0 30 0 0,clip]{figures/Fig10-Pushing_Controller.pdf}
+	\caption{(a) Tactile servoing controller used for all tasks, which is the sole controller for the object tracking and surface following tasks. (b) For the tactile pushing controller the tactile servoing controller is supplemented  with a target alignment controller.
+	\label{fig:pushing_controller}}
+\end{figure*}
+
+\subsubsection{SE(3) 中的前馈-反馈控制。}
+\label{sec:tangent_space_control}
+
+在我们过去的工作中，我们广泛使用反馈控制系统进行基于位姿的触觉伺服控制（\cite{lepora2021pose, lloyd2021goal}）。对于反馈控制，我们将位姿误差定义为$SE(3)$变换，将观察到的传感器位姿移动到同一坐标系中的参考位姿。我们在这里做同样的事情，但有位姿错误：
+\begin{equation}
+	\label{eqn:local_coord_frame_error}
+	\boldsymbol{\mathrm{E}}_{\boldsymbol{\mathrm{X}}}
+	% \,=\, 
+ %    \boldsymbol{\mathrm{E}}(\boldsymbol{\mathrm{X}}, \boldsymbol{\mathrm{X}}_{\mathrm{ref}})
+    \,=\,
+	\boldsymbol{\mathrm{X}}^{-1} \boldsymbol{\mathrm{X}}_{\mathrm{ref}},
+\end{equation}
+其中$\boldsymbol{\mathrm{E}}_{\boldsymbol{\mathrm{X}}}$和$\boldsymbol{\mathrm{X}}_{\mathrm{ref}}$在与位姿$\boldsymbol{\mathrm{X}}\in SE(3)$相关的局部框架中指定。然后位姿误差右乘观察到的位姿$\boldsymbol{\mathrm{X}}$得到参考位姿$\boldsymbol{\mathrm{X}}_{\mathrm{ref}}=\boldsymbol{\mathrm{X}}\,\boldsymbol{\mathrm{E}}_{\boldsymbol{\mathrm{X}}}$。
+
+% Likewise, transforming frames under right-multiplication
+% \begin{equation}
+% 	\label{eqn:global_coord_frame_error}
+% 	\boldsymbol{\mathrm{E}}_{\mathbf{1}}(\boldsymbol{\mathrm{X}})
+% 	\,=\, 
+%     \boldsymbol{\mathrm{E}}(\boldsymbol{\mathrm{X}}\,\boldsymbol{\mathrm{X}}^{-1} , \boldsymbol{\mathrm{X}}_{\mathrm{ref}}\,\boldsymbol{\mathrm{X}}^{-1} )
+%     \,=\,
+% 	\boldsymbol{\mathrm{X}}_{\mathrm{ref}} \boldsymbol{\mathrm{X}}^{-1},
+% \end{equation}
+% where $\boldsymbol{\mathrm{X}}_{\mathrm{ref}}=\boldsymbol{\mathrm{E}}_{\mathbf{1}}\,\boldsymbol{\mathrm{X}}$, and $\boldsymbol{\mathrm{E}}_{\mathbf{1}}(\boldsymbol{\mathrm{X}})$ is the pose error relative to the base coordinate frame at the identity pose $\mathbf{1}\in SE(3)$.
+
+为了定义控制操作，我们将此位姿误差投影到李代数$\mathfrak{se}(3)$的指数坐标中，映射到向量切线空间$\mathbb{R}^6$上：
+\begin{equation}
+	\label{eqn:local_tangent_space_error}
+	\boldsymbol{\mathrm{e}}_{\boldsymbol{\mathrm{X}}}%(\boldsymbol{\mathrm{X}})
+	\,=\,
+	\ln(\boldsymbol{\mathrm{X}}^{-1} \boldsymbol{\mathrm{X}}_{\mathrm{ref}})^{\vee}.
+\end{equation}
+同样，$\boldsymbol{\mathrm{e}}_{\boldsymbol{\mathrm{X}}}$被视为在位姿$\boldsymbol{\mathrm{X}}\in SE(3)$处的$SE(3)$变换的局部切线空间中的位姿误差。该误差也是将观察到的位姿$\boldsymbol{\mathrm{X}}$转换为参考位姿$\boldsymbol{\mathrm{X}}_{\mathrm{ref}}=\boldsymbol{\mathrm{X}}\exp(\boldsymbol{\mathrm{e}}_{\boldsymbol{\mathrm{X}}}^{\wedge})$的右扰动。
+
+该控制信号$\boldsymbol{\mathrm{e}}_{\boldsymbol{\mathrm{X}}}\in\mathbb{R}^6$可用于直接控制机器人以进行基于速度的控制，或者被视为当前$SE(3)$位姿的右扰动以进行基于位置的控制。由于误差是在欧几里得向量空间$\mathbb{R}^6$中定义的，因此我们可以采用为此类空间开发的所有控制框架（\emph{，例如}状态反馈）。使用这种表示的另一个优点是，对于基于速度的控制，可以方便地使用这些空间中生成的控制信号来直接控制机器人。％取决于 API。 
+
+% Hence, we map the corresponding $SE(3)$ errors to exponential coordinates
+
+在多输入多输出（MIMO）比例控制的情况下，我们使用方程~\ref{eqn:local_tangent_space_error}将观察到的位姿$\boldsymbol{\mathrm{X}}\in SE(3)$映射到6分量向量$\boldsymbol{\mathrm{e}}_{\boldsymbol{\mathrm{X}}}\in \mathbb{R}^6$，然后使用$\boldsymbol{\mathrm{u}}(t) = \,\boldsymbol{\mathrm{K}}_{p} \, \boldsymbol{\mathrm{e}}_{\boldsymbol{\mathrm{X}}}(t)$计算控制信号，其中$\boldsymbol{\mathrm{K}}_{p}$是包含相应比例增益系数的$6 \times 6$对角增益矩阵。对于完整的 MIMO 比例积分微分 (PID) 控制，我们使用：
+\begin{equation}
+	\label{eqn:ff_fb_pid_control}
+	\boldsymbol{\mathrm{u}}(t)
+	= \boldsymbol{\mathrm{v}}(t)
+	+ \boldsymbol{\mathrm{K}}_{p} \, \boldsymbol{\mathrm{e}}_{\boldsymbol{\mathrm{X}}}(t)
+	+ \boldsymbol{\mathrm{K}}_{i} \int_{t'=0}^{t}\!\!\!\!\!\! \boldsymbol{\mathrm{e}}_{\boldsymbol{\mathrm{X}}}(t') \, dt^{\prime}
+	+ \boldsymbol{\mathrm{K}}_{d} \, \frac{d \boldsymbol{\mathrm{e}_{\boldsymbol{\mathrm{X}}}}}{dt}(t),
+\end{equation}
+其中$\boldsymbol{\mathrm{K}}_{i}$和$\boldsymbol{\mathrm{K}}_{d}$是与$t$时刻的积分和导数误差相关的$6 \times 6$对角增益矩阵。对于这种类型的控制器，我们包含一个前馈项$\boldsymbol{\mathrm{v}}(t)$，它可以在没有任何错误的情况下生成控制信号。该术语在表面跟随任务中很有用，其中机器人手臂上的触觉传感器应与表面相切地移动，同时传感器以固定的接触深度保持与表面垂直。类似地，对于推动物体的任务，机器人手臂上的触觉传感器应垂直于被推动物体的接触表面向前移动。
+
+由于我们的系统在离散时间下运行，因此我们通常使用简单的后向欧拉近似来计算积分和导数误差。为了在计算导数之前减少误差信号中的噪声，我们使用衰减系数为 0.5 的指数加权移动平均滤波器来平滑误差。有时，我们还会将积分误差限制在预定义的限制之间，以减轻任何积分饱和问题，并限制输出以限制控制信号范围。增益系数、误差或输出削波范围、反馈参考位姿和前馈速度（速度扭曲）的详细信息在附录~\ref{sec:controller_parameters}中提供。
+
+\subsubsection{触觉伺服控制器。}
+\label{sec:servoing_controller}
+
+对于物体跟踪和表面跟随，我们使用触觉伺服控制器（图~\ref{fig:pushing_controller}，仅顶部），它执行上一节中描述的 MIMO 前馈-反馈 PID 控制（参见方程~\ref{eqn:ff_fb_pid_control}）。该控制器的目标是将传感器与表面特征框中的参考接触位姿对齐，同时以与所需位姿相关的指定前馈速度（设置为零以进行对象跟踪）移动传感器。通常设置参考接触位姿，以便传感器在固定接触深度处垂直于表面。对于表面跟随，前馈速度通常设置为与表面相切。总体效果是传感器平滑移动以跟踪或跟随表面，同时保持恒定深度的正常接触。 %在图中，观察到的和参考的接触位姿以相反的形式指定，$\boldsymbol{\mathrm{X}}_{sf}$和$\boldsymbol{\mathrm{X}}_{s^{\prime}f}$，因为这种表示在前面的滤波阶段使用。
+
+在每个控制周期中，我们首先使用以下方法计算传感器坐标系中的$SE(3)$误差：
+\begin{equation}
+	\label{eqn:se3_tactile_servo_error}
+	\boldsymbol{\mathrm{E}}_{\boldsymbol{\mathrm{X}}}%(\boldsymbol{\mathrm{X}}_{sf}^{-1})
+    % \,=\,
+    % \boldsymbol{\mathrm{E}}_{\boldsymbol{\mathrm{X}}}(\boldsymbol{\mathrm{X}}_{fs}) 
+    \,=\, \boldsymbol{\mathrm{X}}_{ss^{\prime}}
+	\, = \,
+	\boldsymbol{\mathrm{X}}_{fs}^{-1} \, \boldsymbol{\mathrm{X}}_{s^{\prime}f}^{-1}
+     \, = \,
+	\boldsymbol{\mathrm{X}}_{sf} \, \boldsymbol{\mathrm{X}}_{s^{\prime}f}^{-1},
+\end{equation}
+其中$\boldsymbol{\mathrm{X}}_{sf}$是当前传感器帧中观察到的特征位姿（\emph{即}表面接触位姿），由GDN模型预测并随后由贝叶斯滤波器滤波；另一个术语 $\boldsymbol{\mathrm{X}}_{\mathrm{ref}}=\boldsymbol{\mathrm{X}}_{fs^{\prime}}=\boldsymbol{\mathrm{X}}_{s^{\prime}f}^{-1}$ 是特征框中的目标/参考传感器位姿。然后使用对数映射将该误差映射到 $\mathbb{R}^6$ 的 $\mathfrak{se}(3)$ 表示形式（方程~\ref{eqn:local_tangent_space_error}）。然后，转换后的误差被发送到 6 通道 MIMO PID 控制器，并将所得控制信号添加到前馈速度中。 
+
+% sensor coordinate frame using:
+% \begin{equation}
+% 	\label{eqn:se3_tactile_servo_error}
+% 	\boldsymbol{\mathrm{E}}_{\mathbf{1}}(\boldsymbol{\mathrm{X}}_{s^{\prime}f}) 
+%     \,=\, \boldsymbol{\mathrm{X}}_{ss^{\prime}}
+% 	\, = \,
+% 	\boldsymbol{\mathrm{X}}_{sf} \, \boldsymbol{\mathrm{X}}_{s^{\prime}f}^{-1},
+% \end{equation}
+% where $\boldsymbol{\mathrm{X}}_{sf}$ is the reference pose in the current sensor frame ; the other term $\boldsymbol{\mathrm{X}}_{\mathrm{ref}}=\boldsymbol{\mathrm{X}}_{s^{\prime}f}$ is the observed feature pose (\emph{i.e.} the surface contact pose) in the current sensor frame that is predicted by the GDN model and subsequently filtered by the Bayesian filter
+
+对于表面跟随，我们设置参考传感器框架，使其 $z$ 轴垂直于并指向表面，并且前馈速度位于该框架的 $xy$ 平面内（与表面相切）。 $SE(3)$误差的伴随表示用于在将前馈速度添加到反馈信号之前将前馈速度映射到观察到的传感器坐标系，因此等式~\ref{eqn:ff_fb_pid_control}中的$\boldsymbol{\mathrm{v}}$是${\rm Ad}(\boldsymbol{\mathrm{X}}_{ss^{\prime}})\boldsymbol{\mathrm{u}}_{s'2}$。最后，产生的控制信号用于在每个控制周期内更新机器人末端执行器速度。
+
+\subsubsection{触觉推动控制器。}
+\label{sec:pushing_controller}
+
+为了将物体穿过表面推向目标，我们用一个额外的反馈控制元件增强了触觉伺服控制器，我们将其称为\emph{目标对准控制器}（图~\ref{fig:pushing_controller}，底部）。目标对准控制器尝试在物体被向前推动时使用侧向切向运动将物体转向目标，同时传感器保持与物体的摩擦接触。在此配置中，控制器前馈速度被指定为垂直于物体表面并进入物体表面（而不是像表面跟随那样与表面相切）。触觉伺服和目标对准控制器的综合作用是让传感器将物体推向目标点，同时尝试保持与被推物体表面的正常接触。由于触觉服务控制器在上一节中已经讨论过，因此我们在这里仅描述其与目标对准控制器的集成。
+
+%The control signal produced by the target alignment controller is applied tangentially to the sensor-object contact so that it applies a turning moment under friction, steering the object one way or the other. 
+
+物体推动目标被指定为机器人工作框架$\{w\}$中的目标位姿$\boldsymbol{\mathrm{X}}_{wt}$。使用从机器人获得的传感器位姿$\boldsymbol{\mathrm{X}}_{ws}$（\emph{，即}本体感受信息）将目标位姿转换为参考传感器坐标系，以及触觉伺服控制器计算的传感器误差$\boldsymbol{\mathrm{X}}_{ss^{\prime}}$，公式~\ref{eqn:se3_tactile_servo_error}：
+\begin{equation}
+	\label{eqn:transformed_target_pose}
+	\boldsymbol{\mathrm{X}}_{s^{\prime}t}
+	\,=\,
+	\boldsymbol{\mathrm{X}}_{ss^{\prime}}^{-1}\,\, \boldsymbol{\mathrm{X}}_{ws}^{-1} \,\,\boldsymbol{\mathrm{X}}_{wt}.
+\end{equation}
+目标方位和距离在参考传感器坐标系中使用以下公式计算：
+\begin{equation}
+	\label{eqn:target_bearing_distance}
+	\begin{gathered}
+		\theta_{s^{\prime}} = \mathrm{atan2} \left( y, z \right),\ \ \ 
+		r_{s^{\prime}} = \sqrt{ y^{2} + z^{2} },
+	\end{gathered}
+\end{equation}
+其中$y$和$z$是从$\boldsymbol{\mathrm{X}}_{s^{\prime}t}\in SE(3)$中提取的目标位姿转换组件。从参考方位中减去目标方位（在我们的例子$\theta_{s^{\prime}r} = 0$中为零），以获得参考传感器坐标系中的方位误差。该误差被发送到单输入单输出 (SISO) PID 控制器，该控制器生成标量控制信号，该信号用作参考传感器坐标系中速度控制信号的切向 $y$ 分量（其他分量为零）。由于触觉伺服控制器生成相对于当前传感器位姿的控制信号，因此目标对准控制信号必须从参考传感器帧变换为当前传感器帧的信号。我们使用$SE(3)$误差的伴随表示来做到这一点，就像我们在触觉伺服控制器中变换前馈速度信号一样。然后将变换后的目标对准控制信号添加到触觉伺服控制信号。最后，我们使用产生的控制信号在每个控制周期内更新机器人末端执行器速度。 
+
+%The $y$-component of the reference sensor frame lies parallel to the surface on which the object is pushed and tangential to the sensor-object contact between sensor and pushed object. 
+
+与我们之前关于推动（\cite{lloyd2021goal}）的工作一样，当传感器距目标的距离小于预定距离$\rho^{*}$（手动调整为$\rho^{*}=120$\,mm）时，我们将目标对准控制器的输出归零，以保持接近目标的稳定性。此后，只有触觉伺服控制器保持活动状态。当传感器尖端的中心距目标的距离小于其半径 20mm 时，推动序列终止。这确保了传感器-物体接触点以最小的过冲移动靠近目标。
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\columnwidth,trim=30 75 150 80,clip]{figures/Fig12-TacTip.pdf}
+	\caption{TacTip 软仿生光学触觉传感器：(a) 机器人手臂传感器安装座；(b) 直角安装座；(c) 安装在机器人手臂上的触觉传感器正在采集训练数据。
+	\label{fig:tactile_sensor}}
+	\centering
+	\includegraphics[width=\columnwidth,trim=20 120 20 70,clip]{figures/Fig16-End_Effector_Adaptors.pdf}
+	\caption{End-effector mounts used for object tracking: (a) Flat mount with non-slip foam pads (used for Rubik's cube and mustard bottle), (b)~Concave curved mount (used for foam ball). Objects: (c) Rubik's cube, (d) Mustard bottle, (e) Soft foam ball. {\color{black}Object (d) is from the YCB Object set~(\cite{calli2015benchmarking})}.
+	\label{fig:end_effector_adaptor}}
+\end{figure}
+
+\subsubsection{单臂和双臂控制配置。}
+\label{sec:single_dual_arm_controllers}
+
+上述触觉伺服和物体推动控制器既可以单独使用来控制单个机器人手臂进行物体跟踪、表面跟随或单臂推动任务，也可以组合使用来控制多个机器人手臂。在双臂推动任务中，一只手臂由主动/领导者推动控制器控制，而第二只手臂由被动/跟随物体跟踪控制器控制。这种双臂配置允许主动推臂控制物体朝向目标的移动，而第二被动臂有助于稳定物体以防止其翻倒。
+
+查看这些多臂配置的操作的另一种方式是，每个机器人臂试图通过前馈路径遵循控制信号，同时试图满足由反馈路径中指定的参考接触位姿施加的约束。在这种情况下，前馈控制信号可以以分散的方式为每个臂单独生成，也可以以集中、更协调的方式生成。我们在双臂推动任务中使用的“领导者-跟随者”配置是分散方法的一个示例。
+
+\section{{\color{black}触觉机器人实验平台}}
+\label{sec:platform}
+
+\begin{figure}[t]
+	\centering
+	\includegraphics[width=\columnwidth,trim=110 210 220 185,clip]{figures/Fig19-Surface_Following_Stimuli.pdf}
+	\caption{3D-printed objects used in surface following experiments: (left)~curved ramp, (right) hemispherical dome.
+	\label{fig:surface_follow_objects}}
+	\centering
+	\includegraphics[width=\columnwidth,trim=170 160 170 170,clip]{figures/Fig22-Regular_Objects_Pushing.pdf}
+	\caption{单臂推动实验中使用的规则几何物体：(a) 大号蓝色方形棱柱（479\,g）；(b) 蓝色圆柱（363\,g）；(c) 小号红色方形棱柱（264\,g）；(d) 黄色六边形棱柱（310\,g）。
+	\label{fig:single_arm_pushing_objects}}
+% \end{figure}
+% \begin{figure}[t]
+	\centering
+	\includegraphics[width=\columnwidth,trim=200 180 150 100,clip]{figures/Fig25-Tall_Objects_Pushing.pdf}
+	\includegraphics[width=\columnwidth,trim=160 125 130 125,clip]{figures/Fig26-Tall_Everyday_Objects_Pushing.pdf}
+	\caption{Tall (double height) geometric objects used in dual-arm object pushing experiments: (a) Large blue square prism (566\,g), (b) Blue circular prism (436\,g), (c) Small red square prism (324\,g), (d) Yellow hexagonal prism (373\,g). Tall everyday objects used in dual-arm object pushing experiments: (e) Mustard bottle (237\,g), (f) Cream cleaner bottle (161\,g), (g)~Windex window cleaner spray bottle (339\,g), (h) Glass bottle (641\,g), (i) Large coffee tin (214\,g). {\color{black}Objects (e),(f),(g) and (i) are from the YCB Object set~(\cite{calli2015benchmarking})}.
+	\label{fig:tall_geometric_pushing_objects}}
+\end{figure}
+
+\subsection{双臂机器人平台}
+\label{sec:dual_arm_robot_platform}
+
+在我们的实验和演示中，我们使用双机器人手臂系统，该系统配有两个 Franka Emika Panda、7 自由度 (DoF) 机器人手臂。机器人手臂安装在带有底板的定制铝制手推车上，这些手推车通过螺栓固定在一起，使得手臂在底部间隔 1.0 米，可以单独或一起使用以执行协作任务（图~\ref{fig:system_architecture}(a)-(d)）。根据任务的不同，机器人可以配备 TacTip 触觉传感器（图~\ref{fig:tactile_sensor}）或刺激适配器作为末端执行器（图~\ref{fig:end_effector_adaptor}(a)-(b)）。触觉传感器可以采用标准的向下配置或使用适配器安装座以直角安装（图~\ref{fig:tactile_sensor}(b)）。
+
+\subsection{触觉传感器}
+\label{sec:tactile_sensor}
+
+TacTip 软仿生光学触觉传感器（图~\ref{fig:tactile_sensor}）已广泛用于各种机器人触摸应用，并集成到许多机器人手中（有关评论，请参阅\cite{ward2018tactip, lepora2021soft}）。 3D 打印的传感器尖端由黑色、凝胶填充的橡胶状皮肤组成，内部有一系列带有白色标记的引脚，这些引脚通过传感器主体内包含的标准 USB 摄像头和 LED 照明进行成像。 TacTip 被认为是仿生的，因为这些针模仿了人类皮肤中表皮（外）和真皮（内）皮肤层边界上的表皮乳头结构~(\cite{chorley2009development})，{\color{black}在与匹配刺激的真实感觉神经元数据的比较中得到验证~(\cite{pestell2022artificial})。实际上，在销钉上使用标记尖端意味着传感器对正常接触和剪切都高度敏感，因为销钉充当杠杆，将小接触放大为更大的剪切模式。
+
+TacTip 非常适合研究触觉控制，因为其 3D 打印外表面（Agilus 30，Stratesys）相当坚固，不易磨损和撕裂，同时价格便宜且易于更换。柔软的内部凝胶（Techsil，肖氏 A 硬度 15）具有类似于人手柔软部位的舒适性，使传感器响应灵敏并容忍物理接触错误。 TacTip 的许多变体已经被创建，从用于拟人机器人手的指尖大小的传感器~（\cite{ford2023tactile}）到低成本 DIGIT 的 DigiTac 版本~（\cite{lepora2022digitac}）。}
+
+{\color{black}在这项工作中，我们使用一个或两个带有 40 毫米直径半球形尖端的 TacTip 传感器，其中包含} 331 个排列成圆形阵列的标记尖端销。与使用 TacTip 进行深度学习的其他工作一样，我们使用经过最少预处理的原始传感器图像作为神经网络模型的输入。
+
+\begin{figure*}[t]
+	\centering
+	\includegraphics[width=\textwidth,trim=20 140 20 100,clip]{figures/Fig3-Marker_Density.pdf}
+	\caption{将触觉图像可视化为标记密度相对于未变形触觉图像的变化；标记密度图下方标注了对应的相对表面接触位姿和剪切。
+	\label{fig:marker_density_images}}
+\end{figure*}
+
+\subsection{测试对象}
+\label{sec:test_objects}
+
+本文结果部分报告的实验中使用了各种测试对象和安装座（图~\ref{fig:tactile_sensor}-\ref{fig:tall_geometric_pushing_objects}）。为了训练/验证/测试触觉数据收集，触觉传感器垂直安装在手臂的末端执行器上，并与安装在基板上的平坦 3D 打印表面接触（图~\ref{fig:tactile_sensor}(c)）。对于物体跟踪实验，末端执行器安装座用于将平面或凹形弯曲物体连接到引导臂的末端（图~\ref{fig:end_effector_adaptor}(a)-(b)），使用与用于收集训练数据的平面类似的平面和一组日常物体（魔方、芥末瓶和软泡沫球），通过安装在第二个机器人手臂上的触觉传感器固定在适配器上（图~\ref{fig:end_effector_adaptor}(c)-(e)）。对于表面跟踪实验，我们使用了 3D 打印的弯曲坡道和半球（图~\ref{fig:surface_follow_objects}），该半球连接到用螺栓固定在基板上的安装座上。对于单臂推动实验，我们使用了四个不同的塑料规则几何物体（图~\ref{fig:single_arm_pushing_objects}）。对于双臂推动实验，我们使用了四个几何物体和五个日常物体（芥末瓶、奶油清洁剂瓶、窗户清洁剂喷雾瓶、玻璃瓶和大咖啡罐）的双高度（堆叠）版本作为高物体，这些物体具有挑战性，因为它们在推动时通常会翻倒~（图~\ref{fig:tall_geometric_pushing_objects}）。
+
+\subsection{软件基础设施}
+\label{sec:software}
+
+我们使用建立在 Franka 控制接口 (\cite{franka2015fci}) \emph{libfranka} C++ 库（版本 0.8.0）之上的分层软件 API 来控制机器人手臂。该库提供了多种软件方法，允许用户在 1kHz 实时控制循环内指定回调函数。除此之外，我们开发了一个名为 \emph{pyfranka} 的内部库，它为基于位置和速度的控制提供平滑的轨迹生成，从而不会违反速度、加速度和加加速度约束；它还处理基于速度的控制所需的任何后台线程，并通过\emph{pybind11}提供Python包装器。 pyfranka 库位于 \emph{通用机器人接口} (CRI) python 库下方，该库已在最近的 TacTip 触觉感知工作中使用。由于我们的实验和演示所需的唯一关键功能是执行笛卡尔位置/速度控制和查询机器人状态的能力，因此应该可以用任何支持此功能的 6 自由度或 7 自由度机器人手臂替换 Franka 机器人手臂和 API。
+
+OpenCV 库（版本 4.5.2）用于捕获和处理来自触觉传感器的图像，而 TensorFlow（版本 2.4）和附带的 Keras API 则用于为这些触觉图像开发神经网络模型。我们还使用 \emph{transforms3d} python 库和\emph{现代机器人学} (\cite{lynch2017modern})一书提供的软件来操纵 3D 位姿、变换和速度扭曲。
+
+我们在 Ubuntu 18.04 桌面 PC 上的 Pyro5 分布式对象环境中运行所有软件组件。 Pyro5环境允许我们并行运行多个通信的python进程以确保实时性能。使用这种方法，我们能够在一台 PC 上运行机器人手臂和触觉传感器的低级 1kHz 控制循环、图像捕获、神经网络推理（但不是训练）和高级控制循环。
+
+\section{实验结果}
+\label{sec:experiments_demos}
+
+\subsection{触觉图像中的位姿和剪切信息}
+\label{sec:nn_pose_shear_information}
+
+在第一个实验中，我们检查来自此处使用的触觉传感器（TacTip）的图像，以检查触觉数据中是否表示了接触位姿和剪切的六个考虑的组成部分。为此，我们使用核密度模型（参见\cite{silverman2018density}）可视化触觉图像的标记密度，其中高斯核位于标记质心，恒定的核宽度（15 像素）等于相邻标记之间的平均距离。
+
+从这些可视化中，我们确信传感器图像包含足够的信息来生成这些估计（图~\ref{fig:marker_density_images}）。图像中心的低密度蓝色区域的大小取决于接触深度，而其在图像中的位置取决于传感器方向。传感器外围标记密度的变化取决于接触后平移剪切，接触区域内的细微变化取决于接触后旋转剪切。如果需要，CNN 可以通过应用一系列卷积和下采样操作来轻松复制这些特征。 
+
+\subsection{基于神经网络的位姿和剪切估计}
+\label{sec:nn_pose_shear_estimate_exp}
+
+ \begin{table}[t]
+	\small\sf\centering
+	\caption{10 个 CNN {\color{black}回归模型和 10 个 GDN} 模型的总体 MSE/平均 NLL 损失以及各位姿分量 MAE（10 个模型的均值 $\pm$ 标准差）。每个分量的最低平均 MAE 以粗体标出。
+	\label{tab:nn_pose_shear_estimate_results}}
+	\begin{tabular}{ccc}
+	\toprule
+	Metric & CNN {\color{black}regression} & GDN\\
+	\midrule
+	MSE/NLL loss & 1.43 $\pm$ 0.02 & -7.20 $\pm$ 0.25\\
+	\midrule
+	MAE $v_{x}$ (mm/s) & 0.448 $\pm$ 0.005 & \textbf{0.426} $\pm$ 0.005\\	
+	MAE $v_{y}$ (mm/s) & 0.451 $\pm$ 0.004 & \textbf{0.422} $\pm$ 0.005\\	
+	MAE $v_{z}$ (mm/s) & 0.164 $\pm$ 0.002 & \textbf{0.123} $\pm$ 0.002\\	
+	MAE $\omega_{x}$ (deg/s) & 0.88 $\pm$ 0.03 & \textbf{0.45} $\pm$ 0.01\\	
+	MAE $\omega_{y}$ (deg/s) & 1.04 $\pm$ 0.02 & \textbf{0.64} $\pm$ 0.01\\	
+	MAE $\omega_{z}$ (deg/s) & 1.44 $\pm$ 0.02 & \textbf{1.16} $\pm$ 0.02\\
+	\bottomrule
+	\end{tabular}
+\end{table}
+
+在本实验中，我们将 GDN 位姿和剪切估计模型的性能与基线 CNN 模型{\color{black}带回归头}进行了比较。为了确保公平比较，这两个模型都是使用相同的三个数据集（6000 个训练集样本、2000 个验证集样本和 2000 个测试集样本）开发的，这些数据集按照第~\ref{sec:data_collection}节中所述进行收集，并按照第~\ref{sec:pre_post_processing}节中所述进行预处理。我们训练了 CNN {\color{black}回归} 模型，如第~\ref{sec:cnn_model}节中所述，以及 GDN 模型，如第~\ref{sec:gdn_model}节中所述。为了统计鲁棒性，我们用不同的随机权重初始化训练了每个模型的 10 个模型，然后计算了测试数据集上所有模型的平均值和标准差损失（CNN {\color{black}回归}模型的 MSE 损失和 GDN 模型的平均 NLL）和分量平均绝对误差 (MAE)（表~\ref{tab:nn_pose_shear_estimate_results}）。
+
+结果表明，在测试数据集上进行评估时，GDN 模型产生的组件 MAE 低于 CNN {\color{black}回归} 模型。对此的解释是，用于直接训练 GDN 模型的平均 NLL 损失函数对于每个位姿分量都有一个可变的估计不确定性，这实际上增加了更自信的估计的误差权重，并减少了不太自信的估计的误差权重（参见第 \ref{sec:gdn_model} 节）。这与用于训练 CNN {\color{black}回归} 模型的 MSE 损失函数形成对比，后者隐式假设每个位姿分量具有恒定的、预先指定的不确定性，因此无法纳入估计不确定性的变化。
+
+我们通过绘制每种类型表现最佳模型的估计位姿分量与地面真实位姿分量的关系来可视化测试集误差的分布（图~\ref{fig:nn_pose_shear_estimate_performance}）。对于 GDN 模型，我们还根据模型估计的相应位姿分量的精度（逆方差）对每个点进行着色。红色点表示高精度（低不确定性）估计，蓝色点表示低精度（高不确定性）估计。在理想的无错误世界中，所有点都将位于一条从每个图的左下角延伸到右上角的假想地面实况线上，并且该线周围不会有任何散射。
+
+\begin{figure*}
+	\centering
+	\includegraphics[width=\textwidth,trim=5 100 5 115,clip]{figures/Fig13-Model_Performance_Comparison.pdf}
+	\caption{表现最佳（损失最低）的 CNN {\color{black}回归}模型和 GDN 模型的测试误差分布。图中绘制预测位姿/剪切值与真实值的关系；GDN 估计按其预测精度（方差倒数）着色。
+	\label{fig:nn_pose_shear_estimate_performance}}
+	\centering
+	\includegraphics[width=\textwidth,trim=5 260 5 275,clip]{figures/Fig14-Filter_Performance_Comparison.pdf}
+	\caption{表现最佳（损失最低）的 GDN 模型接入不同状态动力学噪声水平 $\sigma_{\psi}$ 的贝叶斯滤波器后的测试误差分布。位姿/剪切值（预测值与真实值）按预测精度着色。
+	\label{fig:bayes_filter_performance}}
+\end{figure*}
+% \vspace{-1em}
+\begin{table*}[t!]
+	\small\sf\centering
+	\caption{10 个 GDN 模型接入不同状态动力学噪声水平 $\sigma_{\psi}$ 的贝叶斯滤波器后的各位姿分量 MAE（10 个模型的均值 $\pm$ 标准差）。最低平均 MAE 以粗体标出。
+	\label{tab:bayes_filter_results}}
+	\begin{tabular}{cccccc}
+	\toprule
+	Metric & $\sigma_{\psi} = \infty$ & $\sigma_{\psi} = 10.0$ & $\sigma_{\psi} = 1.0$ & $\sigma_{\psi} = 0.1$ & $\sigma_{\psi} = 0.01$\\
+	\midrule
+	MAE $v_{x}$ (mm/s) & 0.426 $\pm$ 0.005 & 0.422 $\pm$ 0.006 & 0.360 $\pm$ 0.007 & 0.160 $\pm$ 0.004 & \textbf{0.062} $\pm$ 0.004\\	
+	MAE $v_{y}$ (mm/s) & 0.422 $\pm$ 0.005 & 0.421 $\pm$ 0.006 & 0.352 $\pm$ 0.006 & 0.161 $\pm$ 0.005 & \textbf{0.065} $\pm$ 0.005\\	
+	MAE $v_{z}$ (mm/s) & 0.123 $\pm$ 0.002 & 0.123 $\pm$ 0.002 & 0.121 $\pm$ 0.002 & 0.098 $\pm$ 0.001 & \textbf{0.069} $\pm$ 0.003\\	
+	MAE $\omega_{x}$ (deg/s) & 0.50 $\pm$ 0.01 & 0.49 $\pm$ 0.01 & 0.40 $\pm$ 0.01 & 0.18 $\pm$ 0.01 & \textbf{0.08} $\pm$ 0.01\\	
+	MAE $\omega_{y}$ (deg/s) & 0.64 $\pm$ 0.01 & 0. 62 $\pm$ 0.01 & 0.42 $\pm$ 0.02 & 0.18 $\pm$ 0.01 & \textbf{0.07} $\pm$ 0.01\\
+    MAE $\omega_{z}$ (deg/s) & 1.16 $\pm$ 0.01 & 1.15 $\pm$ 0.02 & 0.82 $\pm$ 0.02 & 0.30 $\pm$ 0.02 & \textbf{0.11} $\pm$ 0.02\\
+ \bottomrule
+	\end{tabular}
+\end{table*}
+
+参考这些图，我们做出以下观察。首先，虽然两个模型估计的所有位姿分量的误差都很显着，但与剪切相关的分量的误差比正常接触分量的误差更大。这可能是由于混叠效应造成的，这种效应在剪切运动中比正常接触运动中更为普遍；例如，在较小的接触深度下，触觉传感器很容易在平移剪切下滑动，这将导致在一定范围的剪切值下出现类似的触觉图像（有关触觉混叠影响的解释，请参见~\cite{lloyd-RSS-21}）。其次，GDN 估计似乎比 CNN {\color{black}回归} 估计更准确，因为预测值的分布比 CNN {\color{black}回归} 模型更集中在 GDN 模型的真实值周围，这与表~\ref{tab:nn_pose_shear_estimate_results}中提供的统计结果一致。最后，GDN 模型估计的精度（不确定性）值似乎与误差相关，从某种意义上说，红点往往比蓝点更接近假想的地面实况线。在下一节中，我们考虑$SE(3)$贝叶斯滤波器对减少这些估计误差和相关不确定性的影响。
+
+\subsection{使用 SE(3) 贝叶斯滤波器减少误差和不确定性}
+\label{sec:se3_bayes_filter_exp}
+
+为了评估$SE(3)$判别贝叶斯滤波器对 GDN 模型产生的位姿和剪切预测和不确定性值的影响，我们将测试数据集视为传感器图像的\emph{序列}，并在连续随机接触上具有相应的位姿和剪切估计。 
+
+由于连续传感器接触之间的位姿变化可以根据测试数据标签计算出来，因此我们可以计算状态动态变换$\boldsymbol{\mathrm{T}}_k$，其平均值在算法~\ref{alg:se3_bayes_filter}中计算，时间步长$k$：
+\begin{equation}
+	\label{eqn:se3_filter_exp_state_trans_model}
+	\boldsymbol{\mathrm{T}}_{k}
+	\, = \,
+	\exp \left( \boldsymbol\psi_{k}^{\wedge} \right)
+	\boldsymbol{\mathrm{X}}_{k} \boldsymbol{\mathrm{X}}_{k-1}^{-1}.
+\end{equation}
+这里，$\boldsymbol{\mathrm{X}}_{k}$和$\boldsymbol{\mathrm{X}}_{k-1}$是时间步$k$和$k-1$处的接触位姿（即测试数据标签），$\boldsymbol{\psi}_{k} \sim \mathcal{N} \left(\boldsymbol{\mathrm{0}}, \boldsymbol\Sigma_{\boldsymbol\psi} \right)$是在时间步$k$处应用的高斯噪声扰动，它代表状态动力学模型中的模拟噪声。我们将噪声扰动协方差指定为：
+\begin{equation}
+	\label{eqn:se3_filter_exp_state_trans_cov}
+	\boldsymbol\Sigma_{\boldsymbol\psi}
+	=
+	\sigma_{\psi}^{2}\,\,\boldsymbol{1}_{6\times 6}.
+	% {\rm diag}\left(
+	% 	1, 1, 1, 1, 1, 1
+  % \textstyle\left(\frac{\pi}{180}\right)^{2}\!, \left(\frac{\pi}{180}\right)^{2}\!, \left(\frac{\pi}{180}\right)^{2}.
+	% \right).
+\end{equation}
+
+然后将判别贝叶斯滤波器（算法~\ref{alg:se3_bayes_filter}）应用于响应测试输入序列生成的 GDN 位姿估计，使用方程~\ref{eqn:se3_filter_exp_state_trans_model} 计算每个时间步的状态动力学模型中的$SE(3)$ 变换。我们将算法~\ref{alg:se3_bayes_filter}中相应的扰动噪声协方差$\boldsymbol{\Sigma}_{\boldsymbol{\phi}}$设置为等于方程~\ref{eqn:se3_filter_exp_state_trans_cov}中定义的扰动噪声协方差：$\boldsymbol{\Sigma}_{\boldsymbol{\phi}} = \boldsymbol\Sigma_{\boldsymbol\psi}$。
+
+与单次预测结果一样，我们通过将贝叶斯滤波器应用于我们从不同随机权重初始化训练的 10 个 GDN 模型中的每一个来提高统计鲁棒性，并评估测试数据集上所有模型的均值和标准差分量 MAE。我们对四种不同的噪声水平$\sigma_{\psi}$重复了实验，这些噪声水平以最小值和最大值$\sigma_{\psi}=0.01$和$\sigma_{\psi}=10.0$之间的对数标度指定。 
+
+表~\ref{tab:bayes_filter_results}中给出的统计结果表明，随着真实状态动力学和状态动力学模型中的噪声水平的降低，滤波后的估计变得更加准确。随着噪声水平的增加，精度降低到表~\ref{tab:nn_pose_shear_estimate_results}中 GDN 模型的单时间步预测结果，我们将其视为$\sigma_{\psi}=\infty$情况，并在表~\ref{tab:bayes_filter_results}中进行比较。
+
+为了明确显示 GDN 模型如何依赖于状态动态噪声，我们通过针对不同噪声水平下表现最佳的 GDN 模型的实际组件绘制滤波后的位姿和剪切预测来可视化测试序列误差的分布（图~\ref{fig:bayes_filter_performance}）。参考这些图，我们做出以下观察。首先，随着状态动态噪声水平$\sigma_{\psi}$的降低（关于假想的地面实况线的误差幅度降低），滤波估计的准确性增加。其次，随着状态动态噪声水平$\sigma_{\psi}$的降低（红色和蓝色点的比例分别增加和减少），滤波后的不确定性估计变得更小。这两个观察结果都是随着噪声水平降低，状态动力学模型变得更加准确的结果。这允许更有效地组合连续位姿估计，从而提高其准确性并减少相关的不确定性。
+
+{\color{black}在上述分析中，状态动态噪声水平$\sigma_\psi$已知，因此贝叶斯滤波器更新中的噪声协方差可以设置为该值$\sigma_\phi=\sigma_\psi$。在接下来的实验中，状态动力学模型中的噪声协方差被设置为常数$\sigma_\phi=0.5$（参见方程~\ref{eqn:state_dynamics_noise_cov}后面的文本），这样可以实现精确控制，同时能够对环境的变化做出快速反应。}   
+
+\subsection{任务 1：物体位姿跟踪}
+\label{sec:obj_pose_tracking_exp}
+
+在这个实验中，我们展示了如何配置我们的触觉机器人系统来跟踪移动物体的位姿。我们使用两个机器人手臂演示了这种功能：第一个手臂（\emph{领导机器人}）在 3D 空间中移动物体，而第二个手臂装有触觉传感器（\emph{跟随机器人}），使用第 \ref{sec:servoing_controller} 节中描述的触觉伺服控制器跟踪物体的运动。
+
+这个实验有两个部分。在第一部分中，我们展示了从动臂可以跟踪移动物体的各个位姿分量的变化。更具体地说，我们跟踪沿着机器人工作框架的$x$、$y$和$z$轴的平移运动，以及围绕这些轴的$\alpha$、$\beta$和$\gamma$旋转运动。在实验的第二部分中，我们展示了从动臂可以跟踪所有位姿组件的同时变化，而引导臂以复杂的周期性运动移动对象。这些实验之间的另一个关键区别是，在第一部分中，我们仅跟踪连接到引导臂末端的平坦表面，而在第二部分中，我们还跟踪由从动臂固定在引导臂上的几个日常物体（图~\ref{fig:end_effector_adaptor}）。因此，实验的第二部分也演示了一种双臂物体操纵的形式。
+
+对于本实验的两个部分，我们在触觉伺服控制器中使用了表~\ref{tab:object_tracking_control_params}（附录~\ref{sec:controller_parameters}）中列出的控制器参数（图~\ref{fig:pushing_controller}(a)，仅顶部控制器）。反馈参考位姿指定触觉传感器应垂直于接触表面，接触深度为 6mm。由于目标跟踪任务不需要前馈速度，因此将其设置为零。
+
+\subsubsection{跟踪单个位姿组件的变化。}
+\label{sec:object_pose_tracking_single_exp}
+
+在实验的第一部分中，我们最初将从动臂触觉传感器定位为与引导臂平坦表面直接接触，接触深度约为 6mm，使其中心轴垂直于平坦表面。然后，我们使用引导机器人沿着（机器人工作框架的）$-x$、$y$和$z$轴进行一系列200\,mm平移，然后围绕这些轴进行60度$\alpha$、$\beta$和$\gamma$旋转（图~\ref{fig:object_tracking_single}(a)）。在跟踪序列期间，我们在每个控制周期开始时记录了两个机器人手臂的末端执行器位姿和相应的时间戳。这使我们能够（大约）匹配两条手臂的相应位姿，并在实验完成后以 3D 形式绘制轨迹中不同点的位置（图~\ref{fig:object_tracking_single}(b)-(d)）。
+
+\begin{figure*}
+	\centering
+	\includegraphics[width=\textwidth,trim=0 270 0 200,clip]{figures/Fig17-Single_DoF_Object_Tracking.pdf}
+	\caption{使用跟随臂跟踪引导臂位姿各个分量的变化。(a) 跟踪序列：先沿 $-x \rightarrow y \rightarrow z$ 轴平移（1-3），随后绕这些轴进行 $-\alpha \rightarrow \beta \rightarrow \gamma$ 旋转（4-6）。(b) 引导臂沿 $-x$、$y$ 和 $z$ 轴平移时，引导臂和跟随臂的位姿轨迹。(c) 引导臂绕 $x$ 和 $y$ 轴（$\alpha$ 和 $\beta$）旋转时，两臂的位姿轨迹。(d) 引导臂绕 $z$ 轴（$\gamma$）旋转时，两臂的位姿轨迹。 %The numbered points relate corresponding sections of the tracking sequence and pose trajectories.
+	\label{fig:object_tracking_single}}
+	\centering
+	\includegraphics[width=\textwidth,trim=0 270 0 180,clip]{figures/Fig18-Multiple_DoF_Object_Tracking.pdf}
+	\caption{使用跟随臂跟踪引导臂位姿所有分量的同步变化。(a) 直接（平坦）表面接触、魔方、芥末瓶和软泡沫球的跟踪序列。引导臂轨迹一个周期内，引导机器人和跟随机器人的位姿轨迹：(b) 直接表面接触；(c) 魔方；(d) 芥末瓶；(e) 软泡沫球。在 (c)-(e) 中，编号点表示位姿轨迹中若干位置处两台机器人手臂的对应位姿。
+	\label{fig:object_tracking_multi}}
+\end{figure*}
+
+对于与平移位姿分量相关的图（图~\ref{fig:object_tracking_single}(b))），我们从从动臂的响应中删除了旋转分量的变化。同样，对于与旋转位姿分量相关的图（图~\ref{fig:object_tracking_single}(c)-(d)），我们从从动臂的响应中删除了平移分量的任何变化。这使我们能够在评估从动臂如何响应引导臂位姿变化时专注于各个位姿组件。如果我们不这样做，而是绘制原始的未改变的位姿，那么在任何时间点比较引导臂和从动臂的各个位姿分量将变得极其困难，特别是对于旋转分量（$\alpha$、$\beta$和$\gamma$）。也就是说，在下面实验的第二部分中，我们一起改变位姿的所有组成部分，我们将能够绘制双臂的原始未改变位姿以查看对应关系。
+
+位姿轨迹图（图~\ref{fig:object_tracking_single}(b)-(d)）显示从动臂上的触觉传感器跟踪引导臂末端执行器上平坦表面的各个位姿分量的变化。这些坐标是每个机器人的工具中心点，在引导臂上位于平面的中心，在从动臂上位于传感器尖端的中心。对于沿 $-x$、$y$ 和 $z$ 的平移，跟随者位姿从引导者末端执行器的坐标系位移 $z\approx15$\,mm，其中 $z$ 指向跟随者末端执行器，并且传感器的跟随者坐标系与引导者的坐标系相反（图~\ref{fig:object_tracking_single}(b)）。该位移与 6\,mm 接触深度和 40\,mm 传感器尖端半径一致。同样，对于围绕 $x$ 和 $y$ 轴的 $\alpha$ 和 $\beta$ 旋转，传感器的从动坐标系沿着半径为 $\sim$15\,mm 的圆弧围绕引导者中心点进行跟踪，引导者坐标系反转并围绕同一点旋转（图~\ref{fig:object_tracking_single}(c)）。对于绕 $z$ 轴的 $\gamma$ 旋转，从动装置再次跟踪引导者，其坐标系位移 $\sim$15\,mm，并在 $z$ 中反转（图~\ref{fig:object_tracking_single}(d)）。 
+
+\subsubsection{跟踪所有位姿组件的同时变化。}
+\label{sec:object_pose_tracking_multi_exp}
+
+在实验的第二部分中，我们以更复杂的速度轨迹 $\boldsymbol{\mathrm{v}}(t)$ 移动引导机器人手臂，其中所有位姿分量使用周期函数同时变化：
+\begin{equation}
+	{\mathrm{v}_j}(t) = \frac{2 \pi {\mathrm{b}_j}}{T}\, \cos \left(\frac{2 \pi t}{T} + \phi_j \right), %\odot
+\end{equation}
+其中我们设置振幅 $\boldsymbol{\mathrm{b}}=\left[ 75, 75, 75, 25, 25, 25 \right]^{\top}$、相位 $\boldsymbol\phi=\left[ \frac{\pi}{2}, 0, 0, 0, 0, 0 \right]^{\top}$ 和周期 $T=30$\,秒。振幅$\boldsymbol{\mathrm{b}}$的平移和旋转分量的单位分别为毫米和度。在三个完整周期（\emph{即} 90\,秒）内跟踪速度轨迹。
+
+除了跟踪连接到主臂的平坦表面（如上面实验的第一部分）之外，在第二部分中，我们还跟踪了两个手臂之间跟随主臂轨迹时夹持的几个日常物体（魔方、芥末瓶和软泡沫球；图~\ref{fig:end_effector_adaptor}）。同样，我们在每个控制周期开始时记录了两个机器人手臂的末端执行器位姿和相应的时间戳，以匹配两个机器人的相应位姿，并在实验结束后绘制它们。
+
+延时照片和位姿轨迹图（图~\ref{fig:object_tracking_multi}）显示，当引导臂遵循复杂的周期性轨迹时，从动臂会同时跟踪引导臂位姿的所有组件的变化。此外，它还可以在跟随其轨迹时将物体固定在引导臂上，从而实现由引导臂引导的 3D 对象操纵形式。 
+
+引导者位姿轨迹对于所有对象都是相同的，并形成{\color{black}约} 150\,mm 直径的圆，其中坐标系的$z$轴（蓝色轴）从正交旋转到与包含底部和顶部对映点的圆的平面相切（图~\ref{fig:object_tracking_multi}）（b）-（d））。该$z$轴指向从动臂的位置，与引导臂相比，从动臂的坐标系相反。对于直接接触，两个手臂末端执行器位置沿 $z$ 轴相距 {\color{black}约} 15\,mm，导致跟随者的位姿轨迹比引导者的位姿轨迹稍大、倾斜。随着对象尺寸的增加，跟随者的位姿轨迹相对于领导者变得更大，但仍然沿着 $z$ 轴的相同方向分离，从直接接触 ($\sim15$\,mm) 到魔方和芥末瓶 ($\sim 60$\,mm) 到球 ($\sim 80$\,mm) 增加。
+
+\subsection{任务 2：表面跟随}
+\label{sec:surface_follow_exp}
+
+在这个实验中，我们展示了如何配置我们的触觉机器人系统来执行两种场景的表面跟随任务：穿过弯曲坡道表面上的直线投影，以及从半球形圆顶中心以 45 度间隔向外穿过一系列八个直线投影。这两种场景中使用的表面如图~\ref{fig:surface_follow_objects}所示。
+
+对于本实验的两个部分，我们使用第~\ref{sec:servoing_controller}节中描述的触觉伺服控制器以及附录~\ref{sec:controller_parameters}表~\ref{tab:surface_follow_control_params}中列出的控制器参数。反馈参考位姿指定传感器应垂直于接触表面，接触深度为 3mm。由于前馈速度取决于正在执行的任务之后的特定表面，因此在描述每个任务的以下每个小节中都指定了前馈速度。
+
+\subsubsection{表面沿着弯曲的坡道行驶。}
+\label{sec:surface_follow_ramp}
+
+对于第一个表面跟踪任务，我们最初定位机器人手臂，使触觉传感器与弯曲坡道的最高部分接触，接触深度为 3mm，传感器的 $y$ 轴与机器人工作框架的 $y$ 轴对齐，指向坡道的长度。我们将前馈速度设置为 10\,mm/s，在触觉伺服控制器中使用 $\boldsymbol{\mathrm{u}}_{s^{\prime}2}=(0,10,0,0,0,0)$（图~\ref{fig:pushing_controller}(a)，仅顶部控制器）。在表面跟踪期间，我们记录了每个控制周期内的末端执行器位姿和相关时间戳。 
+
+对于这个表面跟踪任务，延时照片和位姿轨迹图显示，机器人手臂成功地跟踪这种类型的轻微弯曲的表面，同时传感器保持与其接触并垂直于表面（图~\ref{fig:surface_follow_ramp}）。位姿轨迹沿着工作框架的$x$轴几乎是笔直的，但有一个小漂移，可能是因为$x$方向上有轻微的表面倾斜。 
+
+\begin{figure*}
+	\centering
+	\includegraphics[width=\textwidth,trim=25 421 20 223,clip]{figures/Fig20-Surface_Following_Ramp.pdf}
+	\caption{通过触觉伺服跟随弯曲坡道表面。(a) 延时照片。(b)-(d) 机器人手臂末端执行器位姿轨迹。{\color{black}本图及其他图中的红/绿/蓝箭头大约对应每秒一个，尽管精确时间会因具体控制器细节和实时处理需求等因素而变化。}
+	\label{fig:surface_follow_ramp}}
+	\centering
+ \vspace{1em}
+	\includegraphics[width=\textwidth,trim=75 345 25 220,clip]{figures/Fig21-Surface_Following_Hemisphere.pdf}
+	\caption{通过触觉伺服从半球穹顶表面中心沿径向路径跟随表面。(a) 延时照片。(b)-(d) 机器人手臂末端执行器位姿轨迹。在 (b) 中，编号点对应表面上的不同径向路径。
+	\label{fig:surface_follow_hemisphere}}
+\end{figure*}
+
+\subsubsection{表面遵循半球形圆顶。}
+\label{sec:surface_follow_hemisphere}
+
+对于第二个表面跟踪任务，我们最初定位机器人手臂，使触觉传感器与圆顶中心接触，接触深度为 3mm，传感器$y$轴与机器人工作框架的$y$轴对齐。 
+
+当从半球中心以角度 $\theta_{i} = 0, 45^\circ, 90^\circ, \ldots, 315^\circ$ 沿着第 $i$ 条径向路径时，我们在 8 个径向路径 ($1\leq i\leq 8$) 上设置前馈速度 $\boldsymbol{\mathrm{u}}_{s^{\prime}2}=\left( 10 \cos \theta_{i}, 10 \sin \theta_{i}, 0, 0, 0, 0\right)$。以这种方式指定参考位姿和前馈速度会导致传感器以 10\,mm/s 的速度沿 $\theta_{i}$ 方向与表面相切地移动，同时保持 3 mm 的接触深度。在表面跟踪序列中，我们记录了传感器沿着每个径向路径移动时的末端执行器位姿和相应的时间戳。
+
+对于此表面跟踪任务，延时照片和位姿轨迹图显示，机器人手臂末端执行器成功跟踪此曲面，同时传感器保持接触并垂直于表面（图~\ref{fig:surface_follow_hemisphere}）。
+
+\subsection{任务3：单臂推物}
+\label{sec:single_arm_object_pushing_exp}
+
+在我们的第一个物体推动实验中，我们演示了如何将我们的触觉机器人系统用于单臂物体推动任务，类似于早期工作中演示的任务（\cite{lloyd2021goal}）。早期工作的一个主要改进是，本系统可以以平滑连续的方式推动物体，而不是以前的离散点运动，因为我们现在使用速度控制而不是以前使用的位置控制。我们现在还表明，考虑到中密度纤维板（MDF）和软泡沫表面，我们的新系统可以将物体推过具有不同摩擦特性的表面。
+
+对于单臂推动配置，我们使用直角适配器将触觉传感器安装为机器人手臂的末端执行器（图~\ref{fig:system_architecture}(c)），以便它可以在推动序列期间平行于表面移动，而不会让手臂被表面卡住。在每次试验开始时，我们将触觉传感器末端执行器放置在表面上方 45\,mm 处，中心轴平行于机器人工作框架的 $y$ 轴，位于平行于表面的 $yz$ 平面中的位置 $(y,z)=(-250,100)$\,mm 处。然后，我们将物体放置在触觉传感器前面的中央，以便物体的接触表面大致垂直于传感器轴。
+
+在这个实验中，我们将几个规则的几何物体（图~\ref{fig:single_arm_pushing_objects}）推过中密度纤维板和泡沫表面。这些物体在之前的工作（\cite{lloyd2021goal}）中也使用过，但我们不使用三棱柱，因为它不能用于双臂物体向下推动且双臂接触平坦表面。
+
+对于每次实验试验，机器人臂都用于将物体推向位置 $(y,z)=(0,375)$\,mm 处的目标，同时保持与物体接触。目标相对于物体起始位姿的位置意味着机器人必须将物体推过一个弯道才能到达目标。为了控制机器人手臂，我们使用了第~\ref{sec:pushing_controller}节中描述的推动控制器，其参数在附录~\ref{sec:controller_parameters}的表~\ref{tab:pushing_control_params}中列出。
+
+在每次试验期间，我们记录了每个控制周期的末端执行器位姿和相应的时间戳。为了提高统计稳健性，我们对每个对象重复试验五次，并计算所有五次试验的平均$\pm$标准差最终目标误差（表~\ref{tab:single_arm_pushing_results}）。如\cite{lloyd2021goal}中所示，我们将最终目标误差定义为完成推动序列时从目标到传感器-物体接触法线的垂直距离。这提供了推动器能够与物体接近目标的距离的测量值。
+
+通过绘制二维末端执行器位姿来可视化推动序列，并与轨迹起点和终点处被推动物体的近似位姿重叠（图~\ref{fig:single_arm_pushing}）。我们的触觉机器人系统可以将所有这些规则的几何物体在泡沫和 MDF 表面上推向目标，蓝色圆棱柱的接近范围在 10\,mm 以内，其他物体的接近范围在 5\,mm 以内（表~\ref{tab:single_arm_pushing_results}）。
+
+\begin{figure*}
+	\centering
+	\includegraphics[width=\textwidth,trim=50 360 45 150,clip]{figures/Fig23-Single_Arm_Pushing.pdf}
+	\caption{使用单个机器人手臂推动规则几何物体通过：(a) 泡沫表面（延时照片显示蓝色方形棱柱的序列），以及 (b) MDF 表面（延时照片显示蓝色圆柱的序列）。在 2D 位姿图中，目标由小红圈和红点标出。
+	\label{fig:single_arm_pushing}}
+\end{figure*}
+
+\begin{table}[t]
+	\small\sf\centering
+	\caption{单臂推动的最终目标误差（推动序列完成时，从目标到传感器-物体接触法线的垂直距离，均值 $\pm$ 标准差）。所有统计量基于 5 次独立试验计算。
+	\label{tab:single_arm_pushing_results}}
+	\begin{tabular}{ccc}
+	\toprule
+	物体 & 泡沫表面 & MDF 表面\\
+	\midrule
+	蓝色方形 & 0.50 $\pm$ 0.56 mm & 4.45 $\pm$ 0.78 mm\\	
+	蓝色圆形 & 6.93 $\pm$ 0.06 mm & 9.45 $\pm$ 0.13 mm\\	
+	红色方形 & 1.88 $\pm$ 0.71 mm & 4.38 $\pm$ 0.77 mm\\	
+	黄色六边形 & 0.33 $\pm$ 1.32 mm & 2.87 $\pm$ 0.68 mm\\
+	\bottomrule
+	\end{tabular}
+\end{table}
+
+\subsection{任务4：双臂推物体}
+\label{sec:dual_arm_object_pushing_exp}
+
+在第二个推动实验中，当物体被引导臂推过平坦表面时，我们使用跟随机器人臂来约束和稳定物体。在很多方面，这种配置类似于对象跟踪实验（第~\ref{sec:object_pose_tracking_multi_exp}）中使用的配置，其中引导机器人臂以复杂的轨迹移动对象，而从动臂跟踪其运动并用第一臂保持对象。
+
+实验分为两部分。在第一部分中，我们使用两个机械臂将之前单臂实验中使用的物体推过泡沫和 MDF 表面。在实验的第二部分中，我们用一组更高的双高度版本以及一些更高的日常物品（例如瓶子和容器）替换了原始的一组几何对象。这些较高的物体无法通过单个机器人手臂推动而不翻倒，因此第二个稳定从动臂对于这项任务至关重要。即使如此，我们也无法将这些较高的物体推过泡沫表面而不使其前缘卡在表面上，因此我们只能在较硬的 MDF 表面上进行这部分实验。
+
+对于这种双臂配置，我们使用直角适配器在两个机器人臂上安装了触觉传感器（见图~\ref{fig:system_architecture}(d)）。在每次试验开始时，引导臂和物体的位置与每次单臂推动试验开始时的位置相同。然后，我们定位从动臂，使其触觉传感器大致与引导臂触觉传感器相对，并垂直于相对的接触表面。在每次试验中，我们使用引导机器人臂将物体推向与之前相同的目标，位置为 $(y,z)=(0,375)$\,mm，同时两个末端执行器保持与物体接触。
+
+为了控制引导机器人手臂，我们使用与单臂配置相同的推动控制器和参数。为了控制稳定从动臂，我们使用了第~\ref{sec:servoing_controller}节中描述的触觉伺服控制器，其参数列于附录~\ref{sec:controller_parameters}的表~\ref{tab:stabiliser_control_params}中。
+
+在实验的两个部分的每次试验中，我们记录了每个控制周期的末端执行器位姿和相应的时间戳，以匹配不同轨迹点处的相应位姿以进行绘图。
+
+\subsubsection{推动规则的几何物体。}
+\label{sec:dual_arm_short_object_pushing_exp}
+
+\begin{table}[t]
+	\small\sf\centering
+	\caption{Dual-arm pushing target error for short geometric objects (mean $\pm$ standard deviation) of the distance from target to sensor-object contact normal on completion of push sequence. All statistics are over 5 independent trials.
+	\label{tab:dual_arm_pushing_results}}
+	\begin{tabular}{ccc}
+	\toprule
+	Object & Foam surface & MDF surface\\
+	\midrule
+	Blue square & 4.43 $\pm$ 0.25 mm & 5.24 $\pm$ 0.24 mm\\	
+	Blue circle & 4.46 $\pm$ 3.35 mm & 3.58 $\pm$ 2.04 mm\\	
+	Red square & 4.97 $\pm$ 0.18 mm & 4.28 $\pm$ 0.15 mm\\	
+	Yellow hexagon & 4.43 $\pm$ 0.31 mm & 4.44 $\pm$ 0.62 mm\\
+	\bottomrule
+	\end{tabular}
+ \vspace{2em}
+% \end{table}
+% \begin{table}[t]
+	\small\sf\centering
+	\caption{高物体双臂推动的目标误差（推动序列完成时，从目标到传感器-物体接触法线的垂直距离，均值 $\pm$ 标准差）。所有统计量基于 5 次独立试验。
+	\label{tab:dual_arm_pushing_tall_results}}
+	\begin{tabular}{cc}
+	\toprule
+	物体 & MDF 表面\\
+	\midrule
+	高蓝色方形 & 3.62 $\pm$ 0.31 mm\\	
+	高蓝色圆形 & 7.11 $\pm$ 2.18 mm\\	
+	高红色方形 & 4.94 $\pm$ 0.19 mm\\	
+	高黄色六边形 & 4.73 $\pm$ 0.38 mm\\
+	\midrule
+	芥末瓶 & 6.24 $\pm$ 2.33 mm\\	
+	清洁剂瓶 & 7.02 $\pm$ 0.95 mm\\	
+	Windex 喷雾瓶 & 4.59 $\pm$ 1.36 mm\\	
+	玻璃瓶 & 6.42 $\pm$ 0.39 mm\\
+	Coffee tin & 4.81 $\pm$ 2.09 mm\\
+	\bottomrule
+	\end{tabular}
+\end{table}
+
+在双臂实验的第一部分中，我们使用两个机械臂来推动与单臂实验中推动的相同的几何物体（图~\ref{fig:dual_arm_pushing}）。我们对每个对象重复实验五次，然后计算所有五次试验的平均$\pm$标准偏差目标误差（表~\ref{tab:dual_arm_pushing_results}）。
+
+我们通过在二维中绘制两个机器人手臂的末端执行器位姿来可视化推动序列的示例，并在轨迹的起点和终点覆盖被推动物体的近似位姿（图~\ref{fig:dual_arm_pushing}）。
+
+\begin{figure*}
+	\centering
+	\includegraphics[width=\textwidth,trim=50 355 45 150,clip]{figures/Fig24-Dual_Arm_Pushing.pdf}
+	\caption{使用引导机器人手臂和跟随机器人手臂推动规则几何物体通过：(a) 泡沫表面（延时照片显示红色方形棱柱的序列）；(b) MDF 表面（延时照片显示黄色六边形棱柱的序列）。在 2D 位姿图中，目标由小红圈和红点标出。
+	\label{fig:dual_arm_pushing}}
+	\centering
+	\includegraphics[width=\textwidth,trim=50 490 40 60,clip]{figures/Fig27-Tall_Dual_Arm_Pushing.pdf}
+	\caption{使用引导机器人手臂和跟随机器人手臂推动高物体通过 MDF 表面：(a) 高几何物体（延时照片显示高蓝色方形棱柱的序列）；(b) 高日常物体（延时照片显示芥末瓶的序列）。在 2D 位姿图中，目标由小红圈和红点标出。
+	\label{fig:dual_arm_tall_object_pushing}}
+\end{figure*}
+
+表~\ref{tab:dual_arm_pushing_results}和图~\ref{fig:dual_arm_pushing}中的结果表明，我们的双臂系统可以将规则的几何物体推过泡沫和MDF表面，所有物体接近目标的距离都在5毫米以内。与单臂配置的结果相比，蓝色圆棱镜所达到的精度并不比其他物体差多少。事实上，对于 MDF 表面，圆棱镜获得的精度略好于其他物体。
+
+\subsubsection{推动容易倾倒的高物体。}
+\label{sec:dual_arm_tall_object_pushing}
+
+在双臂实验的第二部分中，我们使用两个机械臂在表面上推动一组较高（双倍高度）的几何物体和较高的日常物体（图~\ref{fig:tall_geometric_pushing_objects}）。
+%(Figure~\ref{fig:dual_arm_tall_object_pushing}).
+
+对于这部分实验，我们发现需要将引导机器人的推动控制器中使用的（反馈）参考接触位姿修改为$(0.5,0,0,0,0,0)$，将跟随机器人的伺服控制器中使用的参考接触位姿修改为$(-0.5,0,3,0,0,0)$。这些修改后的位姿在第一个组件中仅与默认位姿（表~\ref{tab:pushing_control_params}和\ref{tab:stabiliser_control_params}）相差 0.5\,mm。效果是在物体被推动的一侧施加轻微的向下的力，在稳定的一侧施加轻微的向上的力。这有助于防止这些较高的物体在被推动时将其前缘卡在表面上。即便如此，我们也无法将这些较高的物体推过泡沫表面而不使其前缘卡住，因此我们只能在较硬的 MDF 表面上进行这部分实验。
+
+%We repeated the experiment five times for each object, and computed the mean $\pm$ standard deviation target error across all five trials (Table~\ref{tab:dual_arm_pushing_tall_results}).
+
+我们再次通过以二维方式绘制两个机器人手臂的末端执行器位姿来可视化推动序列的示例，并在轨迹的起点和终点覆盖被推动物体的近似位姿（图~\ref{fig:dual_arm_tall_object_pushing}）。
+
+表~\ref{tab:dual_arm_pushing_tall_results}和图~\ref{fig:dual_arm_tall_object_pushing}中的结果表明，我们的双臂系统可以将较高的几何物体和日常物体推过MDF表面，使所有物体接近目标的距离小于7.5毫米。
+
+\section{讨论和限制}
+\label{sec:discussion}
+
+在本文中，我们提出并评估了一种触觉机器人系统，该系统使用接触位姿和接触后剪切估计来促进对象跟踪、表面跟随以及使用各种基于速度的控制配置的单臂和双臂对象推动。我们的触觉机器人系统有两个关键方面，使其具有通用性和易于控制：（a）它估计接触位姿和接触后剪切，（b）它通过使用这些估计直接控制速度来实现机器人手臂的平滑连续控制。这些方面使得机械臂能够在六个自由度上跟踪物体；该控制要么是主要目标，例如在对象跟踪中，要么作为主要目标的次要约束，例如在保持接触位姿的同时沿着轨迹推动对象时。为了实现这些目标，我们采用$SE(3)$李群理论来利用最初为欧几里得向量空间开发的概率和控制理论技术。我们的感知和控制方法的这种新颖视角为这里提出的实验演示和结果提供了坚实的理论基础。
+
+\subsection*{Contact pose and post-contact shear estimation}
+\label{sec:discussion_contact_pose_shear}
+
+一个关键的简化假设是将接触位姿和接触后剪切合并为统一的表面接触位姿和剪切矢量$(x,y,z,\alpha,\beta,\gamma)$。这是通过平坦表面的接触位姿促进的，该接触位姿仅在接触深度和角度中具有有意义的分量$(z,\alpha,\beta)$；其他组件平行于平面平移和旋转，在基于位姿的触觉伺服控制中可以忽略~（\cite{lepora2021pose,lloyd2021goal}）。在这里，我们使用这些其他组件$(x,y,\gamma)$来表示接触后剪切，它与接触位姿相结合，由单个$SE(3)$变换（Section~\ref{sec:surface_contact_poses}）表示。
+
+这种组合的表面接触位姿和剪切向量可以使用多输出回归 CNN 直接从触觉传感器图像进行估计，使用的方法类似于之前关于表面和边缘的触觉位姿估计的工作~(\cite{lepora2020optimal})。然而，对于剪切分量，即使在超参数调整后，估计也不准确，误差较大，特别是对于旋转$\gamma$分量（图~\ref{fig:nn_pose_shear_estimate_performance}）。具有这种误差水平的位姿和剪切估计不适合平滑且准确的机器人控制。
+
+%In this context, we note that the uncertainty we refer to is \emph{aleatoric uncertainty} or \emph{data uncertainty}, which arises due to variability or noise in training or test data labels. \emph{Epistemic uncertainty} or \emph{model uncertainty}, which arises due to inadequate training data or gaps in data, is less of a concern in our situation as we can ensure that data is collected sufficiently densely and uniformly over the required domain.
+
+因此，我们开发了一个高斯密度网络 (GDN) 模型，它将 CNN 基础（特征编码）架构与输出层相结合，输出层预测每个位姿和剪切分量的均值估计及其不确定性（第~\ref{sec:gdn_model}）。 GDN 模型的这些估计比回归 CNN 模型稍微准确一些（表~\ref{tab:nn_pose_shear_estimate_results}），但更重要的是，随着预测均值更接近真实情况，预测的不确定性会降低（图~\ref{fig:nn_pose_shear_estimate_performance}）。因此，GDN 模型对均值和不确定性的预测适合贝叶斯滤波，以减少位姿和剪切估计序列中的误差和不确定性。 
+
+因此，我们提出了一种新颖的$SE(3)$判别贝叶斯滤波器来减少 GDN 位姿和剪切估计的误差和不确定性。这些滤波后的估计对于所有位姿和剪切分量来说都是高度准确的（表~\ref{tab:bayes_filter_results}和图~\ref{fig:bayes_filter_performance}），这种精度取决于滤波器使用的状态动力学模型中的假设噪声以及它与时间步长中位姿和剪切变化的匹配程度。  
+
+GDN 模型和$SE(3)$贝叶斯滤波器在技术上实施起来都具有挑战性。 GDN模型可以被视为单分量混合密度网络（\cite{bishop1994mixture, bishop2006pattern}），它存在训练不稳定和模式崩溃（\cite{hjorth1999regularisation, makansi2019overcoming}）等问题。为了克服这些困难，我们在模型架构中加入了一些新颖的扩展，包括 \emph{softbound} 激活函数、新的 \emph{multi-dropout} 输出正则化以及依赖于 \emph{inverse} 标准差的损失函数。此外，$SE(3)$贝叶斯滤波器没有简单的封闭形式方法，因为两个高斯分布的归一化乘积是高斯分布的标准假设在非欧几里得流形（例如$SE(3)$）上不成立。相反，我们使用了滤波器的预测和校正步骤的迭代近似，我们使用李群理论中的技术重新推导了该滤波器的预测和校正步骤（附录~\ref{sec:math_prelim}-\ref{sec:se3_probabilistic_fusion}）。 
+
+我们的位姿和剪切估计方法最明显的局限性是剪切分量上的 CNN 回归和 GDN 模型性能不准确（图~\ref{fig:nn_pose_shear_estimate_performance}）。我们认为，这种估计误差大部分是由于触觉混叠（\cite{lloyd-RSS-21}）造成的，训练集中相似的触觉图像与非常不同的剪切标签相关联。具体来说，当传感器在接触表面后被充分剪切时，它可以在表面上滑动，从而为一系列接触后剪切标签产生类似的触觉图像。如果我们能够防止这种滑动，系统的复杂性可能会降低，因为 GDN 和贝叶斯滤波器可能会变得多余。然而，要做到这一点，训练数据需要限制在不发生滑移的样本，这在实践中可能很难安排，并且可能过度限制模型的适用性，\emph{例如}仅限于大接触深度。也就是说，TacTip 已知可以有效地检测滑动~(\cite{james2020slip,james2018slip})，这有可能用于最大限度地减少数据收集中的滑动或提供滑动发生的标签。我们的期望是单步误差可能会减少，但仍然需要贝叶斯滤波来减少误差以实现精确控制。
+
+请注意，在训练期间包括轨迹的进一步变化也可以通过在任务期间提供更好的模型泛化来提高系统性能。目前，我们的训练数据收集（算法~\ref{alg:data_collection}）首先将传感器垂直于表面移动以进行接触，然后与表面平行以产生剪切。引入与任务期间的运动更相似的运动可以提供更好的模型预测，例如形状各异并且在接触时同时具有正常和平行运动分量的轨迹。然而，本文采取的观点是，滑动引起的混叠问题是更值得关注的初始问题，因此是需要关注的首要问题。 
+
+另一个限制是，在这项研究中，我们集中于估计平坦或轻微弯曲表面的接触位姿和剪切。显然，可以跟踪的表面特征范围更广，例如沿着边缘跟踪（\cite{lepora2019pixels,lepora2021pose}）。原则上，我们可以在其他对象特征上训练位姿估计模型，例如预测具有直边的 5 分量接触位姿。然而，这样就不可能将接触位姿与 3 分量接触后剪切组合起来形成单个 6D 位姿。即便如此，我们仍然可以使用 GDN 模型同时预测接触位姿和接触后剪切运动。在这种情况下，我们需要组合两个前馈-反馈位姿控制器的输出（\emph{，例如}一个用于接触位姿，一个用于接触后剪切），并且如何最好地实现这一点以在$SE(3)$下进行适当的变换，需要解决一些微妙之处。 
+
+\subsection*{Experimental servo control task performance}
+\label{sec:discussion_servo_manipulation_tasks}
+
+在开发我们的新型触觉机器人系统时，主要目标是使用由触觉位姿和剪切估计驱动的速度控制来实现机器人手臂的平滑和连续运动。我们通过在每个控制周期内更新末端执行器的速度来实现这一目标，而不是像之前考虑的那样基于触觉位姿估计来更新其位姿（\cite{lepora2021pose,lloyd2021goal}）。底层触觉伺服使用 MIMO PID 反馈控制器来处理估计位姿和参考位姿和剪切之间的$SE(3)$误差（图~\ref{fig:pushing_controller}，顶部），并为某些任务提供额外的前馈速度。对于物体操纵，该触觉伺服控制器通过 \emph{目标对准} SISO PID 反馈控制器进行了增强，该控制器使用相对于目标的末端执行器位姿来引导物体（图~\ref{fig:pushing_controller}，底部）。具体来说，我们控制连续的切向运动，这改进了我们之前反复断开接触并离散推动物体的方法（\cite{lloyd2021goal}）。 
+
+基于位姿和剪切的触觉伺服控制器成功应用于四个不同的任务：（1）~\emph{对象位姿跟踪}，其中引导机器人手臂在3D空间中移动对象，而跟随机器人手臂使用触觉传感器来跟踪和保持对象； (2) \emph{表面跟随}，机器人手臂使用触觉传感器在曲面上平滑移动； (3)~\emph{单臂物体推送}，机械臂利用触觉传感器将物体平稳地推送到目标位置； (4) \emph{双臂物体推动}，其中引导机器人手臂使用触觉传感器推动物体，而跟随机器人手臂使用触觉传感器跟踪并保持物体。 
+
+除了接触位姿之外，触觉机器人系统还能够估计接触后剪切运动，从而使这四项任务中的三项成为可能。对于物体位姿跟踪，剪切运动对于在保持接触的同时跟踪相对于接触表面的切向和旋转运动至关重要，如实验中所示（图~\ref{fig:object_tracking_single}，\ref{fig:object_tracking_multi}）。对于单臂推动物体，控制剪切对于保持与物体的接触以及通过切向运动引导物体至关重要（图~\ref{fig:single_arm_pushing}）。同样，对于双臂物体推动，估计接触后剪切对于从动臂保持接触（图~\ref{fig:dual_arm_pushing}）并保持高物体以防止它们倾倒至关重要（图~\ref{fig:dual_arm_tall_object_pushing}）。 
+
+对于表面跟随的另一个任务，我们不需要控制剪切来完成任务，因此相应的增益设置为零；然而，位姿和剪切分量在 $SE(3)$ 上的贝叶斯滤波器中混合，因此仍然隐式使用估计的剪切。原则上，剪切控制可用于限制滑动运动速度，例如，当触觉传感器被强力压入高摩擦表面时缓慢移动，以避免损坏传感器或表面。  
+
+触觉机器人系统的一个限制是，我们只能用两只手臂成功地将高大的物体推到光滑的（MDF）表面上，因为它们不断地卡在泡沫表面上。这部分是由于任务的性质，因为人类在采取部分举起物体的策略之前也可能会遇到这个问题。原则上，触觉控制器也可以做到这一点，但这将是引导举起物体的新任务，这超出了本研究的范围。  
+
+本系统的另一个限制是缺乏规划组件，这阻碍了其预测和防止不良情况的能力，例如机器人手臂之间的碰撞，或者接近或达到关节极限或奇点的运动轨迹。在系统无法通过遵循局部控制目标来实现全局任务目标的情况下，实现这种规划能力也将是有益的，例如非完整的对象推动和操纵任务，其中对象必须旋转到目标方向，同时也移动到目标位置。
+
+对于这种类型的触觉机器人系统的未来发展，我们相信通过使两个机械臂能够以主动配置进行操作，可以实现更多的操纵任务，在这种配置中，它们在某种程度上既充当领导者又充当追随者。这将扩大他们的协作能力，特别是在与更复杂类型的触觉对象操作相关的任务上。此类任务可以涵盖从引导操纵物体到目标位姿或将一个物体插入/组装到另一个物体中，到涉及多个触觉传感器的更一般的任务，以便能够使用成对的触觉夹具或多指触觉机器人手进行完全灵巧的操纵。 
+
+\begin{acks}
+
+这项工作得到了 Leverhulme Trust 的研究领导奖的支持：“机器人触摸的仿生前脑”(RL-2016-39)。我们还要感谢安迪·斯廷奇科姆 (Andy Stinchcombe) 和
+布里斯托机器人实验室灵巧机器人小组的成员。
+
+\end{acks}
+
+\bibliographystyle{SageH}
+\bibliography{references.bib}
+
+\begin{appendices}
+
+
+\section{符号和数学预备知识}
+\label{sec:math_prelim}
+
+在本附录中，我们定义了符号并给出了矩阵李群和代数的一些基本属性，重点关注 3D 中旋转和平移的特殊欧几里得群$SE(3)$。我们还在$SE(3)$中描述了如何表示概率分布。对应用于机器人技术的李群的更全面的介绍可以在\cite{barfoot2017state, sola2018micro}中找到。
+
+\emph{李群}也是一个光滑、可微流形的群。因此，群合成和求逆运算是平滑、可微的运算。 \emph{矩阵李群}$G$是$\mathbb{R}^{n \times n}$矩阵中的光滑流形，在合成下是封闭的，其中合成和求逆运算分别是矩阵乘法和求逆。群恒等式是$n \times n$恒等矩阵$\boldsymbol{\mathrm{1}}_{n\times n}$。在本文中，我们重点关注 3D 中旋转和平移的特殊欧几里得群，$SE(3)$，因为它可用于表示 3D 中的位姿和剪切、位姿和剪切变换或坐标系变化。 $SE(3)$的元素可以表示为
+\begin{equation}
+	\label{eqn:se3_matrix_def}
+	SE(3)
+	\, = \,
+	\{ \boldsymbol{\mathrm{X}}
+	=
+	\begin{bmatrix}
+		\boldsymbol{\mathrm{C}} & \boldsymbol{\mathrm{r}}\\
+		\boldsymbol{\mathrm{0}}^{\top} & 1
+	\end{bmatrix}
+	: \, \boldsymbol{\mathrm{C}} \in SO(3)
+	, \, \boldsymbol{\mathrm{r}} \in \mathbb{R}^{3} \},
+\end{equation}
+其中$\boldsymbol{\mathrm{C}}$是$3 \times 3$正交矩阵($\boldsymbol{\mathrm{C}}^\top\boldsymbol{\mathrm{C}}=\boldsymbol{\mathrm{C}}\boldsymbol{\mathrm{C}}^\top=\boldsymbol{\mathrm{1}}_{3\times 3}$)，给出变换的旋转分量，列向量$\boldsymbol{\mathrm{r}}$给出平移分量。
+
+%For any point on the smooth manifold that these matrix objects lie on, it is possible to construct a unique \emph{tangent space}, which is a $p$-dimensional vector space that is tangent to the surface at that point, whose basis, or \emph{generators}, consists of a set of $p$, $n \times n$ matrices. We sometimes refer to this as the \emph{local tangent space} at a point, to distinguish it from the \emph{global tangent space} at the group identity, which has a special significance. Since the tangent space is a vector space, its elements can be uniquely identified with elements of $\mathbb{R}^{p}$, which represent coordinates with respect to the basis. In other words the tangent space is isomorphic to the Euclidean vector space $\mathbb{R}^{p}$. 
+
+因为李群是流形，所以它们具有切线空间，其在原点称为 \emph{李代数}，表示群中的运动方向。对于$SE(3)$，李代数$\mathfrak{se}(3)$同构于6维向量空间$\mathbb{R}^{6}$，表示三个平动自由度和三个旋转自由度。李代数的元素$\boldsymbol\Xi$通过\emph{指数映射}、$\exp(\boldsymbol\Xi)$映射到李群的相应元素$\boldsymbol{\mathrm{X}}$上，其中： 
+\begin{equation}
+\boldsymbol{\mathrm{X}} \,=\, \exp(\boldsymbol\Xi),\hspace{2em}
+\boldsymbol\Xi \, = \, \ln(\boldsymbol{\mathrm{X}}).
+\end{equation}
+该指数函数由类似于相应标量指数级数的无限级数定义，其中$\boldsymbol\Xi$的连续幂通过矩阵乘法递归地找到。对于逆映射，矩阵组的元素使用\emph{对数映射}、$\ln(\boldsymbol{\mathrm{X}})$映射到李代数中，由类似于相应标量对数级数的无限级数定义。 %对于$SE(3)$，对数映射也可以通过反转指数映射的封闭形式表达式来以封闭形式求值。 
+
+我们使用符号$\left[ \cdot \right]^{\wedge}$来表示将欧几里得向量空间的元素$\boldsymbol\xi$映射到其相应的李代数元素$\boldsymbol\Xi$上。对于$\mathfrak{se}(3)$，该操作定义为：
+\begin{equation}
+	\label{eqn:se3_hat_operator}
+	\boldsymbol\Xi
+	\, = \,
+	\boldsymbol\xi^{\wedge}
+	\, = \,
+	\begin{bmatrix}
+		\boldsymbol\rho\\
+		\boldsymbol\phi
+	\end{bmatrix} ^ {\wedge}
+	\, = \,
+	\begin{bmatrix}
+		\boldsymbol\phi^{\wedge} & \boldsymbol\rho\\
+		\boldsymbol{\mathrm{0}}^{\top} & 0
+	\end{bmatrix},
+\end{equation}
+其中$\boldsymbol\rho, \boldsymbol\phi \in \mathbb{R}^{3}$表示$\boldsymbol\xi$的三个平移和三个旋转分量，$\boldsymbol\phi^{\wedge}$表示$\boldsymbol\phi$的斜对称矩阵：
+\begin{equation}
+	\label{eqn:so3_hat_operator}
+	\boldsymbol\phi^{\wedge}
+	\, = \,
+	\begin{bmatrix}
+		\phi_{1}\\
+		\phi_{2}\\
+		\phi_{3}
+	\end{bmatrix}^{\wedge}
+	\, = \,
+	\begin{bmatrix}
+		0 & -\phi_{3} & \phi_{2}\\
+		\phi_{3} & 0 & -\phi_{1}\\
+		-\phi_{2} & \phi_{1} & 0
+	\end{bmatrix}.
+	% \, \in \,
+	% \mathbb{R}^{3 \times 3}
+\end{equation}
+在本文中，我们遵循\cite{barfoot2017state}和\cite{murray2017mathematical}中采用的惯例，使用$\boldsymbol\xi$的前三个组成部分来代表$\boldsymbol\rho$，最后三个组成部分代表$\boldsymbol\phi$。这与 \cite{lynch2017modern} 中使用的约定不同，后者颠倒了此顺序。 
+
+请注意，我们使用符号 $\left[ \cdot \right]^{\vee}$ 来表示逆映射：$\boldsymbol\xi \, = \, \boldsymbol\Xi^{\vee}$。在机器人运动学中，$\boldsymbol\xi$通常被称为\emph{速度扭曲}.%，因此其平移和角度分量的单位分别为m/s或rad/s。
+
+李群$\boldsymbol{\mathrm{X}} \in G$的元素使用\emph{伴随表示}、$\mathrm{Ad}_{\boldsymbol{\mathrm{X}}}\!\left( \boldsymbol{\mathrm{X}} \right)\boldsymbol\Xi=\boldsymbol{\mathrm{X}} \boldsymbol\Xi \boldsymbol{\mathrm{X}}^{-1}$作用于李代数$\boldsymbol\Xi\in\mathfrak{g}$的元素，对于$SE(3)$来说，其表示为：
+\begin{equation}
+	\label{eqn:se3_adjoint}
+	\begin{split}
+		\mathrm{Ad}\!\left( \boldsymbol{\mathrm{X}} \right)
+		& \, = \,
+		\mathrm{Ad}\! 
+		\left(
+		\begin{bmatrix}
+			\boldsymbol{\mathrm{C}} & \boldsymbol{\mathrm{r}}\\
+			\boldsymbol{\mathrm{0}}^{\top} & 1
+		\end{bmatrix}
+		\right)
+        \, = \,
+		\begin{bmatrix}
+			\boldsymbol{\mathrm{C}} & \boldsymbol{\mathrm{r}}^{\wedge} \boldsymbol{\mathrm{C}}\\
+			\boldsymbol{\mathrm{0}}_{3 \times 3} & \boldsymbol{\mathrm{C}}
+		\end{bmatrix}.
+		% \, \in \,\mathbb{R}^{6 \times 6},
+	\end{split}
+\end{equation}
+作用于$\mathfrak{se}(3)$的$\mathbb{R}^{6}$向量空间表示$\boldsymbol\xi=\left[\boldsymbol\rho, \boldsymbol\phi\right]^\top$。
+那么群合成和逆运算的伴随表示为$\mathrm{Ad}\!\left( \boldsymbol{\mathrm{X}}_{1} \boldsymbol{\mathrm{X}}_{2} \right) = \mathrm{Ad}\!\left( \boldsymbol{\mathrm{X}}_{1} \right) \mathrm{Ad}\!\left( \boldsymbol{\mathrm{X}}_{2} \right)$和$\mathrm{Ad}\!\left( \boldsymbol{\mathrm{X}} \right)^{-1} = \mathrm{Ad}\!\left( \boldsymbol{\mathrm{X^{-1}}} \right)$。同样，李代数$\boldsymbol\Xi\in\mathfrak{g}$中元素的相应伴随表示被表示为$\mathrm{ad}\!\left( \boldsymbol\Xi \right)$，而$\mathfrak{se}(3)$则为：
+\begin{equation}
+	\label{eqn:se3_algebra_adjoint}
+		\mathrm{ad}\!\left( \boldsymbol\Xi \right)
+          =
+  	\boldsymbol\xi^{\curlywedge}
+		 = 
+		\mathrm{ad}\!\left( \boldsymbol\xi^{\wedge} \right)
+		 = 
+		\mathrm{ad}\!\left(
+		\begin{bmatrix}
+			\boldsymbol\rho\\
+			\boldsymbol\phi
+		\end{bmatrix} ^ {\wedge}
+		\right)
+         = 
+		\begin{bmatrix}
+			\boldsymbol\phi^{\wedge} & \boldsymbol\rho^{\wedge} \\
+			\boldsymbol{\mathrm{0}} & \boldsymbol\phi^{\wedge}
+		\end{bmatrix},
+\end{equation}
+它作用于带有分量 $\rho_k$ 和 $\phi_k$ 的 $\mathfrak{se}(3)$ 的 $\mathbb{R}^{6}$ 向量空间表示 $\boldsymbol\xi=\left[\boldsymbol\rho, \boldsymbol\phi\right]^\top$。
+
+$\mathfrak{se}(3)$ 中两个指数的乘积可以根据 \emph{Baker-Campbell-Hausdorff} (BCH) 公式 (\cite{barfoot2017state}) 使用以下近似计算：
+\begin{multline}
+	\label{eqn:bch_approx}
+	\ln\!\big(\!\exp(\boldsymbol\Xi_{1}) \, \exp(\boldsymbol\Xi_{2})\big)^{\vee}
+	\, = \,
+	\ln\!\big(\!\exp(\boldsymbol\xi^{\wedge}_{1}) \, \exp(\boldsymbol\xi^{\wedge}_{2})\big)^{\vee}\\
+	\approx
+	\begin{cases}
+		\mathcal{J}(\boldsymbol\xi_{2})^{-1}\boldsymbol\xi_{1} + \boldsymbol\xi_{2} & \text{if $\boldsymbol\xi_{1}$ small}\\
+		\boldsymbol\xi_{1} + \mathcal{J}(-\boldsymbol\xi_{1})^{-1}\boldsymbol\xi_{2} & \text{if $\boldsymbol\xi_{2}$ small}\\
+	\end{cases} 
+\end{multline}
+这里，$\mathcal{J} \in \mathbb{R}^{6 \times 6}$是$SE(3)$的\emph{左雅可比行列式}，可以写成下面的级数展开式：
+\begin{equation}
+	\label{eqn:left_jacobian_def}
+	\mathcal{J} \left( \boldsymbol\xi \right)
+	 = 
+	\sum_{n=0}^{\infty}
+	\frac{\left( \boldsymbol\xi^{\curlywedge} \right)^{n}} {\left( n+1 \right)!},\ \ 
+	\boldsymbol\xi^{\curlywedge}
+	 = 
+	\mathrm{ad} \left( \boldsymbol\xi^{\wedge} \right)
+	 = 
+	\begin{bmatrix}
+		\boldsymbol\phi^{\wedge} & \boldsymbol\rho^{\wedge} \\
+		\boldsymbol{\mathrm{0}} & \boldsymbol\phi^{\wedge}
+	\end{bmatrix}.
+	% \in\mathbb{R}^{6 \times 6}
+\end{equation}
+类似地，逆（左）雅可比行列式可以写成另一个级数展开式：
+\begin{equation}
+	\label{eqn:inv_jacobian_def}
+	\mathcal{J} \left( \boldsymbol\xi \right)^{-1}
+	\, = \,
+	\sum_{n=0}^{\infty}
+	\frac {B_{n}} {n!}
+	\left( \boldsymbol\xi^{\curlywedge} \right)^{n},
+\end{equation}
+其中$B_{n}$是\emph{伯努利数}，$B_{0}=1, \, B_{1}=-\frac{1}{2}, \, B_{2}=\frac{1}{6}, \, B_{3}=0, \, B_{4}=-\frac{1}{30}, \, \cdots$。在本文中，如果我们需要计算雅可比行列式或其逆，我们通常会在二阶项之后截断相应的级数，因为我们发现这对于我们的目的来说足够准确（这也与\cite{barfoot2014associating}的发现一致）。请注意，也可以定义 $SE(3)$ 的 \emph{右雅可比矩阵}，但我们在这里不需要它，因此将 $\mathcal{J}$ 称为 \emph{雅可比矩阵}。 
+
+\section{SE(3) 随机变量和概率变换}
+\label{sec:se3_probabilistic_transform}
+
+众所周知，添加高斯噪声的线性变换高斯随机变量的 PDF 本身就是高斯分布，并且可以分析计算其参数，而无需像方程 ~\ref{eqn:bayes_filter_predict} 中那样显式评估边缘化积分。因此，如果我们使用带有贝叶斯滤波器的线性高斯状态动力学模型，我们可以有效地以封闭形式计算方程~\ref{eqn:bayes_filter_predict}中的预测步骤。在本节中，我们将对$SE(3)$随机变量进行类似的简化。
+
+让我们考虑一个随机变量$\boldsymbol{\mathrm{X}}\in SE(3)$。根据\cite{barfoot2014associating, barfoot2017state, bourmaud2016intrinsic}，我们定义一个 PDF：
+\begin{equation}
+	\label{eqn:se3_random_variable_2}
+	\boldsymbol{\mathrm{X}} = 
+	\exp({\boldsymbol\epsilon}^{\wedge}) \bar{\boldsymbol{\mathrm{X}}};\hspace{1em} 
+    \boldsymbol{\epsilon} \sim \mathcal{N}(\boldsymbol{\mathrm{0}},\boldsymbol{\Sigma}),\ \  
+    \bar{\boldsymbol{\mathrm{X}}} \in SE(3),
+\end{equation}
+确定性均值$\bar{\boldsymbol{\mathrm{X}}}\in SE(3)$左乘以~一个小的零均值高斯扰动$\boldsymbol{\epsilon}\in\mathbb{R}^6$，协方差矩阵$\boldsymbol{\Sigma}$。高斯扰动$\boldsymbol{\epsilon}$在$\boldsymbol{\mathrm{X}}\!\in\!SE(3)$（\cite{barfoot2014associating}）上产生~非高斯PDF
+\begin{equation}
+	\label{eqn:se3_pdf}
+	p \left( \boldsymbol{\mathrm{X}} \right)
+	\, = \,
+	\beta \left( \boldsymbol\epsilon \right)
+	\exp \left( -\textstyle\frac{1}{2} \boldsymbol\epsilon^{\top}
+	\boldsymbol{\mathrm{\Sigma}}^{-1} \boldsymbol\epsilon \right),
+\end{equation}
+其中$ \boldsymbol\epsilon = \ln \big(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}^{-1} \big)^{\vee}$和$\beta \left( \boldsymbol\epsilon \right) = {\eta}/{\left| \mathrm{det}( \mathcal{J}(\boldsymbol\epsilon) ) \right|}$。非常数归一化因子$\beta \left( \boldsymbol\epsilon \right)$源自$\mathfrak{se}(3)$和$SE(3)$ (\cite{barfoot2017state})中的无穷小体积元素之间的关系： $d \boldsymbol{\mathrm{X}}\, = \,
+\left| \mathrm{det}( \mathcal{J}(\boldsymbol\epsilon) ) \right| \, d \boldsymbol\epsilon$, which is the reason for the non-Gaussianity.
+
+有时，需要将$\boldsymbol{\mathrm{X}}$映射到李代数向量空间表示中的随机变量$\boldsymbol\xi\in\mathbb{R}^6$，并找到其PDF。为此，我们首先使用对数映射将 $\boldsymbol{\mathrm{X}}$ 映射到李代数，然后使用 BCH 公式对其进行近似（方程 ~\ref{eqn:bch_approx}）：
+\begin{equation}
+	\label{eqn:glob_tangent_space_approx}
+	\boldsymbol\xi
+	\, = \,
+	\ln(\boldsymbol{\mathrm{X}})^{\vee}
+	\, \approx \,
+	\boldsymbol\mu + \mathcal{J} \left( \boldsymbol\mu \right)^{-1} \boldsymbol\epsilon,
+\end{equation}
+其中$\boldsymbol\mu = \ln(\bar{\boldsymbol{\mathrm{X}}})^{\vee}\in\mathbb{R}^6$。然后，注意到右侧第二项只是高斯随机变量$\boldsymbol\epsilon$的线性变换，我们发现$\boldsymbol\xi$的PDF是： 
+\begin{equation}
+	\label{eqn:glob_tangent_space_pdf}
+	\boldsymbol\xi \,\sim\, \mathcal{N}(\boldsymbol\mu, \, \mathcal{J}^{-1}(\boldsymbol\mu) \, \boldsymbol{\Sigma} \, \mathcal{J}^{-\top}(\boldsymbol\mu)),
+\end{equation}
+这也近似于高斯分布。在方法论（第~\ref{sec:discriminative_bayesian_filtering}节）中，我们使用此表达式将传感器观测值从由带有协方差矩阵$\boldsymbol{\Sigma}$的$\boldsymbol\mu\in\mathbb{R}^6$定义的分布映射到由带有扰动协方差矩阵$\mathcal{J}(\boldsymbol\mu)\,\boldsymbol{\Sigma}\,\mathcal{J}^{\top}(\boldsymbol\mu)$的$\bar{\boldsymbol{\mathrm{X}}}\in SE(3)$定义的分布。 %（等式~\ref{eq:se3_inverse_transform}）。
+
+另一个有用的操作是将具有分布参数 $\bar{\boldsymbol{\mathrm{X}}}$ 和 $\boldsymbol{\Sigma}$（方程~\ref{eqn:se3_random_variable_2}）的$SE(3)$随机变量$\boldsymbol{\mathrm{X}}$与从另一个 PDF 采样的第二个$SE(3)$变量复合：
+\begin{equation}
+	\boldsymbol{\mathrm{T}} = 
+	\exp({\boldsymbol\phi}^{\wedge}) \bar{\boldsymbol{\mathrm{T}}};\hspace{1em} 
+    \boldsymbol{\phi} \sim \mathcal{N}(\boldsymbol{\mathrm{0}},\boldsymbol{\Sigma}_{\boldsymbol{\phi}}),\ \  
+    \bar{\boldsymbol{\mathrm{T}}} \in SE(3),
+\end{equation}
+其中，$\bar{\boldsymbol{\mathrm{T}}}$（确定性$SE(3)$均值）接近$\mathbf{1}$，$\boldsymbol\phi$是协方差矩阵$\boldsymbol\Sigma_{\boldsymbol\phi}$的第二个小高斯扰动。
+对于$\boldsymbol{\mathrm{X}}^{\prime}=\boldsymbol{\mathrm{T}}\boldsymbol{\mathrm{X}}$，变换后的 PDF 是协方差矩阵中的一阶（有关更高阶的处理，请参阅~\cite{barfoot2014associating}）： 
+\begin{equation}
+	\label{eqn:se3_rv_probabilistic_transform}
+    \boldsymbol{\mathrm{X}}^{\prime}
+    =
+    \exp \left( {\boldsymbol\epsilon}^{\prime \wedge} \right) \bar{\boldsymbol{\mathrm{X}}}^{\prime};\hspace{1em} 
+    \boldsymbol{\epsilon^{\prime}} \sim \mathcal{N}(\boldsymbol{\mathrm{0}},\boldsymbol{\Sigma}^{\prime}),\ \  
+    \bar{\boldsymbol{\mathrm{X}}}^{\prime} \in SE(3),
+\end{equation}
+与相应的$SE(3)$均值和协方差矩阵：
+\begin{equation}
+	\label{eqn:se3_rv_probabilistic_transform_2}
+    \bar{\boldsymbol{\mathrm{X}}}^{\prime}
+    =
+    \bar{\boldsymbol{\mathrm{T}}} \bar{\boldsymbol{\mathrm{X}}},\ \ \ \ 
+    \boldsymbol\Sigma^{\prime}
+     =
+    \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}) \, \boldsymbol{\Sigma} \, \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}})^{\top} + \boldsymbol{\Sigma}_{\boldsymbol{\phi}}.
+\end{equation}
+在方法论（第~\ref{sec:discriminative_bayesian_filtering}节）中，我们使用这个表达式给出第$SE(3)$判别贝叶斯滤波器（算法~\ref{alg:se3_bayes_filter}）中的预测步骤。
+
+方程~\ref{eqn:se3_rv_probabilistic_transform_2}是通过将左边的方程~\ref{eqn:se3_random_variable_2}与确定性$SE(3)$变换$\bar{\boldsymbol{\mathrm{T}}}$组合起来得到的，以获得另一个相同形式的随机变量（\cite{barfoot2014associating, barfoot2017state}）：
+\begin{equation}
+	% \label{eqn:se3_rv_deterministic_transform}
+	\bar{\boldsymbol{\mathrm{T}}} \boldsymbol{\mathrm{X}}
+	\, = \,
+	\bar{\boldsymbol{\mathrm{T}}}
+	\exp \left( \boldsymbol\epsilon^{\wedge} \right) \bar{\boldsymbol{\mathrm{X}}}
+	\, = \,
+	\exp \left( \left( \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}) \boldsymbol\epsilon \right)^{\wedge} \right) \bar{\boldsymbol{\mathrm{T}}} \bar{\boldsymbol{\mathrm{X}}}.\nonumber
+\end{equation}
+通过向变换后的扰动 $\mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}) \boldsymbol\epsilon$ 添加一些高斯噪声 $\boldsymbol{\phi} \sim \mathcal{N}(\boldsymbol{\mathrm{0}}, \, \boldsymbol{\Sigma}_{\boldsymbol{\phi}})$ 来完成对新随机变量$\boldsymbol{\mathrm{X}}^{\prime}$的概率变换：
+\begin{equation}
+	% \label{eqn:se3_rv_probabilistic_transform}
+	\boldsymbol{\mathrm{X}}^{\prime}
+	\, = \,
+	\exp \left( \left( \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}) \boldsymbol\epsilon + \boldsymbol\phi \right)^{\wedge} \right) \bar{\boldsymbol{\mathrm{T}}} \bar{\boldsymbol{\mathrm{X}}}.\nonumber
+\end{equation}
+因此，变换后的随机变量可以写为：
+\begin{equation}
+        \boldsymbol{\mathrm{X}}^{\prime}
+    	=
+    	\exp \left( {\boldsymbol\epsilon}^{\prime \wedge} \right) \bar{\boldsymbol{\mathrm{X}}}^{\prime},\ \ \ 
+		\bar{\boldsymbol{\mathrm{X}}}^{\prime}
+		=
+		\bar{\boldsymbol{\mathrm{T}}} \bar{\boldsymbol{\mathrm{X}}},\ \ \ 
+		\boldsymbol\epsilon^{\prime}
+		 =
+		\mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}) \, \boldsymbol\epsilon + \boldsymbol\phi.\nonumber
+\end{equation}
+自$\boldsymbol{\epsilon}^{\prime} =  \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}) \,\boldsymbol\epsilon + \boldsymbol\phi$起
+表示高斯随机变量$\boldsymbol\epsilon$加上高斯噪声$\boldsymbol\phi$的线性变换，并且两者都很小，它也具有高斯分布：
+\begin{equation}
+\label{eqn:se3_prob_transform_perturbation_pdf}
+	{\boldsymbol{\epsilon}}^{\prime} \,\sim\, \mathcal{N}(\boldsymbol{\mathrm{0}}, \, \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}}) \, \boldsymbol{\Sigma} \, \mathrm{Ad}(\bar{\boldsymbol{\mathrm{T}}})^{\top} + \boldsymbol{\Sigma}_{\boldsymbol{\phi}}),
+\end{equation}
+至此完成了方程~\ref{eqn:se3_rv_probabilistic_transform_2}的推导。
+
+\section{SE(3)概率数据融合}
+\label{sec:se3_probabilistic_fusion}
+
+在判别贝叶斯滤波器的校正步骤中，我们需要通过计算两个 PDF 的归一化乘积来融合它们（方程~\ref{eqn:bayes_filter_prob_fusion_approx}）。对于多元高斯情况，我们可以通过计算两个高斯 PDF 的归一化乘积来实现这一点，这也是一个高斯 PDF。然而，在$SE(3)$中，PDF是在弯曲流形而不是欧几里德向量空间上定义的，这需要迭代方法来解决这个问题（\cite{barfoot2014associating, bourmaud2016intrinsic, smith2003computing}）。
+
+假设我们的$SE(3)$状态PDF具有附录~\ref{sec:se3_probabilistic_transform}中描述的形式：
+\begin{equation}
+	\label{eqn:se3_pdf_2}
+	p \left( \boldsymbol{\mathrm{X}} \right)
+	\, = \,
+	\beta \left( \boldsymbol\epsilon \right)
+	\exp \left( -\textstyle\frac{1}{2}
+	\boldsymbol\epsilon^{\top}
+	\boldsymbol{\mathrm{\Sigma}}^{-1}
+	\boldsymbol\epsilon \right),\nonumber
+\end{equation}
+其中$\boldsymbol\epsilon = \ln \big(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}^{-1} \big)^{\!\vee}$和$\beta \left( \boldsymbol\epsilon \right) = \eta / \left| \mathrm{det}( \mathcal{J}(\boldsymbol\epsilon) ) \right|$。该 PDF 可以通过 (\cite{bourmaud2016intrinsic}) 进行近似：
+\begin{equation}
+	\label{eqn:se3_pdf_approx}
+	p \left( \boldsymbol{\mathrm{X}} \right)
+	\approx
+	\eta \exp \left( -\textstyle\frac{1}{2}
+	\ln \left(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}^{-1} \right)^{\vee\top}
+	\boldsymbol{\mathrm{\Sigma}}^{-1}
+	\ln \left(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}^{-1} \right)^{\vee} \right).
+\end{equation}
+在这里，我们将变量归一化因子 $\beta \left( \boldsymbol\epsilon \right)$ 替换为常数归一化因子 $\eta$，因为根据方程~\ref{eqn:left_jacobian_def}，$\mathcal{J}(\boldsymbol\epsilon)
+ = \boldsymbol{\mathrm{1}} + \frac{1}{2}\epsilon^{\curlywedge} + \dots
+\approx \boldsymbol{\mathrm{1}}$ if the perturbation covariance matrix is sufficiently small (i.e., the maximum eigenvalue is sufficiently small).%, so that most of the probability mass is concentrated around the mean.
+
+\emph{李群上的集中高斯}假设在\cite{bourmaud2016intrinsic}中明确提出，并隐含在\cite{barfoot2014associating}和\cite{barfoot2017state}中描述的数据融合算法中。在后一种情况下，作者选择的马哈拉诺比斯成本函数暗示了这一假设，他们将其最小化以解决融合问题。 $SE(3)$ 中的概率融合需要此假设的原因是，李群 PDF 的归一化乘积通常不等于相同形式的另一个李群 PDF（与欧几里德向量空间中高斯 PDF 的归一化乘积相反）。事实上，两个高斯李群 PDF 的归一化乘积只能由该形式的另一个 PDF \emph{近似}。
+
+在李群假设上使用集中高斯分布，两个 $SE(3)$ PDF 的归一化乘积大约为：
+\begin{multline}
+\label{eqn:se3_normalised_prod}
+	p_{*}\!\left( \boldsymbol{\mathrm{X}} \right)
+	\, = \,
+	\alpha \, p_{1}\!\left( \boldsymbol{\mathrm{X}} \right) \, p_{2}\!\left( \boldsymbol{\mathrm{X}} \right)\\
+	\, \approx \,
+	\alpha \eta_{1} \eta_{2} \,
+	\exp 
+	\left(
+	-\textstyle\frac{1}{2}
+	\ln \left(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{1}^{-1} \right)^{\vee\top} \!
+	\boldsymbol{\mathrm{\Sigma}}_{1}^{-1}
+	\ln \left(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{1}^{-1} \right)^{\vee}
+	\right)\\
+	\times
+	\exp 
+	\left(
+	-\textstyle\frac{1}{2}
+	\ln \left(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{2}^{-1} \right)^{\vee\top} \!
+	\boldsymbol{\mathrm{\Sigma}}_{2}^{-1}
+	\ln \left(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{2}^{-1} \right)^{\vee}
+	\right),
+\end{multline}
+其中$\alpha$是一个标准化因子，确保产品PDF在其支持上集成到$1$。然后可以证明$SE(3)$ PDF 的乘积可以写成
+\begin{multline}
+	\label{eqn:se3_normalised_prod_approx}
+	p_{*}\! \left( \boldsymbol\epsilon \right)
+	\,\approx\,
+	\alpha \eta_{1} \eta_{2}\,
+	\exp
+	\left(
+	-\textstyle\frac{1}{2}
+	\left(
+	\boldsymbol\epsilon - \boldsymbol\mu_{1}^{\prime} \right)^{\top}
+	{\boldsymbol{\mathrm{\Sigma}}}_{1}^{\prime -1}
+	\left( \boldsymbol\epsilon - \boldsymbol\mu_{1}^{\prime} \right)
+	\right)\\
+	\times
+	\exp
+	\left(
+	-\textstyle\frac{1}{2}
+	\left(
+	\boldsymbol\epsilon - \boldsymbol\mu_{2}^{\prime} \right)^{\top}
+	{\boldsymbol{\mathrm{\Sigma}}}_{2}^{\prime -1}
+	\left( \boldsymbol\epsilon - \boldsymbol\mu_{2}^{\prime} \right)
+	\right),
+\end{multline}
+其中两个均值和协方差矩阵是
+\begin{align}
+\label{eqn:se3_norm_prod_approx_factor_params_0}
+\boldsymbol\mu_{1}^{\prime} = -\mathcal{J}\left( \boldsymbol\xi_{1} \right) \boldsymbol\xi_{1},\ \ \ \ 
+\boldsymbol{\mathrm{\Sigma}}_{1}^{\prime} = \mathcal{J} \left( \boldsymbol\xi_{1} \right) \boldsymbol{\mathrm{\Sigma}}_{1}\mathcal{J} \left( \boldsymbol\xi_{1} \right)^{\top},\\
+\label{eqn:se3_norm_prod_approx_factor_params}
+\boldsymbol\mu_{2}^{\prime} = -\mathcal{J}\left( \boldsymbol\xi_{2} \right) \boldsymbol\xi_{2},\ \ \ \ 
+\boldsymbol{\mathrm{\Sigma}}_{2}^{\prime} = \mathcal{J} \left( \boldsymbol\xi_{2} \right) \boldsymbol{\mathrm{\Sigma}}_{2}\mathcal{J} \left( \boldsymbol\xi_{2} \right)^{\top}.
+\end{align}
+其中$\boldsymbol\xi_{1} = \ln \big(\bar{\boldsymbol{\mathrm{X}}} \bar{\boldsymbol{\mathrm{X}}}_{1}^{-1} \big)^{\!\vee}$，$\boldsymbol\xi_{2} = \ln \big(\bar{\boldsymbol{\mathrm{X}}} \bar{\boldsymbol{\mathrm{X}}}_{2}^{-1} \big)^{\!\vee}$。 
+
+为了证明这一点，我们考虑使用（随机）变量的变化
+$\boldsymbol{\mathrm{X}}\, = \,\exp(\boldsymbol\epsilon^{\wedge}) \, \bar{\boldsymbol{\mathrm{X}}}$ 和
+$\boldsymbol\epsilon\, = \,\ln \big(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}^{-1} \big)^{\vee}$，因此：
+\begin{align}
+    \boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{1}^{-1}
+	=
+	\exp(\boldsymbol\epsilon^{\wedge}) \, \bar{\boldsymbol{\mathrm{X}}} \bar{\boldsymbol{\mathrm{X}}}_{1}^{-1}
+	=
+	\exp(\boldsymbol\epsilon^{\wedge}) \, \exp(\boldsymbol\xi_{1}^{\wedge}),\nonumber\\
+    \boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{2}^{-1}
+	=
+	\exp(\boldsymbol\epsilon^{\wedge}) \, \bar{\boldsymbol{\mathrm{X}}} \bar{\boldsymbol{\mathrm{X}}}_{2}^{-1}
+	=
+	\exp(\boldsymbol\epsilon^{\wedge}) \, \exp(\boldsymbol\xi_{2}^{\wedge}).\nonumber
+\end{align}
+由于在李群假设上的集中高斯，$\boldsymbol\epsilon$很小，我们可以使用 BCH 近似（方程~\ref{eqn:bch_approx}）来写：
+\begin{equation}
+	\begin{gathered}
+	\label{eqn:se3_norm_prod_factor_error_approx}
+	\ln \big( \boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}^{-1} \big)^{\vee}
+	\approx
+	\mathcal{J} \left( \boldsymbol\xi\right)^{-1} \boldsymbol\epsilon + \boldsymbol\xi
+	=
+	\mathcal{J} \left( \boldsymbol\xi \right)^{-1} \left( \boldsymbol\epsilon + \mathcal{J} \left( \boldsymbol\xi \right) \boldsymbol\xi \right).\nonumber
+    \end{gathered}
+\end{equation}
+将此表达式代入方程~\ref{eqn:se3_normalised_prod}并重新排列项，我们得到方程~\ref{eqn:se3_normalised_prod_approx}-\ref{eqn:se3_norm_prod_approx_factor_params}。
+
+方程~\ref{eqn:se3_normalised_prod_approx}可以被认为是高斯 PDF 的归一化乘积，它本身等于高斯 PDF (\cite{bromiley2003products, petersen2008matrix})：
+\begin{equation}
+\label{eqn:se3_normalised_prod_approx_3}
+	p_{*}\! \left( \boldsymbol\epsilon \right)
+	\,\approx\,
+	\eta_{*}\,
+	\exp
+	\left(
+	-\textstyle\frac{1}{2}
+	\left(
+	\boldsymbol\epsilon - \boldsymbol\mu_{*}^{\prime} \right)^{\top}
+	{\boldsymbol{\mathrm{\Sigma}}}_{*}^{\prime -1}
+	\left( \boldsymbol\epsilon - \boldsymbol\mu_{*}^{\prime} \right)
+	\right),
+\end{equation}
+归一化因子 $\eta_{*} = \alpha \eta_{1} \eta_{2} \gamma$，均值和协方差矩阵由下式给出：
+\begin{equation}
+\label{eqn:se3_normalised_prod_params}
+	\begin{gathered}
+		{\boldsymbol{\mathrm{\mu}}}_{*}^{\prime}
+		=
+		{\boldsymbol{\mathrm{\Sigma}}}_{*}^{\prime}
+		\left(
+		{\boldsymbol{\mathrm{\Sigma}}}_{1}^{\prime -1} {\boldsymbol{\mathrm{\mu}}}_{1}^{\prime}
+		+
+		{\boldsymbol{\mathrm{\Sigma}}}_{2}^{\prime -1} {\boldsymbol{\mathrm{\mu}}}_{2}^{\prime}
+		\right),\ 
+  	{\boldsymbol{\mathrm{\Sigma}}}_{*}^{\prime}
+		=
+		\left(
+		{\boldsymbol{\mathrm{\Sigma}}}_{1}^{\prime -1}
+		+
+		{\boldsymbol{\mathrm{\Sigma}}}_{2}^{\prime -1}
+		\right)^{-1}\!\!.
+	\end{gathered}
+\end{equation}
+高斯 PDF 的缩放积表示围绕平均值 $\bar{\boldsymbol{\mathrm{X}}}_* \in SE(3)$ 的\emph{非零均值}高斯扰动。 
+
+%However, since our $SE(3)$ random variables require zero-mean Gaussian perturbations, we must now convert this PDF to one that represents a \emph{zero-mean} Gaussian perturbation in the global tangent space, of some other mean value $\bar{\boldsymbol{\mathrm{X}}}_{*} \in SE(3)$. 
+
+最后，我们获得归一化乘积 PDF 的近似值，作为 \emph{零均值} 高斯扰动：
+% \begin{equation}
+% 	\label{eqn:se3_normalised_prod_rev}
+% 	p_{*} \left( \boldsymbol{\mathrm{X}} \right)
+% 	\approx
+% 	\eta_{*}
+% 	\exp 
+% 	\left(
+% 	-\textstyle\frac{1}{2}
+% 	\boldsymbol\xi_{*}^{\top}
+% 	\boldsymbol{\mathrm{\Sigma}}_{*}^{-1}
+% 	\boldsymbol\xi_{*}
+% 	\right)
+% \end{equation}
+\begin{equation}
+	\label{eqn:se3_normalised_prod_rev}
+	p_{*} \left( \boldsymbol{\mathrm{X}} \right)
+	\approx
+	\eta_{*}
+	\exp 
+	\left(
+	-\textstyle\frac{1}{2}
+	\ln \big(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{*}^{-1} \big)^{\vee\top}
+	\boldsymbol{\mathrm{\Sigma}}_{*}^{-1}
+	\ln \big(\boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{*}^{-1} \big)^{\vee}
+	\right)
+\end{equation}
+其中 $\boldsymbol\xi_{*} = 
+	\ln \big(\bar{\boldsymbol{\mathrm{X}}} \bar{\boldsymbol{\mathrm{X}}}_{*}^{-1} \big)^{\vee}$ defines:
+\begin{equation}
+	\label{eqn:se3_norm_prod_rev_params}
+	\begin{gathered}
+		\bar{\boldsymbol{\mathrm{X}}}_{*}
+		=
+		\exp \left( \left( -\boldsymbol\xi_{*} \right)^{\wedge} \right) \bar{\boldsymbol{\mathrm{X}}},\ \ \ \ 
+        \boldsymbol{\mathrm{\Sigma}}_{*}
+		=
+		\mathcal{J} \left( \boldsymbol\xi_{*} \right)^{-1}
+		\boldsymbol{\mathrm{\Sigma}}_{*}^{\prime}
+		\mathcal{J} \left( \boldsymbol\xi_{*} \right)^{-\top}\!\!.
+	\end{gathered}
+\end{equation}
+在李群假设上的集中高斯下，无穷小体积元素通过 \mbox{$d\boldsymbol{\mathrm{X}} \approx d \boldsymbol\epsilon$} 相关，因此通过与上面类似的 BCH 近似相关：
+\begin{equation}
+	\label{eqn:se3_norm_prod_factor_error_approx_rev}
+    % \begin{split}
+    \ln \big( \boldsymbol{\mathrm{X}} \bar{\boldsymbol{\mathrm{X}}}_{*}^{-1} \big)^{\!\vee}
+	\approx
+	\mathcal{J}\!\left( \boldsymbol\xi_{*} \right)^{\!-1}\!\boldsymbol\epsilon + \boldsymbol\xi_{*}\\
+	=
+	\mathcal{J}\!\left( \boldsymbol\xi_{*} \right)^{\!-1} \!\left( \boldsymbol\epsilon + \mathcal{J}\!\left( \boldsymbol\xi_{*} \right) \boldsymbol\xi_{*} \right)\nonumber%\hspace{4.5em}
+    % \end{split}
+\end{equation}
+将其代入方程~\ref{eqn:se3_normalised_prod_rev}并重新排列术语，我们可以将方程~\ref{eqn:se3_normalised_prod_params}中的均值和协方差重写为：
+\begin{equation}
+\label{eqn:se3_norm_prod_params_rev}
+	\begin{gathered}
+		\boldsymbol\mu_{*}^{\prime} = -\mathcal{J}\left( \boldsymbol\xi_{*} \right) \boldsymbol\xi_{*},\ \ \ \ 
+		\boldsymbol{\mathrm{\Sigma}}_{*}^{\prime}
+		\, = \,
+		\mathcal{J} \left( \boldsymbol\xi_{*} \right)
+		\boldsymbol{\mathrm{\Sigma}}_{*}
+		\mathcal{J} \left( \boldsymbol\xi_{*} \right)^{\top}.
+    \end{gathered}
+\end{equation}
+这些是通过反转变量初始变化中使用的步骤，通过将类似的表达式替换为方程~\ref{eqn:se3_norm_prod_approx_factor_params_0}，\ref{eqn:se3_norm_prod_approx_factor_params}的表达式来建立的。
+
+现在，让我们考虑$SE(3)$数据融合算法，我们以定点迭代方法的形式构建它，因为我们无法计算封闭形式的确定性平均值$\bar{\boldsymbol{\mathrm{X}}}_{*}$，因为它需要求解$\boldsymbol\xi_{*}$和$\boldsymbol\mu_{*}^{\prime}$中的非线性方程（方程~\ref{eqn:se3_norm_prod_params_rev}）。因此，我们将这个方程中的雅可比行列式近似为$\mathcal{J} \left( \boldsymbol\xi_{*} \right) \approx \boldsymbol{\mathrm{1}}$（随着$\boldsymbol\xi_{*}$变小，它变得更加精确），然后代入方程~\ref{eqn:se3_norm_prod_rev_params}中的$\boldsymbol\xi_{*}$，得到近似解：
+\begin{equation}
+\label{eqn:se3_norm_prod_rev_params_approx}
+	\begin{gathered}
+		\bar{\boldsymbol{\mathrm{X}}}_{*}
+		\, \approx \,
+		\exp \left( \boldsymbol\mu_{*}^{\prime \wedge} \right) \bar{\boldsymbol{\mathrm{X}}},\ \ \ \ 
+		\boldsymbol{\mathrm{\Sigma}}_{*}
+		\, \approx \,
+		\boldsymbol{\mathrm{\Sigma}}_{*}^{\prime}.
+	\end{gathered}
+\end{equation}
+我们通过将工作点 $\bar{\boldsymbol{\mathrm{X}}}$ 更新为等于我们的近似值 $\bar{\boldsymbol{\mathrm{X}}}_{*}$ 来求解 $\boldsymbol\mu_{*}^{\prime}$，然后迭代直至收敛：
+\begin{equation}
+	\label{eqn:se3_normalised_prod_update}
+	\bar{\boldsymbol{\mathrm{X}}}
+	\, \leftarrow \,
+	\exp \left( \boldsymbol\mu_{*}^{\prime \wedge} \right) \bar{\boldsymbol{\mathrm{X}}}.
+\end{equation}
+收敛时，$\boldsymbol\mu_{*}^{\prime} \rightarrow \boldsymbol{\mathrm{0}}$ 我们从方程~\ref{eqn:se3_norm_prod_rev_params_approx} 中获得 $SE(3)$ PDF 的归一化乘积的均值和协方差参数 $\bar{\boldsymbol{\mathrm{X}}}_{*} \, = \,
+ \bar{\boldsymbol{\mathrm{X}}}$ and $\boldsymbol{\mathrm{\Sigma}}_{*} \, = \, \boldsymbol{\mathrm{\Sigma}}_{*}^{\prime}$, which we found to typically converge in 3-4 steps, consistent with the findings presented in \cite{barfoot2014associating}. 
+由于我们在实时环境中运行，我们希望代码以可预测的时间运行，因此我们使用 5 次迭代。 
+
+为了简化实现，我们根据原始因子 PDF 均值和协方差以及逆雅可比行列式扩展了方程 ~\ref{eqn:se3_normalised_prod_params} 中的解。我们在其级数展开（方程~\ref{eqn:inv_jacobian_def}）中计算了逆雅可比行列式直至二阶，我们发现它足够准确（这再次与\cite{barfoot2014associating}中提出的结果一致）。我们还初始化了工作点$\bar{\boldsymbol{\mathrm{X}}}$，使其等于乘积左侧因子 PDF 的平均值。总而言之，这产生了方法论的算法~\ref{alg:se3_data_fusion}（第~\ref{sec:discriminative_bayesian_filtering}节）。
+
+虽然我们认识到我们的数据融合算法本质上与\cite{barfoot2014associating}中提出的算法相同，但我们的推导方法却非常不同。在我们的例子中，我们遵循代数方法，其中迭代是在寻找非线性方程的近似解时产生的。这与原始推导形成对比，原始推导基于马哈拉诺比斯成本函数的迭代高斯-牛顿最小化。我们相信我们的推导提供了一些原始推导中没有的新见解。例如，在\cite{barfoot2014associating}中，作者将他们的方法定性地称为“数据融合”方法，但没有表明它找到了$SE(3)$ PDF的归一化乘积的解决方案。然而，找到该乘积对于实现我们的$SE(3)$判别贝叶斯滤波器（方程~\ref{eqn:bayes_filter_prob_fusion_approx}）的校正步骤至关重要。 
+
+\vspace{1em}
+\section{控制器参数}
+\label{sec:controller_parameters}
+\begin{table}[h!]
+	\small\sf\centering
+	\caption{对象跟踪实验中跟随机器人手臂的触觉伺服控制器中使用的控制器参数（增益矩阵、裁剪范围、反馈参考位姿和前馈速度）。反馈参考位姿表示为 6 向量，其中前三个元素表示 3D 位置，后三个元素表示外部-$xyz$欧拉格式的 3D 旋转。}
+	\label{tab:object_tracking_control_params}
+	\begin{tabular}{cc}
+	\toprule
+	Parameter & Value\\
+	\midrule
+	$\boldsymbol{\mathrm{K}}_{p}$ & $\mathrm{diag}(5,5,5,2,2,0)$\\	
+	$\boldsymbol{\mathrm{K}}_{i}$ & $\mathrm{diag}(0.5,0.5,0.5,0.2,0.2,0.2)$\\	
+	$\boldsymbol{\mathrm{K}}_{d}$ & $\mathrm{diag}(0.5,0.5,0.5,0.2,0.2,0.2)$\\
+	Integral error clipping & Not used\\
+	Feedback ref pose & $(0,0,6,0,0,0)$\\
+	Feedforward ref velocity & $(0,0,0,0,0,0)$\\
+	\bottomrule
+	\end{tabular}
+ \vspace{3em}
+	\small\sf\centering
+	\caption{表面跟随实验中触觉伺服控制器使用的控制器参数。反馈参考位姿与表~\ref{tab:object_tracking_control_params}一样表示为 6 维向量。
+	\label{tab:surface_follow_control_params}}
+	\begin{tabular}{cc}
+	\toprule
+	Parameter & Value\\
+	\midrule
+	$\boldsymbol{\mathrm{K}}_{p}$ & $\mathrm{diag}(0,0,2,2,2,0)$\\	
+	$\boldsymbol{\mathrm{K}}_{i}$ & $\mathrm{diag}(0,0,0.1,0.1,0.1,0)$\\	
+	$\boldsymbol{\mathrm{K}}_{d}$ & $\mathrm{diag}(0,0,0.05,0.05,0.05,0)$\\
+	Integral error clipping & $\left[ -25, 25 \right]$ all components\\
+	Feedback ref pose & $(0,0,3,0,0,0)$\\
+	Feedforward ref velocity & Task-dependent\\
+	\bottomrule
+	\end{tabular}
+\end{table}
+\vfill
+
+\begin{table}[t!]
+	\vspace{-3em}
+	\small\sf\centering
+	\caption{单臂和双臂（引导臂）物体推动实验中使用的推动控制器参数。反馈参考位姿与表~\ref{tab:object_tracking_control_params}一样表示为 6 维向量。
+	\label{tab:pushing_control_params}}
+	\begin{tabular}{cc}
+	\toprule
+	Parameter & Value\\
+	\midrule
+	PID 1 (MIMO)\\
+	\midrule
+	$\boldsymbol{\mathrm{K}}_{p}$ & $\mathrm{diag}(1,0,0,1,0,0)$\\	
+	$\boldsymbol{\mathrm{K}}_{i}$ & $\mathrm{diag}(0.1,0,0,0.1,0,0)$\\	
+	$\boldsymbol{\mathrm{K}}_{d}$ & $\mathrm{diag}(0.1,0,0,0.1,0,0)$\\
+	Integral error clipping & $\left[ -25, 25 \right]$ all components\\
+	Feedback ref pose & $(0,0,0,0,0,0)$\\
+	Feedforward ref velocity & $(0,0,10,0,0,0)$\\
+	\midrule
+	PID 2 (SISO)\\
+	\midrule
+	$K_{p}$ & $0.9$\\	
+	$K_{i}$ & $0.3$ (single-arm) / $0.5$ (dual-arm)\\	
+	$K_{d}$ & $0.9$\\
+	Integral error clipping & $\left[ -10, 10 \right]$\\
+	Controller output clipping & $\left[ -15, 15 \right]$\\
+	Ref bearing & $0$\\
+	\bottomrule
+	\end{tabular}
+ \vspace{3em}
+	\small\sf\centering
+	\caption{Tracking (stabilising) controller parameters used for dual-arm (follower) object pushing experiments. The feedback reference pose is expressed as a 6-vector, as in Table~\ref{tab:object_tracking_control_params}.
+	\label{tab:stabiliser_control_params}}
+	\begin{tabular}{cc}
+	\toprule
+	Parameter & Value\\
+	\midrule
+	$\boldsymbol{\mathrm{K}}_{p}$ & $\mathrm{diag}(5,0,5,1,0,0)$\\	
+	$\boldsymbol{\mathrm{K}}_{i}$ & $\mathrm{diag}(0.5,0,0.5,0.1,0,0)$\\	
+	$\boldsymbol{\mathrm{K}}_{d}$ & $\mathrm{diag}(0.5,0,0.5,0.1,0,0)$\\
+	Integral error clipping & $\left[ -200, 200 \right]$ all components\\
+	Feedback ref pose & $(0,0,3,0,0,0)$\\
+	Feedforward ref velocity & $(0,0,0,0,0,0)$\\
+	\bottomrule
+	\end{tabular}
+\vspace{38.9em}
+\end{table}
+
+\vfill
+
+\end{appendices}
+
+\end{document}

@@ -1,0 +1,77 @@
+\section{Model Evaluations}
+\begin{figure}[t]
+\centering
+\includegraphics[width=1\linewidth]{Figures/compare.png}
+\caption{Qualitative comparison of angular estimation across different model configurations. }
+\label{fig:compare_visual}
+\end{figure}
+
+\subsection{Ablation on Model Design and Input Representation} 
+We conduct ablation studies to evaluate the impact of the equivariant network $\phi$ and input representation on in-hand object orientation prediction. Experiments are performed on four representative objects: \emph{Brush}, \emph{Coin}, \emph{Key}, and \emph{Screw}. For each object, $\phi$ is trained on a single object orientation with data augmentation and tested on 100 randomly sampled orientations, which are kept consistent across all variants for fair comparison. The full model is compared against three modified versions.
+\begin{itemize} 
+\item \textbf{No Normal Map}: The model takes raw tactile RGB images as input instead of reconstructed surface normal maps.
+\item \textbf{No Equivariance}: All $\SO(2)$-equivariant layers are replaced with standard conv layers, while keeping the same backbone architecture and data augmentation.
+
+\item \textbf{No Data Augmentation}: The model is trained without applying any rotational data augmentation techniques.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Ablation study on model design and input representation.} Angular estimation errors (in degrees) across four objects, with each row showing a variant of the model with one component removed.}
+\setlength{\tabcolsep}{6.5pt}
+\footnotesize
+\begin{tabular}{l *{4}{c}|c}
+\toprule
+Configuration & Brush & Coin & Keys & Screw & Mean \\
+\midrule
+Full Model (Ours) & \textbf{2.7} & \textbf{2.4} & \textbf{3.0} & \textbf{3.7} & \textbf{2.9} \\
+\midrule
+No Normal Map & 29.2 & 26.3 & 30.4 & 23.8 & 27.4 \\
+No Equivariance & 10.5 & 19.6 & 13.3 & 10.5 & 13.5 \\
+
+No Data Augmentation & 9.3 & 12.5 & 7.6 & 8.3 & 9.4 \\
+\bottomrule
+\end{tabular}
+\label{tab:ablation}
+\end{table}
+
+
+As shown in \autoref{tab:ablation}, the full model with all components achieves a mean angular estimation error of only 2.9$^\circ$, indicating its high precision. Qualitative results across different configurations are visualized in \autoref{fig:compare_visual}, highlighting the improvement in angular alignment achieved by our full model. Replacing the normal map with raw RGB tactile inputs causes the most significant degradation, increasing the mean error to approximately 27$^\circ$. This highlights that normal-map representations are essential for capturing geometry-consistent rotation cues and accurately reflecting object orientation. Removing $\SO(2)$-equivariance in the network while retaining the normal map increases the mean error to about 14$^\circ$, confirming that the equivariant structure further improves angular estimation accuracy. 
+Finally, to assess the role of data augmentation, we train the equivariant network without rotation augmentation. This yields an error of 9.4$^\circ$ on average, which is slightly higher than the full model but still lower than the non-equivariant baseline trained with augmentation.
+% removing either the normal map or the equivariant structure, both of which are trained with data augmentation. 
+This result suggests that while data augmentation provides a benefit, the primary performance gains arise from the model’s equivariant architecture and the use of normal-map inputs.
+
+\subsection{Robustness to Input Variations} 
+We evaluate the generalization capability of our model by training the network $\phi$ on tactile data from a single screw instance and testing it on several unseen screws with similar but distinct geometries (\autoref{fig:screw_compare}). Each test screw has a different thread pattern, and the model is evaluated on 100 randomly sampled object orientations per instance.
+
+As shown in \autoref{tab:screw_generalization}, the model accurately estimates the angular residuals for these unseen screw types. Despite being trained on a single screw geometry, it maintains low prediction errors on novel instances, with only a modest increase compared to the training instance. This demonstrates a strong generalizability of our model, attributed to the equivariant structure and geometry-aware normal map representation.
+
+
+\begin{figure}[t]
+\centering
+
+\centering
+\includegraphics[width=0.48\textwidth]{Figures/screw_compare.png}
+\caption{\textbf{Screw geometries for generalization evaluation.} Left: training screw. Right: four novel test screws with diverse thread patterns and textures.}
+\label{fig:screw_compare}
+\end{figure}
+
+\vspace{0.5em} 
+
+\begin{table}
+\centering
+\captionof{table}{\textbf{Generalization to unseen screw geometries.} Angular errors (in degrees) when trained on a single screw type and tested on four novel thread patterns.}
+\vspace{0.2em}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.05}
+\begin{tabular*}{0.98\linewidth}{@{\extracolsep{\fill}} l c c c c c @{}}
+\toprule
+Method & Training & Test 1 & Test 2 & Test 3 & Test 4 \\
+\midrule
+Ours & 3.7 & 4.6 & 5.3 & 4.1 & 5.6 \\
+\bottomrule
+\end{tabular*}
+\label{tab:screw_generalization}
+
+\end{table}

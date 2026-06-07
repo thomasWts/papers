@@ -1,0 +1,428 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\citation{johansson2009coding,flanagan2006control,johansson2007sensory}
+\citation{diffusion_policy,act}
+\citation{diffusion_policy}
+\citation{act}
+\citation{black2024pi_0}
+\citation{hato,huang20243dvitac,pattabiraman2024learning,yu2024mimictouch,jones2025beyond}
+\HyPL@Entry{0<</S/D>>}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {TactAR\xspace  } 是一种低成本且通用的遥操作系统，可通过增强现实（Augmented Reality, AR）提供实时触觉/力反馈。\textbf  {Reactive Diffusion Policy\xspace  (RDP)} 是一种慢-快模仿学习算法：它利用慢策略网络建模复杂动作轨迹，并利用快策略网络基于高频触觉/力反馈实现闭环控制。}}{1}{figure.1}\protected@file@percent }
+\newlabel{fig:teaser}{{1}{1}{\textbf {\teleop } 是一种低成本且通用的遥操作系统，可通过增强现实（Augmented Reality, AR）提供实时触觉/力反馈。\textbf {\alg (RDP)} 是一种慢-快模仿学习算法：它利用慢策略网络建模复杂动作轨迹，并利用快策略网络基于高频触觉/力反馈实现闭环控制。}{figure.1}{}}
+\providecommand \oddpage@label [2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {I}引言}{1}{section.1}\protected@file@percent }
+\@writefile{brf}{\backcite{johansson2009coding}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{flanagan2006control}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{johansson2007sensory}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{diffusion_policy}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{act}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{diffusion_policy}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{act}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{black2024pi_0}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{hato}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{huang20243dvitac}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{pattabiraman2024learning}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{yu2024mimictouch}{{1}{I}{section.1}}}
+\@writefile{brf}{\backcite{jones2025beyond}{{1}{I}{section.1}}}
+\citation{diffusion_policy}
+\citation{gelsight_mini}
+\citation{mctac}
+\citation{flexiv_rizon4}
+\citation{glauser2019deformation,wu2020capacitivo,xu2015stretch,xu2024cushsense}
+\citation{sundaram2019learning,bhattacharjee2013tactile,stassi2014flexible}
+\citation{wettels2008biomimetic}
+\citation{bhirangi2021reskin,hellebrekers2019soft,tomo2018new,yan2021soft,bhirangi2024anyskin}
+\citation{bhirangi2024anyskin}
+\citation{yuan2017gelsight,taylor2022gelslim,lambeta2020digit,mctac,lin20239dtact,lin2023dtact,kuppuswamy2020soft}
+\citation{yuan2017gelsight}
+\citation{taylor2022gelslim}
+\citation{mctac}
+\citation{lin20239dtact,lin2023dtact}
+\citation{zhang2019effective}
+\citation{gelsight_mini}
+\citation{mctac}
+\citation{iyer2024open}
+\citation{qin2023anyteleop}
+\citation{wu2024gello,fang2024airexo,act}
+\citation{buamanee2024bi}
+\citation{kobayashi2024alpha}
+\citation{act}
+\citation{he2024foar}
+\citation{sigma7,fang2024rh20t}
+\citation{liu2024forcemimic}
+\citation{chi2024universal}
+\citation{hou2024adaptive}
+\citation{comp_act,aburub2024learning,zhou2024contact,ding2024bunny}
+\citation{yu2023precise,robot_synesthesia,guzey2024see,ai2024robopack}
+\citation{oller2024tactile,ai2024robopack}
+\citation{yu2023precise,ye2024morpheus}
+\citation{robot_synesthesia}
+\citation{diffusion_policy,act,Ze2024DP3}
+\citation{hato,huang20243dvitac,bogert2024built,yu2024mimictouch}
+\citation{yu2024mimictouch}
+\citation{yuan2017gelsight}
+\citation{bogert2024built}
+\citation{sipos2024gelslim}
+\@writefile{brf}{\backcite{diffusion_policy}{{2}{I}{section.1}}}
+\@writefile{brf}{\backcite{gelsight_mini}{{2}{I}{section.1}}}
+\@writefile{brf}{\backcite{mctac}{{2}{I}{section.1}}}
+\@writefile{brf}{\backcite{flexiv_rizon4}{{2}{I}{section.1}}}
+\@writefile{toc}{\contentsline {section}{\numberline {II}相关工作}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}机器人中的触觉/力感知硬件}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{brf}{\backcite{glauser2019deformation}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{wu2020capacitivo}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{xu2015stretch}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{xu2024cushsense}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{sundaram2019learning}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{bhattacharjee2013tactile}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{stassi2014flexible}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{wettels2008biomimetic}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{bhirangi2021reskin}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{hellebrekers2019soft}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{tomo2018new}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{yan2021soft}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{bhirangi2024anyskin}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{bhirangi2024anyskin}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{yuan2017gelsight}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{taylor2022gelslim}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{lambeta2020digit}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{mctac}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{lin20239dtact}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{lin2023dtact}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{kuppuswamy2020soft}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{yuan2017gelsight}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{taylor2022gelslim}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{mctac}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{lin20239dtact}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{lin2023dtact}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{zhang2019effective}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{gelsight_mini}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{brf}{\backcite{mctac}{{2}{\mbox  {II-A}}{subsection.2.1}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}机器人数据采集系统}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{brf}{\backcite{iyer2024open}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{qin2023anyteleop}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{wu2024gello}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{fang2024airexo}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{act}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{buamanee2024bi}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{kobayashi2024alpha}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{act}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{he2024foar}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{sigma7}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{fang2024rh20t}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{liu2024forcemimic}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{chi2024universal}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{hou2024adaptive}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{comp_act}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{aburub2024learning}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{zhou2024contact}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{brf}{\backcite{ding2024bunny}{{2}{\mbox  {II-B}}{subsection.2.2}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}视觉-触觉操作}{2}{subsection.2.3}\protected@file@percent }
+\@writefile{brf}{\backcite{yu2023precise}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{robot_synesthesia}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{guzey2024see}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{ai2024robopack}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{oller2024tactile}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{ai2024robopack}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{yu2023precise}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{ye2024morpheus}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{robot_synesthesia}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{diffusion_policy}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{act}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{Ze2024DP3}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{hato}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{huang20243dvitac}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{bogert2024built}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{yu2024mimictouch}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{yu2024mimictouch}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{yuan2017gelsight}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{bogert2024built}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{brf}{\backcite{sipos2024gelslim}{{2}{\mbox  {II-C}}{subsection.2.3}}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}遥操作系统：TactAR\xspace  }{2}{section.3}\protected@file@percent }
+\newlabel{sec:teleop}{{III}{2}{遥操作系统：\teleop }{section.3}{}}
+\citation{opencv}
+\citation{gelsight_sdk}
+\citation{gelsight_mini}
+\citation{gelsight_mini}
+\citation{gelsight_mini}
+\citation{mctac}
+\citation{flexiv_rizon4}
+\citation{bhirangi2024anyskin}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {TactAR\xspace  }\xspace  遥操作系统概览。该系统可通过增强现实（AR）提供实时触觉/力反馈。触觉反馈被表示为 3D 形变场，这是一种适用于多种不同触觉/力传感器的通用表示。3D 形变场在 AR 中被渲染并“附着”到机器人末端执行器上，使用户能够在三维空间中感知丰富的接触信息。TactAR\xspace  还支持多个 RGB 相机和光学触觉传感器的实时串流。更多细节请见补充材料中的视频。}}{3}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:teleop_system}{{2}{3}{\textbf {\teleop }\xspace 遥操作系统概览。该系统可通过增强现实（AR）提供实时触觉/力反馈。触觉反馈被表示为 3D 形变场，这是一种适用于多种不同触觉/力传感器的通用表示。3D 形变场在 AR 中被渲染并“附着”到机器人末端执行器上，使用户能够在三维空间中感知丰富的接触信息。\teleop 还支持多个 RGB 相机和光学触觉传感器的实时串流。更多细节请见补充材料中的视频。}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}3D 形变场提取}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:marker_field_extraction}{{\mbox  {III-A}}{3}{3D 形变场提取}{subsection.3.1}{}}
+\@writefile{brf}{\backcite{opencv}{{3}{\mbox  {III-A}}{subsection.3.1}}}
+\@writefile{brf}{\backcite{gelsight_sdk}{{3}{\mbox  {III-A}}{subsection.3.1}}}
+\newlabel{eq:flow_2d}{{1}{3}{3D 形变场提取}{equation.3.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces GelSight Mini \cite  {gelsight_mini} 在不同接触模式下的标记点形变场示例。}}{3}{figure.caption.2}\protected@file@percent }
+\@writefile{brf}{\backcite{gelsight_mini}{{3}{3}{figure.caption.2}}}
+\newlabel{fig:deformation_field}{{3}{3}{GelSight Mini \cite {gelsight_mini} 在不同接触模式下的标记点形变场示例。}{figure.caption.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces AR 中的标定过程。用户调整虚拟坐标系的平移和旋转，使其与预定义 TCP 位置（白色球体）以及世界坐标系原点对齐。}}{3}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:calibration}{{4}{3}{AR 中的标定过程。用户调整虚拟坐标系的平移和旋转，使其与预定义 TCP 位置（白色球体）以及世界坐标系原点对齐。}{figure.caption.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}AR 中的实时触觉/力反馈渲染}{3}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}通用性与可获得性}{3}{subsection.3.3}\protected@file@percent }
+\citation{comp_act,buamanee2024bi}
+\citation{gelsight_mini}
+\citation{mctac}
+\citation{ati_mini45}
+\citation{diffusion_policy}
+\citation{act,hato}
+\citation{diffusion_policy}
+\citation{act,hato}
+\citation{gelsight_mini}
+\citation{diffusion_policy,zhao2023learning}
+\citation{lai2022action}
+\citation{pattabiraman2024learning}
+\citation{rombach2022high}
+\citation{diffusion_policy}
+\citation{cho2014properties}
+\citation{kingma2013auto}
+\@writefile{brf}{\backcite{gelsight_mini}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{brf}{\backcite{mctac}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{brf}{\backcite{flexiv_rizon4}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{brf}{\backcite{bhirangi2024anyskin}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{brf}{\backcite{comp_act}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{brf}{\backcite{buamanee2024bi}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{brf}{\backcite{gelsight_mini}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{brf}{\backcite{mctac}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{brf}{\backcite{ati_mini45}{{4}{\mbox  {III-C}}{subsection.3.3}}}
+\@writefile{toc}{\contentsline {section}{\numberline {IV}学习算法：Reactive Diffusion Policy\xspace  }{4}{section.4}\protected@file@percent }
+\newlabel{sec:algorithm}{{IV}{4}{学习算法：\alg }{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}触觉/力表示}{4}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:tactile_representation}{{\mbox  {IV-A}}{4}{触觉/力表示}{subsection.4.1}{}}
+\@writefile{brf}{\backcite{gelsight_mini}{{4}{\mbox  {IV-A}}{subsection.4.1}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}慢-快策略学习}{4}{subsection.4.2}\protected@file@percent }
+\@writefile{brf}{\backcite{diffusion_policy}{{4}{\mbox  {IV-B}}{figure.caption.5}}}
+\@writefile{brf}{\backcite{zhao2023learning}{{4}{\mbox  {IV-B}}{figure.caption.5}}}
+\@writefile{brf}{\backcite{lai2022action}{{4}{\mbox  {IV-B}}{figure.caption.5}}}
+\@writefile{brf}{\backcite{pattabiraman2024learning}{{4}{\mbox  {IV-B}}{figure.caption.5}}}
+\@writefile{brf}{\backcite{rombach2022high}{{4}{\mbox  {IV-B}}{figure.caption.5}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 不同流程的比较。（a）普通动作分块 \cite  {diffusion_policy}，在动作块执行期间采用开环控制。（b）使用时间集成 \cite  {act,hato} 增强的动作分块，实现半闭环控制。（c）我们的慢-快推理流程，展示了通过快速响应调整实现闭环的能力。（d）人类在富接触任务中的控制模式。}}{4}{figure.caption.4}\protected@file@percent }
+\@writefile{brf}{\backcite{diffusion_policy}{{4}{5}{figure.caption.4}}}
+\@writefile{brf}{\backcite{act}{{4}{5}{figure.caption.4}}}
+\@writefile{brf}{\backcite{hato}{{4}{5}{figure.caption.4}}}
+\newlabel{fig:pipeline_comparison}{{5}{4}{不同流程的比较。（a）普通动作分块 \cite {diffusion_policy}，在动作块执行期间采用开环控制。（b）使用时间集成 \cite {act,hato} 增强的动作分块，实现半闭环控制。（c）我们的慢-快推理流程，展示了通过快速响应调整实现闭环的能力。（d）人类在富接触任务中的控制模式。}{figure.caption.4}{}}
+\@writefile{brf}{\backcite{diffusion_policy}{{4}{\mbox  {IV-B}}{figure.caption.5}}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}1}快策略}{4}{subsubsection.4.2.1}\protected@file@percent }
+\@writefile{brf}{\backcite{cho2014properties}{{4}{\mbox  {IV-B}1}{subsubsection.4.2.1}}}
+\citation{rombach2022high}
+\citation{diffusion_policy}
+\citation{welling2011bayesian}
+\citation{perez2018film}
+\citation{diffusion_policy}
+\citation{chi2024universal}
+\citation{chi2024universal}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces \textbf  {Reactive Diffusion Policy\xspace  (RDP)} 框架概览。（a）RDP 的训练流程，包括第一阶段训练快策略（非对称 Tokenizer）和第二阶段训练慢策略（潜在扩散策略）。（b）RDP 的推理流程。慢策略利用低频观测，通过扩散和动作分块建模复杂行为；快策略使用高频触觉/力输入，并以自回归方式微调慢策略预测的潜在动作块，从而实现闭环控制。}}{5}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:framework}{{6}{5}{\textbf {\alg (RDP)} 框架概览。（a）RDP 的训练流程，包括第一阶段训练快策略（非对称 Tokenizer）和第二阶段训练慢策略（潜在扩散策略）。（b）RDP 的推理流程。慢策略利用低频观测，通过扩散和动作分块建模复杂行为；快策略使用高频触觉/力输入，并以自回归方式微调慢策略预测的潜在动作块，从而实现闭环控制。}{figure.caption.5}{}}
+\@writefile{brf}{\backcite{kingma2013auto}{{5}{\mbox  {IV-B}1}{subsubsection.4.2.1}}}
+\newlabel{eq:loss_at}{{2}{5}{快策略}{equation.4.2}{}}
+\@writefile{brf}{\backcite{rombach2022high}{{5}{\mbox  {IV-B}1}{equation.4.2}}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}2}慢策略}{5}{subsubsection.4.2.2}\protected@file@percent }
+\@writefile{brf}{\backcite{diffusion_policy}{{5}{\mbox  {IV-B}2}{subsubsection.4.2.2}}}
+\@writefile{brf}{\backcite{welling2011bayesian}{{5}{\mbox  {IV-B}2}{subsubsection.4.2.2}}}
+\@writefile{brf}{\backcite{perez2018film}{{5}{\mbox  {IV-B}2}{equation.4.3}}}
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces 不同模块在 RTX 4090 上的推理时间}}{5}{table.caption.6}\protected@file@percent }
+\newlabel{tab:inference_time}{{I}{5}{不同模块在 RTX 4090 上的推理时间}{table.caption.6}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {IV-B}3}慢-快策略的实现建议}{5}{subsubsection.4.2.3}\protected@file@percent }
+\@writefile{brf}{\backcite{diffusion_policy}{{5}{\mbox  {IV-B}3}{subsubsection.4.2.3}}}
+\@writefile{brf}{\backcite{chi2024universal}{{5}{\mbox  {IV-B}3}{subsubsection.4.2.3}}}
+\@writefile{brf}{\backcite{chi2024universal}{{5}{\mbox  {IV-B}3}{subsubsection.4.2.3}}}
+\@writefile{toc}{\contentsline {section}{\numberline {V}实验}{5}{section.5}\protected@file@percent }
+\citation{flexiv_rizon4}
+\citation{flexiv_grav}
+\citation{gelsight_mini}
+\citation{mctac}
+\citation{mctac}
+\citation{flexiv_rizon4}
+\citation{flexiv_rdk}
+\citation{ati_mini45}
+\citation{diffusion_policy}
+\citation{gelsight_mini}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}设置}{6}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}1}硬件}{6}{subsubsection.5.1.1}\protected@file@percent }
+\@writefile{brf}{\backcite{flexiv_rizon4}{{6}{\mbox  {V-A}1}{subsubsection.5.1.1}}}
+\@writefile{brf}{\backcite{flexiv_grav}{{6}{\mbox  {V-A}1}{subsubsection.5.1.1}}}
+\@writefile{brf}{\backcite{gelsight_mini}{{6}{\mbox  {V-A}1}{subsubsection.5.1.1}}}
+\@writefile{brf}{\backcite{mctac}{{6}{\mbox  {V-A}1}{subsubsection.5.1.1}}}
+\@writefile{brf}{\backcite{mctac}{{6}{\mbox  {V-A}1}{subsubsection.5.1.1}}}
+\@writefile{brf}{\backcite{flexiv_rizon4}{{6}{\mbox  {V-A}1}{subsubsection.5.1.1}}}
+\@writefile{brf}{\backcite{flexiv_rdk}{{6}{\mbox  {V-A}1}{subsubsection.5.1.1}}}
+\@writefile{brf}{\backcite{ati_mini45}{{6}{\mbox  {V-A}1}{subsubsection.5.1.1}}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}2}基线}{6}{subsubsection.5.1.2}\protected@file@percent }
+\@writefile{brf}{\backcite{diffusion_policy}{{6}{\mbox  {V-A}2}{subsubsection.5.1.2}}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}3}任务}{6}{subsubsection.5.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}4}评估协议}{6}{subsubsection.5.1.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-A}5}实现细节}{6}{subsubsection.5.1.5}\protected@file@percent }
+\@writefile{brf}{\backcite{gelsight_mini}{{6}{\mbox  {V-A}5}{subsubsection.5.1.5}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}结果}{6}{subsection.5.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 三个实验任务，包括\textit  {削皮}、\textit  {擦拭}和\textit  {双臂抬升}。}}{7}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:task}{{7}{7}{三个实验任务，包括\textit {削皮}、\textit {擦拭}和\textit {双臂抬升}。}{figure.caption.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces 削皮任务中的策略性能}}{7}{table.caption.9}\protected@file@percent }
+\newlabel{tab:peeling_results}{{II}{7}{削皮任务中的策略性能}{table.caption.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces 擦拭任务中的策略性能}}{7}{table.caption.10}\protected@file@percent }
+\newlabel{tab:wiping_results}{{III}{7}{擦拭任务中的策略性能}{table.caption.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces 双臂抬升任务中的策略性能}}{7}{table.caption.11}\protected@file@percent }
+\newlabel{tab:lifting_results}{{IV}{7}{双臂抬升任务中的策略性能}{table.caption.11}{}}
+\citation{gelsight_mini}
+\citation{mctac}
+\citation{hato}
+\citation{act,hato}
+\citation{hato}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces 基线方法的评估结果和失败案例。更多细节请见 \href  {https://reactive-diffusion-policy.github.io/}{网站}。}}{8}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:main_results}{{8}{8}{基线方法的评估结果和失败案例。更多细节请见 \href {https://reactive-diffusion-policy.github.io/}{网站}。}{figure.caption.8}{}}
+\@writefile{brf}{\backcite{gelsight_mini}{{8}{\mbox  {V-B}}{table.caption.11}}}
+\@writefile{brf}{\backcite{mctac}{{8}{\mbox  {V-B}}{table.caption.11}}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces 动作块大小和时间集成的影响}}{8}{table.caption.14}\protected@file@percent }
+\newlabel{tab:temporal_ensemble}{{V}{8}{动作块大小和时间集成的影响}{table.caption.14}{}}
+\@writefile{brf}{\backcite{hato}{{8}{V}{table.caption.14}}}
+\@writefile{brf}{\backcite{act}{{8}{\mbox  {V-B}}{table.caption.14}}}
+\@writefile{brf}{\backcite{hato}{{8}{\mbox  {V-B}}{table.caption.14}}}
+\@writefile{brf}{\backcite{hato}{{8}{\mbox  {V-B}}{table.caption.14}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces RDP 推理过程可视化。红色（左）和蓝色（右）点可视为慢策略预测的动作块。绿色箭头表示推理过程中快策略预测的反应式动作修正方向和幅度（为便于观察进行了放大）。更多细节请见 \href  {https://reactive-diffusion-policy.github.io/}{网站} 上的视频。}}{9}{figure.caption.12}\protected@file@percent }
+\newlabel{fig:policy_explain}{{9}{9}{RDP 推理过程可视化。红色（左）和蓝色（右）点可视为慢策略预测的动作块。绿色箭头表示推理过程中快策略预测的反应式动作修正方向和幅度（为便于观察进行了放大）。更多细节请见 \href {https://reactive-diffusion-policy.github.io/}{网站} 上的视频。}{figure.caption.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces 消融实验。}}{9}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:ablation}{{10}{9}{消融实验。}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces 10 名用户在\textit  {削皮}任务中使用/不使用触觉/力反馈进行遥操作的用户研究结果。}}{9}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:tactar_user_study}{{11}{9}{10 名用户在\textit {削皮}任务中使用/不使用触觉/力反馈进行遥操作的用户研究结果。}{figure.caption.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces 10 名用户在\textit  {削皮}任务（无扰动）中使用/不使用触觉/力反馈时的遥操作数据质量。}}{9}{figure.caption.16}\protected@file@percent }
+\newlabel{fig:teleop_data_quality}{{12}{9}{10 名用户在\textit {削皮}任务（无扰动）中使用/不使用触觉/力反馈时的遥操作数据质量。}{figure.caption.16}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}局限性与未来工作}{9}{section.6}\protected@file@percent }
+\bibstyle{plainnat}
+\bibdata{references}
+\bibcite{aburub2024learning}{{1}{2024}{{Aburub et~al.}}{{Aburub, Beltran-Hernandez, Kamijo, and Hamaya}}}
+\bibcite{ai2024robopack}{{2}{2024}{{Ai et~al.}}{{Ai, Tian, Shi, Wang, Tan, Li, and Wu}}}
+\bibcite{ati_mini45}{{3}{}{{ATI mini45 force/torque sensor.}}{{}}}
+\bibcite{bhattacharjee2013tactile}{{4}{2013}{{Bhattacharjee et~al.}}{{Bhattacharjee, Jain, Vaish, Killpack, and Kemp}}}
+\bibcite{bhirangi2021reskin}{{5}{2021}{{Bhirangi et~al.}}{{Bhirangi, Hellebrekers, Majidi, and Gupta}}}
+\bibcite{bhirangi2024anyskin}{{6}{2024}{{Bhirangi et~al.}}{{Bhirangi, Pattabiraman, Erciyes, Cao, Hellebrekers, and Pinto}}}
+\bibcite{black2024pi_0}{{7}{2024}{{Black et~al.}}{{Black, Brown, Driess, Esmail, Equi, Finn, Fusai, Groom, Hausman, Ichter, et~al.}}}
+\bibcite{bogert2024built}{{8}{2024}{{Bogert et~al.}}{{Bogert, Iyengar, and Fazeli}}}
+\bibcite{buamanee2024bi}{{9}{2024}{{Buamanee et~al.}}{{Buamanee, Kobayashi, Uranishi, and Takemura}}}
+\bibcite{diffusion_policy}{{10}{2023}{{Chi et~al.}}{{Chi, Xu, Feng, Cousineau, Du, Burchfiel, Tedrake, and Song}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces \textit  {削皮}任务中不同遥操作系统的接触力稳定性。相比传统 VR 遥操作，使用 TactAR 采集的数据具有更高接触力稳定性。}}{10}{figure.caption.17}\protected@file@percent }
+\newlabel{fig:data_quality}{{13}{10}{\textit {削皮}任务中不同遥操作系统的接触力稳定性。相比传统 VR 遥操作，使用 TactAR 采集的数据具有更高接触力稳定性。}{figure.caption.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces 数据质量如何影响 RDP（力）在\textit  {削皮}任务中的策略性能。}}{10}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:policy_performance_with_different_teleop}{{14}{10}{数据质量如何影响 RDP（力）在\textit {削皮}任务中的策略性能。}{figure.caption.18}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}结论}{10}{section.7}\protected@file@percent }
+\newlabel{sec:conclusion}{{VII}{10}{结论}{section.7}{}}
+\bibcite{chi2024universal}{{11}{2024}{{Chi et~al.}}{{Chi, Xu, Pan, Cousineau, Burchfiel, Feng, Tedrake, and Song}}}
+\bibcite{cho2014properties}{{12}{2014}{{Cho}}{{}}}
+\bibcite{ding2024bunny}{{13}{2024}{{Ding et~al.}}{{Ding, Qin, Zhu, Jia, Yang, Yang, Qi, and Wang}}}
+\bibcite{fang2024rh20t}{{14}{2024{}}{{Fang et~al.}}{{Fang, Fang, Tang, Liu, Wang, Wang, Zhu, and Lu}}}
+\bibcite{fang2024airexo}{{15}{2024{}}{{Fang et~al.}}{{Fang, Fang, Wang, Ren, Chen, Zhang, Wang, and Lu}}}
+\bibcite{flanagan2006control}{{16}{2006}{{Flanagan et~al.}}{{Flanagan, Bowman, and Johansson}}}
+\bibcite{flexiv_grav}{{17}{}{{Flexiv Grav force control gripper.}}{{}}}
+\bibcite{flexiv_rdk}{{18}{Robotic Development Kit}{{Flexiv RDK }}{{.()}}}
+\bibcite{flexiv_rizon4}{{19}{}{{Flexiv Rizon 4 robotic arm.}}{{}}}
+\bibcite{gelsight_mini}{{20}{}{{Gelsight Mini tactile sensor.}}{{}}}
+\bibcite{gelsight_sdk}{{21}{}{{Gelsight SDK.}}{{}}}
+\bibcite{glauser2019deformation}{{22}{2019}{{Glauser et~al.}}{{Glauser, Panozzo, Hilliges, and Sorkine-Hornung}}}
+\bibcite{guzey2024see}{{23}{2024}{{Guzey et~al.}}{{Guzey, Dai, Evans, Chintala, and Pinto}}}
+\bibcite{he2024foar}{{24}{2024}{{He et~al.}}{{He, Fang, Chen, Fang, and Lu}}}
+\bibcite{hellebrekers2019soft}{{25}{2019}{{Hellebrekers et~al.}}{{Hellebrekers, Kroemer, and Majidi}}}
+\bibcite{hou2024adaptive}{{26}{2024}{{Hou et~al.}}{{Hou, Liu, Chi, Cousineau, Kuppuswamy, Feng, Burchfiel, and Song}}}
+\bibcite{huang20243dvitac}{{27}{2024}{{Huang et~al.}}{{Huang, Wang, Yang, Luo, and Li}}}
+\bibcite{iyer2024open}{{28}{2024}{{Iyer et~al.}}{{Iyer, Peng, Dai, Guzey, Haldar, Chintala, and Pinto}}}
+\bibcite{johansson2007sensory}{{29}{2007}{{Johansson}}{{}}}
+\bibcite{johansson2009coding}{{30}{2009}{{Johansson and Flanagan}}{{}}}
+\bibcite{jones2025beyond}{{31}{2025}{{Jones et~al.}}{{Jones, Mees, Sferrazza, Stachowicz, Abbeel, and Levine}}}
+\bibcite{comp_act}{{32}{2024}{{Kamijo et~al.}}{{Kamijo, Beltran-Hernandez, and Hamaya}}}
+\bibcite{kingma2013auto}{{33}{2013}{{Kingma}}{{}}}
+\bibcite{kobayashi2024alpha}{{34}{2024}{{Kobayashi et~al.}}{{Kobayashi, Buamanee, and Kobayashi}}}
+\bibcite{kuppuswamy2020soft}{{35}{2020}{{Kuppuswamy et~al.}}{{Kuppuswamy, Alspach, Uttamchandani, Creasey, Ikeda, and Tedrake}}}
+\bibcite{lai2022action}{{36}{2022}{{Lai et~al.}}{{Lai, Huang, and Gershman}}}
+\bibcite{lambeta2020digit}{{37}{2020}{{Lambeta et~al.}}{{Lambeta, Chou, Tian, Yang, Maloon, Most, Stroud, Santos, Byagowi, Kammerer, et~al.}}}
+\bibcite{lin2023dtact}{{38}{2023{}}{{Lin et~al.}}{{Lin, Lin, Wang, and Xu}}}
+\bibcite{lin20239dtact}{{39}{2023{}}{{Lin et~al.}}{{Lin, Zhang, Xu, Wu, and Xu}}}
+\bibcite{hato}{{40}{2024}{{Lin et~al.}}{{Lin, Zhang, Li, Qi, Yi, Levine, and Malik}}}
+\bibcite{liu2024forcemimic}{{41}{2024}{{Liu et~al.}}{{Liu, Wang, Wang, Wang, and Lu}}}
+\bibcite{mctac2}{{42}{2025}{{mctac 2.0}}{{}}}
+\bibcite{oller2024tactile}{{43}{2024}{{Oller et~al.}}{{Oller, Berenson, and Fazeli}}}
+\bibcite{opencv}{{44}{}{{OpenCV.}}{{}}}
+\bibcite{pattabiraman2024learning}{{45}{2024}{{Pattabiraman et~al.}}{{Pattabiraman, Cao, Haldar, Pinto, and Bhirangi}}}
+\bibcite{perez2018film}{{46}{2018}{{Perez et~al.}}{{Perez, Strub, De~Vries, Dumoulin, and Courville}}}
+\bibcite{qin2023anyteleop}{{47}{2023}{{Qin et~al.}}{{Qin, Yang, Huang, Van~Wyk, Su, Wang, Chao, and Fox}}}
+\bibcite{mctac}{{48}{2023}{{Ren et~al.}}{{Ren, Zou, and Gu}}}
+\bibcite{rombach2022high}{{49}{2022}{{Rombach et~al.}}{{Rombach, Blattmann, Lorenz, Esser, and Ommer}}}
+\bibcite{sigma7}{{50}{}{{Sigma-7 haptic inteface.}}{{}}}
+\bibcite{sipos2024gelslim}{{51}{2024}{{Sipos et~al.}}{{Sipos, Bogert, and Fazeli}}}
+\bibcite{stassi2014flexible}{{52}{2014}{{Stassi et~al.}}{{Stassi, Cauda, Canavese, and Pirri}}}
+\bibcite{sundaram2019learning}{{53}{2019}{{Sundaram et~al.}}{{Sundaram, Kellnhofer, Li, Zhu, Torralba, and Matusik}}}
+\bibcite{taylor2022gelslim}{{54}{2022}{{Taylor et~al.}}{{Taylor, Dong, and Rodriguez}}}
+\bibcite{tomo2018new}{{55}{2018}{{Tomo et~al.}}{{Tomo, Regoli, Schmitz, Natale, Kristanto, Somlor, Jamone, Metta, and Sugano}}}
+\bibcite{welling2011bayesian}{{56}{2011}{{Welling and Teh}}{{}}}
+\bibcite{wettels2008biomimetic}{{57}{2008}{{Wettels et~al.}}{{Wettels, Santos, Johansson, and Loeb}}}
+\bibcite{wu2024gello}{{58}{2024}{{Wu et~al.}}{{Wu, Shentu, Yi, Lin, and Abbeel}}}
+\bibcite{wu2020capacitivo}{{59}{2020}{{Wu et~al.}}{{Wu, Tan, Zhang, Seyed, and Yang}}}
+\bibcite{xu2024cushsense}{{60}{2024}{{Xu et~al.}}{{Xu, Zhong, Zhang, Liang, Virtue, Madan, and Bhattacharjee}}}
+\bibcite{xu2015stretch}{{61}{2015}{{Xu et~al.}}{{Xu, Tairych, and Anderson}}}
+\bibcite{yan2021soft}{{62}{2021}{{Yan et~al.}}{{Yan, Hu, Yang, Yuan, Song, Pan, and Shen}}}
+\bibcite{ye2024morpheus}{{63}{2024}{{Ye et~al.}}{{Ye, Hu, Bian, Kulm, and Bhattacharjee}}}
+\bibcite{yu2024mimictouch}{{64}{2024}{{Yu et~al.}}{{Yu, Han, Wang, Saxena, Xu, and Zhao}}}
+\bibcite{yu2023precise}{{65}{2023}{{Yu et~al.}}{{Yu, Xu, Yao, Ren, Tang, Li, Gu, and Lu}}}
+\bibcite{yuan2017gelsight}{{66}{2017}{{Yuan et~al.}}{{Yuan, Dong, and Adelson}}}
+\bibcite{robot_synesthesia}{{67}{2024}{{Yuan et~al.}}{{Yuan, Che, Qin, Huang, Yin, Lee, Wu, Lim, and Wang}}}
+\bibcite{Ze2024DP3}{{68}{2024}{{Ze et~al.}}{{Ze, Zhang, Zhang, Hu, Wang, and Xu}}}
+\bibcite{zhang2019effective}{{69}{2019}{{Zhang et~al.}}{{Zhang, Kan, Yang, Tse, and Wang}}}
+\bibcite{act}{{70}{2023{}}{{Zhao et~al.}}{{Zhao, Kumar, Levine, and Finn}}}
+\bibcite{zhao2023learning}{{71}{2023{}}{{Zhao et~al.}}{{Zhao, Kumar, Levine, and Finn}}}
+\bibcite{zhou2024contact}{{72}{2024}{{Zhou et~al.}}{{Zhou, Jiao, Li, Fang, and Chen}}}
+\citation{mctac,mctac2}
+\citation{flexiv_grav}
+\citation{taylor2022gelslim}
+\citation{zhang2019effective}
+\citation{gelsight_mini}
+\citation{gelsight_mini}
+\citation{gelsight_mini}
+\citation{mctac}
+\citation{flexiv_rdk}
+\@writefile{toc}{\contentsline {section}{Appendix}{14}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {A}硬件细节}{14}{subsection.Appendix.A.1}\protected@file@percent }
+\newlabel{sec:supp_hardware}{{A}{14}{硬件细节}{subsection.Appendix.A.1}{}}
+\@writefile{brf}{\backcite{mctac}{{14}{A}{subsection.Appendix.A.1}}}
+\@writefile{brf}{\backcite{mctac2}{{14}{A}{subsection.Appendix.A.1}}}
+\@writefile{brf}{\backcite{flexiv_grav}{{14}{A}{subsection.Appendix.A.1}}}
+\@writefile{brf}{\backcite{taylor2022gelslim}{{14}{A}{subsection.Appendix.A.1}}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces 针对本文任务改进的 MCTac 传感器。左侧为夹爪集成示意图，右侧为基于相机的触觉传感器详细结构和组件。}}{14}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:markerTac}{{15}{14}{针对本文任务改进的 MCTac 传感器。左侧为夹爪集成示意图，右侧为基于相机的触觉传感器详细结构和组件。}{figure.caption.22}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces 改进版 MCTac 光学触觉传感器的示例图像。}}{14}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:mctac_image}{{16}{14}{改进版 MCTac 光学触觉传感器的示例图像。}{figure.caption.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {B}TactAR 的实现细节}{14}{subsection.Appendix.A.2}\protected@file@percent }
+\newlabel{sec:supp_tactar_details}{{B}{14}{TactAR 的实现细节}{subsection.Appendix.A.2}{}}
+\newlabel{eq:arrows_tcp}{{4}{14}{TactAR 的实现细节}{equation.Appendix.A.4}{}}
+\newlabel{eq:arrows_ar}{{5}{14}{TactAR 的实现细节}{equation.Appendix.A.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {C}触觉表示细节}{14}{subsection.Appendix.A.3}\protected@file@percent }
+\newlabel{sec:supp_tactile_pca}{{C}{14}{触觉表示细节}{subsection.Appendix.A.3}{}}
+\@writefile{brf}{\backcite{zhang2019effective}{{14}{C}{subsection.Appendix.A.3}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {D}数据采集过程细节}{14}{subsection.Appendix.A.4}\protected@file@percent }
+\newlabel{sec:supp_dataset}{{D}{14}{数据采集过程细节}{subsection.Appendix.A.4}{}}
+\@writefile{brf}{\backcite{gelsight_mini}{{14}{D}{subsection.Appendix.A.4}}}
+\@writefile{brf}{\backcite{mctac}{{14}{D}{subsection.Appendix.A.4}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {E}评估协议细节}{14}{subsection.Appendix.A.5}\protected@file@percent }
+\newlabel{sec:supp_evaluation}{{E}{14}{评估协议细节}{subsection.Appendix.A.5}{}}
+\citation{huang20243dvitac}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces GelSight Mini\cite  {gelsight_mini} 标记点形变场的 PCA 重构结果示例。原始触觉图像作为背景显示。}}{15}{figure.caption.24}\protected@file@percent }
+\@writefile{brf}{\backcite{gelsight_mini}{{15}{17}{figure.caption.24}}}
+\newlabel{fig:pca_reconstruction}{{17}{15}{GelSight Mini\cite {gelsight_mini} 标记点形变场的 PCA 重构结果示例。原始触觉图像作为背景显示。}{figure.caption.24}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces 我们触觉表示中 PCA 的前四个主成分（C1-C4）。这些成分分别对应切向力（C1、C3）、扭转力矩（C2）和法向力（C4）。}}{15}{figure.caption.25}\protected@file@percent }
+\newlabel{fig:pca_explain}{{18}{15}{我们触觉表示中 PCA 的前四个主成分（C1-C4）。这些成分分别对应切向力（C1、C3）、扭转力矩（C2）和法向力（C4）。}{figure.caption.25}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces 用于 PCA 嵌入的触觉数据集中的物体。}}{15}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:tactile_dataset}{{19}{15}{用于 PCA 嵌入的触觉数据集中的物体。}{figure.caption.26}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {F}推理过程细节}{15}{subsection.Appendix.A.6}\protected@file@percent }
+\newlabel{sec:supp_impl_details}{{F}{15}{推理过程细节}{subsection.Appendix.A.6}{}}
+\@writefile{brf}{\backcite{flexiv_rdk}{{15}{F}{subsection.Appendix.A.6}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {G}更多消融结果}{15}{subsection.Appendix.A.7}\protected@file@percent }
+\newlabel{sec:supp_more_ablation_results}{{G}{15}{更多消融结果}{subsection.Appendix.A.7}{}}
+\@writefile{brf}{\backcite{huang20243dvitac}{{15}{G}{subsection.Appendix.A.7}}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces RDP（力）在削皮任务中的性能}}{15}{table.caption.27}\protected@file@percent }
+\newlabel{tab:rebuttal_results}{{VI}{15}{RDP（力）在削皮任务中的性能}{table.caption.27}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {H}TactAR 用户研究细节}{15}{subsection.Appendix.A.8}\protected@file@percent }
+\newlabel{sec:supp_user_study_details}{{H}{15}{TactAR 用户研究细节}{subsection.Appendix.A.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {I}超参数细节}{15}{subsection.Appendix.A.9}\protected@file@percent }
+\newlabel{sec:supp_hyperparam}{{I}{15}{超参数细节}{subsection.Appendix.A.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces RDP 和 DP 的超参数。}}{16}{table.caption.28}\protected@file@percent }
+\newlabel{tab:hyperparams}{{VII}{16}{RDP 和 DP 的超参数。}{table.caption.28}{}}
+\gdef \@abspage@last{16}

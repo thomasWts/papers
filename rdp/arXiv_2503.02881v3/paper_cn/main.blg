@@ -1,0 +1,50 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: plainnat.bst
+Database file #1: references.bib
+Warning--empty journal in ai2024robopack
+Warning--empty journal in lai2022action
+Warning--can't use both volume and number fields in perez2018film
+You've used 72 entries,
+            2773 wiz_defined-function locations,
+            939 strings with 19688 characters,
+and the built_in function-call counts, 41298 in all, are:
+= -- 3556
+> -- 3107
+< -- 26
++ -- 1050
+- -- 975
+* -- 3515
+:= -- 6198
+add.period$ -- 224
+call.type$ -- 72
+change.case$ -- 539
+chr.to.int$ -- 69
+cite$ -- 147
+duplicate$ -- 1728
+empty$ -- 2925
+format.name$ -- 1043
+if$ -- 8738
+int.to.chr$ -- 4
+int.to.str$ -- 1
+missing$ -- 63
+newline$ -- 361
+num.names$ -- 256
+pop$ -- 1172
+preamble$ -- 1
+purify$ -- 475
+quote$ -- 0
+skip$ -- 1512
+stack$ -- 0
+substring$ -- 1218
+swap$ -- 336
+text.length$ -- 20
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 792
+warning$ -- 3
+while$ -- 269
+width$ -- 0
+write$ -- 903
+(There were 3 warnings)

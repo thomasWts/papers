@@ -1,0 +1,685 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{times}
+
+% numbers option provides compact numerical references in the text. 
+\usepackage[numbers]{natbib}
+\usepackage[pagebackref=true,breaklinks=true,bookmarks=true,colorlinks]{hyperref}
+\usepackage{url}
+\usepackage{tikz} % import tikz package for drawing
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{mathrsfs}
+\usepackage{etoolbox}
+\usepackage{xspace}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{adjustbox}
+\usepackage{xfrac}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{bm}
+\usepackage{amsfonts}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK SC}[ItalicFont=AR PL KaitiM GB]
+\setCJKsansfont{Noto Sans CJK SC}
+\setCJKmonofont{Noto Sans Mono CJK SC}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\contentsname}{目录}
+\raggedbottom
+
+\definecolor{deepblue}{HTML}{047bff}
+
+\newcommand{\etc}{\textit{etc}}
+\newcommand{\etal}{\textit{et al}. }
+\newcommand{\ie}{\textit{i}.\textit{e}., }
+\newcommand{\eg}{\textit{e}.\textit{g}., }
+\newcommand{\teleop}{TactAR\xspace}
+\newcommand{\alg}{Reactive Diffusion Policy\xspace}
+\newcommand{\ourwebsite}[0]{\href{https://reactive-diffusion-policy.github.io/}{reactive-diffusion-policy.github.io}}
+
+\hypersetup{
+   pdfauthor={Han Xue, Jieji Ren, Wendi Chen, Gu Zhang, Yuan Fang, Guoying Gu, Huazhe Xu, Cewu Lu},
+   pdftitle={Reactive Diffusion Policy},
+   pdfsubject={Robotics},
+   pdfkeywords={Reactive Diffusion Policy; TactAR; tactile feedback; imitation learning}
+}
+
+
+\begin{document}
+
+% paper title
+\title{反应式扩散策略：\\ \LARGE{面向富接触操作的慢-快视觉-触觉策略学习}}
+\vspace{-0.2in}
+
+
+\author{Han Xue$^{1*}$\quad Jieji Ren$^{1*}$\quad Wendi Chen$^{1*}$\\ Gu Zhang$^{234\dagger}$\quad Yuan Fang$^{1\dagger}$\quad Guoying Gu$^{1}$\quad Huazhe Xu$^{234\ddagger}$\quad Cewu Lu$^{15\ddagger}$\vspace{0.03in}\\
+
+$^1$Shanghai Jiao Tong University\quad$^2$Tsinghua University, IIIS\quad$^3$Shanghai Qi Zhi Institute\quad \\$^4$Shanghai AI Laboratory
+$^5$Shanghai Innovation Institute \vspace{0.03in}\\\quad$^*$同等贡献\quad$^\dagger$同等贡献\quad  $^\ddagger$同等指导\vspace{0.1in}\\
+
+\href{https://reactive-diffusion-policy.github.io/}{\color{deepblue}\textbf{reactive-diffusion-policy.github.io}\xspace}\vspace{-0.1in}}
+
+% avoiding spaces at the end of the author lines is not a problem with
+% conference papers because we don't use \thanks or \IEEEmembership
+
+
+% \maketitle
+\IEEEpeerreviewmaketitle
+\twocolumn[{%
+    \renewcommand\twocolumn[1][]{#1}%
+        \maketitle
+        \vspace{-5mm}
+	\begin{center}
+
+\vspace{-0cm}
+    \includegraphics[width=18cm]{figure/teaser.pdf}
+    \captionof{figure}{\textbf{\teleop} 是一种低成本且通用的遥操作系统，可通过增强现实（Augmented Reality, AR）提供实时触觉/力反馈。\textbf{\alg (RDP)} 是一种慢-快模仿学习算法：它利用慢策略网络建模复杂动作轨迹，并利用快策略网络基于高频触觉/力反馈实现闭环控制。}
+    \label{fig:teaser}
+    \end{center}
+}]
+
+\begin{abstract}
+人类能够结合视觉和触觉完成复杂的富接触任务，并具备对外部变化快速响应、对接触力进行自适应控制等高度反应式能力；然而，这对机器人而言仍然十分困难。现有视觉模仿学习（Imitation Learning, IL）方法依赖动作分块（action chunking）来建模复杂行为，但在执行动作块期间缺乏对实时触觉反馈即时响应的能力。此外，大多数遥操作系统难以提供细粒度的触觉/力反馈，从而限制了可执行任务的范围。为解决这些挑战，我们提出 TactAR，一种通过增强现实（AR）提供实时触觉反馈的低成本遥操作系统；同时提出 Reactive Diffusion Policy（RDP，反应式扩散策略），一种用于学习富接触操作技能的新型慢-快视觉-触觉模仿学习算法。RDP 采用两级层次结构：（1）慢速潜在扩散策略，以低频在潜在空间中预测高层动作块；（2）快速非对称 tokenizer，以高频基于触觉反馈进行闭环控制。该设计在统一框架内同时实现了复杂轨迹建模与快速反应式行为。通过在三个具有挑战性的富接触任务上的广泛评估，RDP 相比最先进的视觉 IL 基线显著提升了性能。此外，实验表明 RDP 可适用于不同的触觉/力传感器。代码和视频见 \ourwebsite。
+\end{abstract}
+
+\section{引言}
+人类在日常生活中能够结合视觉和触觉完成许多精细的富接触任务（\eg 给蔬菜削皮）。然而，这些对人类而言看似简单的富接触任务，对机器人来说却相当具有挑战性。一些神经科学研究 \cite{johansson2009coding, flanagan2006control, johansson2007sensory} 表明，人类执行富接触任务时，其过程可以分为两个组成部分：\textbf{1) 前馈/预测性动作}，以及\textbf{2) 基于触觉等感知反馈的闭环微调}。受此启发，我们希望开发一种机器人学习系统，使其在执行复杂富接触任务时能够模拟人类的控制模式。
+
+
+近年来，视觉模仿学习（IL）方法 \cite{diffusion_policy, act} 在多种真实世界任务中展现出很强的性能。该方向的代表性工作，如 Diffusion Policy \cite{diffusion_policy}、ACT \cite{act} 和 $ \pi_0 $\cite{black2024pi_0}，采用了\textbf{动作分块}来缓解长序列中的误差累积并提升时间一致性。动作分块还能够有效建模人类示范中常见的非马尔可夫行为，例如暂停或振荡运动。然而，这些方法在动作块执行期间处于\textbf{开环}状态，使得策略无法在富接触任务中即时响应环境变化。此外，缺乏触觉输入也显著限制了这些方法的能力。因此，这些 IL 方法主要局限于不需要精确力控或快速响应的低精度任务（\eg 抓取放置、推拉）。
+
+为弥补纯视觉输入的局限，许多方法 \cite{hato, huang20243dvitac, pattabiraman2024learning, yu2024mimictouch, jones2025beyond} 探索了将触觉输入融入模仿学习策略。然而，大多数研究仅关注观测层面，利用触觉输入提供视觉遮挡或接触状态判定等附加信息。在动作层面，这些方法仍依赖传统动作分块进行动作预测，限制了其在动作块执行过程中的快速响应能力。此外，多数方法使用传统遥操作采集人类示范数据，难以获得带有细粒度触觉反馈的高质量动作数据。这一限制也制约了这些方法能够有效完成的任务类型。
+
+在本文中，我们提出两个关键组件，以解决上述视觉-触觉模仿学习问题：
+\begin{itemize}
+    \item 一个名为 \textbf{TactAR} 的\textbf{遥操作系统}，能够通过增强现实（AR）实时提供细粒度触觉/力反馈。
+    \item 一个名为 \textbf{Reactive Diffusion Policy (RDP)} 的\textbf{模仿学习算法}，它保留动作分块的优势，同时在每个动作块执行期间基于触觉信号实现高频闭环控制。
+\end{itemize}
+
+在提出的 \teleop 遥操作系统中，我们使用 Meta Quest3 通过增强现实（AR）提供实时触觉/力反馈。我们将 3D 形变场作为不同传感器触觉/力反馈的统一表示（图 \ref{fig:teaser} 左）。系统在 AR 中渲染 3D 形变场，并在虚拟空间中将其附着到机器人末端执行器上。系统还支持在 AR 中实时串流触觉传感器相机和 RGB 相机。这样，用户在遥操作过程中可以获得丰富的接触信息，包括触觉图像、法向力、切向力和扭转力矩。我们的 \teleop 系统强调通用性和可获得性：（1）支持多种触觉/力传感器；（2）可以容易地部署到不同机器人本体上；（3）成本很低（Meta Quest3 约 \$500）。
+
+为利用 \teleop 系统采集的高质量视觉-触觉数据，我们提出名为 \alg（RDP）的模仿学习算法（图 \ref{fig:teaser} 右）。受人类在富接触任务中的控制策略启发，我们采用“慢-快”层次化控制流程。慢网络\textbf{（潜在扩散策略，Latent Diffusion Policy, LDP）}类似\textbf{神经规划器}，以低频（1-2 Hz）在潜在空间中预测高层动作块，对应于\textbf{预测性动作}；随后，快网络\textbf{（非对称 Tokenizer，Asymmetric Tokenizer, AT）}类似\textbf{可学习阻抗控制器}，基于高频触觉反馈（20-30 Hz）微调潜在动作块，对应于\textbf{闭环微调}。这种层次结构使慢网络能够通过扩散模型 \cite{diffusion_policy} 和动作分块保留复杂、非马尔可夫动作建模能力，同时使快网络通过实时触觉反馈实现精确力控和快速响应。
+
+我们在三个具有挑战性的富接触任务上进行了实验，用于评估模型在以下方面的表现：（1）精度；（2）精确且自适应的力控；（3）扰动下的快速响应；（4）双臂协调。真实世界实验表明，我们的 \alg 算法能够在建模复杂动作的同时保持非常快速的反应式行为，相比最先进的 IL 基线，在三个任务上均取得显著性能提升（$>35\%$）。我们还开展了用户研究和定量分析，以验证 \teleop 遥操作系统采集数据的高质量。此外，我们进行了跨传感器实验，证明 RDP 可适用于多种触觉/力传感器（GelSight Mini\cite{gelsight_mini}、MCTac \cite{mctac} 和内置关节力矩传感器 \cite{flexiv_rizon4}）。\teleop 遥操作系统和 \alg 算法的代码见 \ourwebsite。
+
+\begin{figure*}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/system_layout.pdf}
+    \caption{\textbf{\teleop}\xspace 遥操作系统概览。该系统可通过增强现实（AR）提供实时触觉/力反馈。触觉反馈被表示为 3D 形变场，这是一种适用于多种不同触觉/力传感器的通用表示。3D 形变场在 AR 中被渲染并“附着”到机器人末端执行器上，使用户能够在三维空间中感知丰富的接触信息。\teleop 还支持多个 RGB 相机和光学触觉传感器的实时串流。更多细节请见补充材料中的视频。}
+    \label{fig:teleop_system}
+    \vspace{-5mm}
+\end{figure*}
+
+
+\section{相关工作}
+
+\subsection{机器人中的触觉/力感知硬件}
+许多机器人任务都需要与物理世界发生接触交互。相比 RGB 相机，触觉传感器和力传感器能够提供更丰富的接触物理信息。每类传感器都有其优势和局限。安装在机器人末端执行器上的力传感器或机器人手臂上的关节力矩传感器可以直接获得力/力矩读数，并且较不容易损坏。不过，力和力矩传感器容易受到信号噪声影响，尤其是在快速运动过程中，并且通常成本较高。
+
+触觉传感器可分为电学传感器和光学传感器。电学传感器利用电容 \cite{glauser2019deformation,wu2020capacitivo,xu2015stretch,xu2024cushsense}、电阻 \cite{sundaram2019learning,bhattacharjee2013tactile,stassi2014flexible}、MEMS \cite{wettels2008biomimetic} 或磁性颗粒 \cite{bhirangi2021reskin,hellebrekers2019soft,tomo2018new,yan2021soft,bhirangi2024anyskin} 来感知接触。这类传感器通常更紧凑、更薄，但空间分辨率较低，制造过程复杂。只有部分电学触觉传感器能够直接输出法向力和切向力 \cite{bhirangi2024anyskin}，但它们依赖与力/力矩传感器配合的复杂标定过程。
+
+光学触觉传感器 \cite{yuan2017gelsight,taylor2022gelslim,lambeta2020digit,mctac,lin20239dtact, lin2023dtact, kuppuswamy2020soft} 是另一类代表，包括 GelSight~\cite{yuan2017gelsight}、GelSlim~\cite{taylor2022gelslim}、MCTac\cite{mctac} 和 9DTact~\cite{lin20239dtact, lin2023dtact} 等；它们通过相机采集高分辨率图像来跟踪凝胶形变。光学传感器也可以配备标记点，以更好地跟踪凝胶表面的法向和切向形变场。相比电学传感器或力/力矩传感器，光学触觉传感器更容易制造、成本更低且信号噪声更小。力和力矩信息可以通过凝胶表面的切向场隐式表示，但通常依赖复杂标定过程 \cite{zhang2019effective} 间接计算力/力矩值。本文使用两种不同的光学触觉传感器（GelSight Mini \cite{gelsight_mini} 和 MCTac\cite{mctac}）以及机器人手臂的关节力矩传感器，以进一步释放触觉/力感知的潜力。
+
+\subsection{机器人数据采集系统}
+遥操作是利用机器人采集专家数据的常见方式。当前遥操作系统主要基于 VR 控制器 \cite{iyer2024open}、手部跟踪 \cite{qin2023anyteleop} 或借助硬件进行直接关节映射 \cite{wu2024gello,fang2024airexo,act}。大多数遥操作系统仅依赖视觉反馈，因此难以完成精细的富接触任务。
+
+一类触觉遥操作系统依赖同构硬件。Bi-ACT \cite{buamanee2024bi} 和 \citet{kobayashi2024alpha} 结合 ALOHA \cite{act} 使用双边控制获得力反馈。由于采用同构硬件设计，这类遥操作系统难以部署到不同硬件平台。另一类遥操作系统使用力/力矩传感器提供触觉反馈。FoAR \cite{he2024foar} 使用触觉遥操作设备 \cite{sigma7, fang2024rh20t} 获得力反馈，但成本相对较高。ForceMimic \cite{liu2024forcemimic} 在手持设备 \cite{chi2024universal} 上增加力传感器来获得力反馈，但受姿态估计不准确影响，因此无法直接训练端到端策略。ACP \cite{hou2024adaptive} 使用低刚度柔顺动觉示教系统提供触觉反馈，但需要为末端执行器设计复杂的定制适配器。
+
+一些研究使用 VR 头显中的振动 \cite{comp_act, aburub2024learning, zhou2024contact,ding2024bunny} 来获得触觉反馈，但这些系统只能提供非常粗粒度的接触信息。我们的方法结合了低成本 VR 控制器和触觉感知的优势，通过增强现实获得触觉反馈，同时保留精细富接触任务所需的精度。此外，我们的遥操作系统灵活且易于部署到不同触觉传感器和机器人平台上。
+
+
+
+\subsection{视觉-触觉操作}
+触觉感知在机器人操作中至关重要，它能够弥补视觉遮挡，并在复杂任务中提供力/力矩反馈。尽管带触觉感知的操作研究已有很长历史
+\cite{yu2023precise,robot_synesthesia,guzey2024see,ai2024robopack}，许多方法仍依赖任务特定建模 \cite{oller2024tactile,ai2024robopack}、手工设计的基元 \cite{yu2023precise,ye2024morpheus} 或手工构造的奖励 \cite{robot_synesthesia}，限制了它们在不同任务上的泛化能力。
+
+视觉模仿学习的最新进展（例如 \cite{diffusion_policy, act,Ze2024DP3}）展现了以端到端方式学习复杂任务的潜力。若干研究 \cite{hato, huang20243dvitac,bogert2024built,yu2024mimictouch} 尝试将触觉感知与模仿学习结合，但多数仅关注法向力读数，限制了其在多样任务中的适用性。只有少量工作将切向力/力矩数据用于模仿学习。MimicTouch \cite{yu2024mimictouch} 使用基于 GelSight \cite{yuan2017gelsight} 的手持设备进行离线策略训练，但由于人手和机器人夹爪之间存在本体差异而省略视觉输入，限制了任务通用性。类似地，Bogert \etal  \cite{bogert2024built} 使用 GelSlim \cite{sipos2024gelslim} 的切向力场进行跨机器人本体的策略迁移，但同样排除了视觉输入，使其方法局限于简单任务。
+
+相比之下，我们的方法将法向力、切向力和视觉 RGB 输入结合到统一的视觉-触觉策略中，从而能够部署到更广泛的任务中。通过同时整合触觉和视觉模态，我们的方法克服了先前工作的局限，并在机器人操作中实现了更强的通用性。
+
+\section{遥操作系统：\teleop} \label{sec:teleop}
+\teleop 是一个基于 AR 的遥操作系统（见图 \ref{fig:teleop_system}），可为复杂富接触任务提供实时触觉/力反馈。\teleop 系统设计的主要特征包括：
+\begin{itemize}
+
+\item \textbf{通过 AR 提供实时触觉/力反馈。} 触觉/力传感器的 3D 形变/力场可以通过增强现实（AR）实时渲染。经过简单标定后，3D 形变场会在 AR 中“附着”到机器人末端执行器上，从而向用户提供实时触觉/力/力矩反馈。
+\item \textbf{跨传感器与跨本体部署。} 该系统可部署于不同类型的触觉/力传感器以及不同机器人手臂（单臂或双臂）。
+\item \textbf{低成本。} 系统不需要专用或同构硬件来提供触觉反馈，只需一个消费级 VR 头显（Meta Quest3）进行遥操作，成本仅约 $\$500$。
+
+
+\end{itemize}
+
+接下来，我们将介绍 \teleop 的关键组件和特性。
+
+\subsection{3D 形变场提取}\label{sec:marker_field_extraction}
+凝胶表面的标记点阵列（图 \ref{fig:deformation_field}）能够捕捉丰富的接触信息，但从 2D 光流推导力需要借助昂贵传感器进行复杂标定。为提高可获得性，我们转而可视化 3D 形变场。对于触觉图像 $I_t$，我们使用 OpenCV \cite{opencv} 提取归一化标记点位置 $D_t$。我们使用基于评分的跟踪算法 \cite{gelsight_sdk} 计算初始帧 $D_0$ 与当前帧 $D_t$ 之间的 2D 光流：
+
+\begin{equation}
+    F_t = [\mathbf{d}_x, \mathbf{d}_y]=Flow(D_{0}, D_{t})
+    \label{eq:flow_2d}
+\end{equation}
+
+随后在 AR 中渲染 3D 形变场 $V_t=[\mathbf{d}_x, \mathbf{d}_y, \mathbf{o}_z]$（其中包含 z 方向偏移 $\mathbf{o_z}$）。对于力传感器，我们直接可视化 $V_t=[\mathbf{f}_x, \mathbf{f}_y, \mathbf{f}_z]$。
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{figure/marker_motion.pdf}
+    \caption{GelSight Mini \cite{gelsight_mini} 在不同接触模式下的标记点形变场示例。}
+    \label{fig:deformation_field}
+    \vspace{-3mm}
+\end{figure}
+\subsection{AR 中的实时触觉/力反馈渲染}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{figure/vr_calibration.pdf}
+    \caption{AR 中的标定过程。用户调整虚拟坐标系的平移和旋转，使其与预定义 TCP 位置（白色球体）以及世界坐标系原点对齐。}
+    \label{fig:calibration}
+    \vspace{-3mm}
+\end{figure}
+我们的 \teleop 系统通过 Unity 使用 Meta Quest3 的彩色透视模式创建 AR 环境。Quest3 内置 SLAM 算法跟踪头显/控制器位姿，并通过简单标定过程完成 AR 空间与机器人空间之间的初始坐标对齐（图 \ref{fig:calibration}）。基于 ROS2 的架构（图 \ref{fig:teleop_system}）同步来自触觉/力传感器、机器人控制器和 RGB 相机的数据流。触觉/力信息（3D 形变场 $V_t$）使用实时机器人 TCP 位姿进行变换，并在 AR 空间中渲染。可选地，我们的 \teleop 系统还支持多视角 RGB 相机（见图 \ref{fig:teleop_system}）和触觉相机的实时串流，以提供更沉浸的遥操作体验。关于系统延迟和 \teleop 的更多细节，请见附录 \ref{sec:supp_tactar_details} 和我们的网站。
+
+
+\subsection{通用性与可获得性}
+我们的 \teleop 系统面向通用性和易获得性设计，具有以下性质：
+\begin{itemize}
+    \item \textbf{跨传感器。} 我们的 \teleop 系统使用 3D 形变场作为触觉/力反馈的统一表示，可应用于许多不同触觉/力传感器。本文实验使用以下传感器：（1）GelSight Mini \cite{gelsight_mini}（Robotics Package）光学触觉传感器；（2）我们改进的 MCTac \cite{mctac} 光学触觉传感器；（3）Flexiv Rizon \cite{flexiv_rizon4} 机器人手臂内置关节力矩传感器。我们的 \teleop 系统高度模块化，甚至支持同时使用不同触觉/力传感器进行 AR 可视化（见图 \ref{fig:teaser}）。理论上，我们的遥操作系统也兼容 AnySkin \cite{bhirangi2024anyskin} 等电学触觉传感器，因为其数据类型通常可以表示为稀疏 3D 力场。
+    
+    \item \textbf{跨本体部署。} 我们的 \teleop 系统可以容易地部署到不同机器人手臂和夹爪上。AR 中的触觉反馈只需要机器人 TCP 位姿和 3D 形变场，而机器人手臂采用 TCP 控制。我们还支持单臂和双臂控制。因此，\teleop 不受特定硬件配置参数和自由度限制。相比其他基于同构硬件的触觉遥操作系统 \cite{comp_act, buamanee2024bi}，我们的系统只需要一个 Meta Quest3 VR 头显，显著降低了复现难度。
+    \item \textbf{低成本。} 我们的 \teleop 系统由低成本硬件构建。用于遥操作和 AR 反馈的 Meta Quest3 VR 头显售价为 $\$499$。实验使用两种不同的光学触觉传感器：（1）GelSight Mini Robotics Package \cite{gelsight_mini}，商业化产品，售价 $\$549$；（2）我们定制的 MCTac \cite{mctac}，实验室制造成本约为 $\$50$，未来工业制造中仍有较大降本空间。相比售价约 $\$3000$ 的 ATI mini45 \cite{ati_mini45} 等力/力矩传感器，光学触觉传感器具有显著成本优势。
+\end{itemize}
+
+
+\begin{figure}[!ht]
+    \centering    
+    \includegraphics[width=\columnwidth]{figure/pipeline_comparison.pdf}
+    \caption{不同流程的比较。（a）普通动作分块 \cite{diffusion_policy}，在动作块执行期间采用开环控制。（b）使用时间集成 \cite{act,hato} 增强的动作分块，实现半闭环控制。（c）我们的慢-快推理流程，展示了通过快速响应调整实现闭环的能力。（d）人类在富接触任务中的控制模式。}
+    \label{fig:pipeline_comparison}
+    \vspace{-7mm}
+\end{figure}
+
+\section{学习算法：\alg} \label{sec:algorithm}
+本节介绍 \alg ~(RDP)，这是一种慢-快模仿学习算法：它既能通过快网络即时响应触觉/力反馈，又能通过慢网络保持扩散模型强大的建模能力。
+
+\subsection{触觉/力表示}
+\label{sec:tactile_representation}
+
+对于光学触觉传感器（例如 Gelsight Mini \cite{gelsight_mini}），我们对式 \ref{eq:flow_2d} 中的标记点形变场 $\mathbf{F}$ 进行主成分分析（Principal Component Analysis, PCA），得到低维表示。使用 PCA 特征使模型对标记点形变场的跟踪误差和噪声更加鲁棒。此外，当凝胶损坏或更换导致纹理和光照变化时，PCA 特征也更加鲁棒。关于触觉表示以及用于 PCA 的触觉数据集，更多细节请见附录 \ref{sec:supp_tactile_pca} 和附录 \ref{sec:supp_dataset}。
+
+对于力表示，我们简单地将 6 维广义力（力 + 力矩）拼接到观测向量中。
+
+\subsection{慢-快策略学习}
+
+\begin{figure*}[!ht]
+    \centering
+    \includegraphics[width=\textwidth]{figure/network_pipeline.pdf}
+    \caption{\textbf{\alg(RDP)} 框架概览。（a）RDP 的训练流程，包括第一阶段训练快策略（非对称 Tokenizer）和第二阶段训练慢策略（潜在扩散策略）。（b）RDP 的推理流程。慢策略利用低频观测，通过扩散和动作分块建模复杂行为；快策略使用高频触觉/力输入，并以自回归方式微调慢策略预测的潜在动作块，从而实现闭环控制。}
+    \label{fig:framework}
+    \vspace{-5mm}
+\end{figure*}
+
+已有工作 \cite{diffusion_policy,zhao2023learning} 表明，预测动作序列或动作块 \cite{lai2022action} 能有效保持动作的时间一致性，并处理非马尔可夫或空闲动作，从而在策略学习中取得更优性能。然而，在执行动作块时，这类方法可被视为开环策略，无法利用触觉等高频信号进行实时反馈。VISK \cite{pattabiraman2024learning} 使用时间集成来缓解这一问题。如图 \ref{fig:pipeline_comparison} 所示，时间集成通过聚合同一时间步多次迭代的预测，在闭环控制和序列一致性之间取得平衡。该方案的一个显著缺点是会削弱策略建模多模态分布和非马尔可夫动作的能力，使其容易出现卡住等问题。此外，我们发现策略性能对时间集成的平滑系数非常敏感，这进一步降低了策略的适用性。
+
+为打破序列建模与闭环控制之间的上述权衡，我们提出图 \ref{fig:framework} 所示的慢-快策略学习框架 \alg（RDP）。RDP 是一种慢-快潜在扩散模型（Latent Diffusion Model, LDM）\cite{rombach2022high}，它在不同阶段显式处理不同频率的信号。具体而言，我们首先训练一个非对称 tokenizer（AT），将原始动作块转换到潜在空间。AT 解码器除了潜在动作块外，还将瞬时触觉表示作为输入。对于策略学习，我们训练一个慢速潜在扩散策略（LDP），以类似 Diffusion Policy \cite{diffusion_policy} 的方式根据观测预测潜在动作块。推理时，我们以较低频率采样潜在动作块；在每个动作块内部，一边执行动作，一边将最新触觉表示输入 AT 解码器，以预测下一帧真实动作。这种层次化设计使慢网络能够通过预测时间一致的潜在动作块保持复杂或非马尔可夫动作建模能力，同时使快网络通过实时响应实现闭环控制。接下来，我们讨论 \alg 中各组件的设计选择。
+
+\subsubsection{快策略}
+快速非对称 tokenizer（AT）由 1D-CNN 编码器 $\mathscr{E}$ 和 GRU \cite{cho2014properties} 解码器 $\mathscr{D}$ 组成。给定策略学习数据 $\mathcal{D}_{policy}$ 中的动作块 $\mathbf{A}\in \mathbb{R} ^{T\times D}$，编码器将其下采样为潜在动作块 $\mathbf{Z} = \mathscr{E}(\mathbf{A})\in \mathbb{R}^{t\times d}$。我们选择基于 CNN 的编码器来保留原始序列的空间结构，使以序列为输入的潜在扩散策略能够更好地处理潜在动作块。随后，解码器通过 $\hat{\mathbf{A}} = \mathscr{D}(\text{concat}([\mathbf{Z}, \mathbf{F}^{reduced}]))$ 重构动作，其中 $\mathbf{F}^{reduced}$ 是第 \ref{sec:tactile_representation} 节提出的对应触觉表示序列。值得注意的是，我们仅在解码器中使用触觉表示作为输入。这种有意设计的结构非对称性，旨在确保潜在动作块只保留高层反馈策略，而精确位置由解码器结合触觉信息预测。AT 使用式 \ref{eq:loss_at} 中的 L1 重构损失和 Kullback-Leibler（KL）惩罚损失 \cite{kingma2013auto} 进行训练。
+\begin{equation}
+    \label{eq:loss_at}
+    L_{AT} = \mathbb{E}_{(\mathbf{A}, \mathbf{F}^{reduced})\in\mathcal{D}_{policy}} \left[\|\mathbf{A} - \hat{\mathbf{A}}\|_1 + \lambda_{KL}L_{KL}\right].
+\end{equation}
+实践中，我们像 LDM \cite{rombach2022high} 一样将系数 $\lambda_{KL}$ 设得较小，因为我们的目标是平滑 AT 的潜在空间，而不是将其变成生成模型。如表 \ref{tab:inference_time} 所示，我们的快策略推理耗时小于 1ms，理论上甚至可以支持更高频率输入（$>300$Hz）。
+
+\subsubsection{慢策略}
+我们将慢策略建模为作用于潜在动作块的 Diffusion Policy \cite{diffusion_policy}，称为潜在扩散策略（Latent Diffusion Policy, LDP）。Diffusion Policy 是一种生成模型，它利用学习到的梯度场 $\nabla E(\mathbf{A})$，通过随机 Langevin 动力学 \cite{welling2011bayesian} 将带噪动作 $\mathbf{A}^k$ 迭代去噪为干净动作 $\hat{\mathbf{A}}^0$。为将模型转换到潜在空间，我们使用潜在动作块 $\mathbf{Z}^0 = \mathscr{E}(\mathbf{A}^0)$。
+这种建模方法具有若干优势。一方面，下采样后的潜在表示降低了计算成本。更重要的是，AT 的非对称设计使具有挑战性的反应式行为可以从潜在动作块中剥离，从而降低低频观测下潜在扩散策略的学习难度，并增强其泛化能力。
+训练时，给定观测 $\mathbf{O}$（包括图像、触觉和本体感知），梯度场由 $\epsilon_\theta$ 学习，DDPM 训练目标可改写为
+\begin{equation}
+    L_{LDP} = \mathbb{E}_{(\mathbf{O},\mathbf{A}^0)\in\mathcal{D}_{policy}, k, \epsilon^k} \| \epsilon^k - \epsilon_{\theta}(\mathbf{O}, \mathbf{Z}^0  + \epsilon^k, k) \|_2 ,
+\end{equation}
+其中 $k$ 为迭代索引，$\epsilon^k$ 为具有一定方差的随机噪声。网络架构采用基于 CNN 的 Diffusion Policy，并使用基于 FiLM \cite{perez2018film} 的条件注入。
+
+\begin{table}[!ht]
+    \centering    
+\caption{不同模块在 RTX 4090 上的推理时间}
+    \label{tab:inference_time}
+    \resizebox{\linewidth}{!}{        
+        \begin{tabular}{ccc}
+            \toprule
+             Diffusion Policy&  慢策略（LDP）& 快策略（AT）\\
+             \midrule
+             120ms&  100ms& $<1$ms\\
+             \bottomrule
+        \end{tabular}        
+    }
+    \vspace{-3mm}
+\end{table}
+\subsubsection{慢-快策略的实现建议}
+相比标准 Diffusion Policy \cite{diffusion_policy}，我们的慢-快控制策略需要若干关键设计要素才能达到最佳性能。
+\begin{itemize}
+    \item \textbf{相对轨迹。} 我们使用相对末端执行器（EE）轨迹作为动作表示，UMI \cite{chi2024universal} 已证明其即使在复杂任务中也很有效。具体而言，我们不直接计算连续帧之间的 delta 动作（这可能导致较大误差累积），而是通过计算相对于基准帧的相对变换，将绝对位姿轨迹转换为相对轨迹。在我们的设置中，基准帧是动作块中的最后一个观测帧。
+    \item \textbf{延迟匹配。} 我们计算策略推理和动作执行引起的延迟，并丢弃模型预测的前几个动作步，将精确匹配的动作发送给机器人。该方法已在 UMI \cite{chi2024universal} 中提到，而对我们的慢-快策略更为关键。它确保动作块之间更平滑地过渡，避免分布外触觉信号导致快策略预测异常动作。
+\end{itemize}
+
+\section{实验}
+我们设计实验来回答以下问题：
+\begin{itemize}
+\item \textbf{Q1}: 触觉信号是否能提升富接触任务中的策略性能？
+\item \textbf{Q2:} RDP 具备哪些能力？
+\item \textbf{Q3:} RDP 是否适用于不同触觉/力传感器？
+    \item \textbf{Q4}: RDP 能否即时响应外部扰动？
+    \item \textbf{Q5:} RDP 中哪些设计选择很重要？为什么不能简单地使用更小动作块或时间集成来提高闭环控制频率？
+    \item \textbf{Q6:} \teleop 中的触觉/力反馈如何提升遥操作数据质量？
+    \item \textbf{Q7:} 遥操作数据质量如何影响策略性能？
+
+\end{itemize}
+
+\subsection{设置}
+
+\begin{figure*}[h]
+    \centering
+    \includegraphics[width=\linewidth]{figure/task.pdf}
+    \caption{三个实验任务，包括\textit{削皮}、\textit{擦拭}和\textit{双臂抬升}。}
+    \label{fig:task}
+\vspace{-4mm}
+\end{figure*}
+\subsubsection{硬件}
+实验平台由两台带关节力矩传感器的 Flexiv Rizon 4 \cite{flexiv_rizon4} 机械臂和两个 Flexiv Grav \cite{flexiv_grav} 夹爪组成。对于单臂任务，我们仅使用安装在机械臂上的一台 Realsense D435 相机作为腕部视角。对于双臂任务，我们使用两台 Realsense D435 相机作为腕部视角，并在机器人工作空间前方固定一台 Realsense D415 相机作为外部视角。实验中使用三种不同触觉/力传感器：
+\begin{itemize}
+    \item \textbf{GelSight Mini} \cite{gelsight_mini}（Robotics Package）光学触觉传感器，分辨率 8MP，帧率 25 FPS，表面具有 $7\times9$ 标记点阵列。
+    \item \textbf{MCTac} \cite{mctac} 光学触觉传感器，分辨率 2MP，帧率 30 FPS，表面具有 $5\times 7$ 标记点阵列。我们改进了 MCTac \cite{mctac} 的原始设计，包括增大标记点尺寸、降低标记点密度，并使用白光照明以提高标记点跟踪稳定性。改进版 MCTac 传感器的硬件细节见附录 \ref{sec:supp_hardware}。
+    \item Flexiv Rizon 4 \cite{flexiv_rizon4} 机械臂内置\textbf{关节力矩传感器}。实验中使用 Flexiv RDK \cite{flexiv_rdk} 计算的估计 TCP 力/力矩。我们以 120Hz 串流传感器数据，并下采样到 24 FPS。需要注意，由于动力学模型不准确，估计 TCP 力/力矩信号相比安装在机器人末端执行器上的力传感器（\eg ATI mini 45\cite{ati_mini45}）噪声更大，这进一步增加了学习算法的挑战。
+\end{itemize} 为评估不同触觉/力传感器下的策略性能，我们将 MCTac 和 GelSight Mini 安装到同一夹爪的不同指尖上。这样即可同时采集来自 MCTac、GelSight Mini 和力/力矩传感器的同步数据。\teleop 遥操作使用 Meta Quest 3 VR 头显。所有设备均连接到一台配备 Intel Core i9-14900K CPU 和 NVIDIA RTX 4090 GPU 的工作站，用于数据采集和评估。
+
+
+\subsubsection{基线}
+我们使用以下基线进行比较：
+\begin{itemize}
+    \item \textbf{Diffusion Policy}: Diffusion Policy \cite{diffusion_policy} 的普通实现，仅使用视觉输入（RGB 图像）和开环动作分块。
+    \item \textbf{Diffusion Policy（触觉图像）}: 使用原始触觉图像和视觉输入的 Diffusion Policy。
+    \item \textbf{Diffusion Policy（触觉嵌入）}: 使用触觉嵌入（PCA 特征）和视觉输入的 Diffusion Policy。
+    \item \textbf{Reactive Diffusion Policy（触觉嵌入，本文方法）}: 我们的慢-快策略，使用高频触觉嵌入（PCA 特征）和视觉输入。
+    \item \textbf{Reactive Diffusion Policy（力，本文方法）}: 我们的慢-快策略，使用高频广义力（力/力矩）和视觉输入。
+\end{itemize}
+
+
+\subsubsection{任务}
+如图 \ref{fig:task} 所示，我们在三个具有挑战性的富接触任务上评估 \alg。
+\begin{itemize}
+    \item \textbf{削皮。} 机器人需要抓住削皮器，接近由人手悬空握持的黄瓜，然后开始削皮。该任务需要以下能力：（1）\textbf{精度。} 机器人需要在环境不确定性（\eg 不同工具抓取位置、不同黄瓜姿态）下以高精度（毫米级）完成任务。（2）\textbf{快速响应。} 机器人需要即时响应人类扰动。
+    \item \textbf{擦拭。} 机器人需要抓住橡皮，接近由人手悬空握持的花瓶，然后开始擦拭。该任务需要以下能力：（1）\textbf{带旋转的自适应力控。} 机器人需要在不同环境不确定性（\eg 工具抓取位置、花瓶姿态）下自适应跟踪弯曲的花瓶表面。（2）\textbf{快速响应。} 机器人需要即时响应人类扰动。
+    \item \textbf{双臂抬升。} 两个机器人手臂需要抓住把手，接近纸杯，用两个把手夹住纸杯，并沿曲线轨迹小心抬起杯子且不挤压它。该任务需要以下能力：（1）\textbf{精确力控。} 两台机器人必须在任务执行过程中施加精确力。既要避免施加过大力挤压纸杯，也要确保力足以防止纸杯滑落。（2）\textbf{双臂协调。}（3）\textbf{多模态。} 如图 \ref{fig:task} 所示，专家数据中存在两条向上抬升轨迹，表明存在多模态。
+\end{itemize}
+\subsubsection{评估协议}
+我们通过手动将场景与预定义图像对齐，使所有方法在机器人和物体上都使用\textit{相似初始状态}。
+\textit{削皮}和\textit{擦拭}任务有三种测试时变化：（a）\textit{无扰动。} 物体以随机 6D 位姿固定在空中。（b）\textit{接触前扰动。} 人类评估者会在工具即将接触之前移动物体。（c）\textit{接触后扰动。} 人类评估者会在工具接触后移动物体以破坏接触状态。\textit{双臂抬升}任务有两种测试时变化：（a）\textit{软纸杯。}（b）\textit{硬纸杯。} 每种测试变化运行 10 次试验。
+
+对于\textit{削皮}任务，我们根据削下的黄瓜皮长度占黄瓜总长度的比例计算得分，并用示范数据的平均得分归一化。对于\textit{擦拭}任务，我们根据剩余字迹大小相对于示范数据的情况计算得分。如果残留达到人类示范水平，得分为 1；如果有轻微残留（少于字迹长度三分之一），得分为 0.5；如果残留明显，得分为 0。对于\textit{双臂抬升}任务，如果纸杯沿指定轨迹被抬到空中且没有明显压缩，得分为 1；如果纸杯在空中被部分压缩，得分为 0.5；如果杯子没有被抬起或在空中掉落，得分为 0。评估协议的更多细节见附录 \ref{sec:supp_evaluation}。
+
+\subsubsection{实现细节}
+Diffusion Policy 和我们的慢策略（LDP）为每个动作块预测开环 12 FPS 动作序列。LDP 的低频观测同时包括视觉输入和触觉/力输入。快策略（AT）以 24 FPS 接收触觉/力观测，并以 24 FPS 更新新的动作预测。需要注意，我们使用 24 FPS 是因为受 GelSight \cite{gelsight_mini} 25 FPS 帧率限制。理论上，我们的 RDP 算法也可应用于更高频率的触觉/力信号。关于数据采集、推理过程和超参数的更多细节，请见附录 \ref{sec:supp_dataset}、\ref{sec:supp_impl_details} 和 \ref{sec:supp_hyperparam}。
+
+
+\subsection{结果}
+\textbf{仅将触觉信号加入观测未必能提升复杂富接触任务性能（Q1）。}
+我们在表 \ref{tab:peeling_results} 中比较了使用原始触觉图像（DP w. tactile img.）与低维触觉嵌入（DP w. tactile emb.）的 Diffusion Policy 性能。尽管两者性能相近，低维触觉嵌入在评估过程中对凝胶损坏或更换引起的纹理变化表现出更强鲁棒性。因此，我们在大多数实验中使用触觉嵌入。
+
+我们还发现，在三个任务中，加入触觉嵌入的 Diffusion Policy（DP w. tactile emb.）与纯视觉输入的 DP 表现相近（见表 \ref{tab:peeling_results}、表 \ref{tab:wiping_results} 和表 \ref{tab:lifting_results}）。然而，尽管性能相似，这两个 DP 基线呈现出不同失败模式。我们观察到，纯视觉输入的 DP 经常预测不准确轨迹并产生较大接触力（\eg 图 \ref{fig:main_results} (b) 中失败案例 2），使人类评估者不得不移动手部以防止传感器损坏。相比之下，带触觉嵌入的 DP 很少产生大接触力，但在与物体接触时可能卡住（\eg 图 \ref{fig:main_results} (a) 中失败案例 2 和图 \ref{fig:main_results} (c) 中失败案例）。这可能是因为它从数据中学到了一些反应式行为（\eg 接触时略微上移；失去接触时下移）。然而，由于它以开环方式执行动作块，缺乏更精细的调整能力。因此，它可能快速转移到不同接触状态，并在各种接触状态之间反复切换。总之，我们需要更好的方式将触觉信号融入策略。
+
+\begin{figure*}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/evaluation_results_and_failure_cases.pdf}
+    \caption{基线方法的评估结果和失败案例。更多细节请见 \href{https://reactive-diffusion-policy.github.io/}{网站}。}
+    \label{fig:main_results}
+    \vspace{-4mm}
+\end{figure*}
+
+
+\begin{table}[!ht]
+    \centering
+\caption{削皮任务中的策略性能}
+\label{tab:peeling_results}
+\resizebox{\linewidth}{!}{
+    \begin{tabular}{l|ccc|c}
+        \toprule
+         & No& Perturb.&Perturb.& All \\
+ & Perturb.& before Contact& after Contact&\\
+        \midrule
+        DP& 0.56 & 0.58 & 0.19 & 0.44\\
+        DP w. tactile img.& 0.60& 0.49& 0.16& 0.41\\
+ DP w. tactile emb.& 0.48 & 0.55 & 0.15 & 0.39\\
+        \midrule
+        RDP (GelSight)& 0.98 & 0.93 & 0.80 & 0.90 \\        
+        RDP (MCTac)& \textbf{1.00}& 0.84 & 0.79 & 0.88 \\
+        RDP (Force)& 0.99 & \textbf{0.98} & \textbf{0.88} & \textbf{0.95} \\
+ \bottomrule
+    \end{tabular}
+    }        
+    \vspace{-3mm}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+\caption{擦拭任务中的策略性能}
+\label{tab:wiping_results}
+\resizebox{\linewidth}{!}{
+    \begin{tabular}{l|ccc|c}
+        \toprule
+         & No& Perturb.&Perturb.& All \\
+ & Perturb.& before Contact& after Contact&\\
+        \midrule
+        DP& 0.75& 0.70& 0.25 & 0.57\\
+        DP w. tactile emb.& 0.60& 0.75&0.15& 0.50\\
+        \midrule
+        RDP (GelSight)& 0.85& \textbf{0.95}& 0.50 & 0.77\\
+        RDP (Force)& \textbf{0.95}& 0.85& \textbf{0.80}&\textbf{0.87}\\
+        \bottomrule
+    \end{tabular}
+    }        
+    \vspace{-4mm}
+\end{table}
+
+\begin{table}[!ht]
+    \centering
+\caption{双臂抬升任务中的策略性能}
+\label{tab:lifting_results}
+\resizebox{\linewidth}{!}{
+    \begin{tabular}{l|ccc|ccc|c}
+        \toprule
+          & \multicolumn{3}{c|}{Soft Paper Cup} & \multicolumn{3}{c|}{Hard Paper Cup} & All\\
+        \cmidrule(lr){2-4}
+        \cmidrule(lr){5-7}
+        \cmidrule(lr){8-8}
+         & Clamp & Lift & Score & Clamp & Lift & Score & Score \\
+        \midrule
+        DP& $0\%$ & $0\%$ & 0.00 & $0\%$ & $0\%$ & 0.00 & 0.00 \\
+        DP w. tactile emb.& 10\% & 10\% & 0.10 & $20\%$ & $10\%$ & 0.05& 0.08\\
+        \midrule
+        RDP (GelSight + MCTac)& $\mathbf{100\%}$ & $\mathbf{100\%}$& 0.55& $\mathbf{90\%}$ & $80\%$  & 0.40& 0.48\\
+        RDP (Force)& $\mathbf{100\%}$ & $90\%$  & $\mathbf{0.80}$& $\mathbf{90\%}$ & $\mathbf{90\%}$ & $\mathbf{0.60}$ & $\mathbf{0.70}$\\
+        \bottomrule
+    \end{tabular}
+    }        
+    \vspace{-3mm}
+\end{table}
+\textbf{RDP 能够完成需要精度、自适应且精确力控或双臂协调的挑战性富接触任务（Q2）。}
+如表 \ref{tab:peeling_results}、表 \ref{tab:wiping_results} 和表 \ref{tab:lifting_results} 所示，
+在全部三个任务中，RDP 相比各种 Diffusion Policy 基线均大幅提升总体得分（$>35\%$）。这些任务需要不同能力，包括精度（\textit{削皮}）、带旋转的自适应力控（\textit{擦拭}）以及带双臂协调的精确力控（\textit{双臂抬升}）。我们认为这些能力与基于高频触觉/力反馈的闭环调整密切相关。
+
+我们进行了案例研究和可视化，以分析 RDP 在这些富接触任务中的工作方式，如图 \ref{fig:policy_explain} 所示。我们观察到，RDP 确实学到了类似人类的反应式行为。例如，在案例研究 1 中，当削皮器突然接触黄瓜时，接触力会急剧增大。快策略随后对慢策略预测的动作块施加向上调整，以减小接触力。在案例研究 2 中，当削皮器接近黄瓜末端时，快策略预测向下修正动作，使削皮器能够贴合黄瓜表面并去除更多表皮。在案例研究 3 中，当两个把手试图夹住纸杯时，快策略一旦发生接触便迅速预测向外修正动作，防止纸杯被挤压。这些反应式行为调整的幅度处于亚毫米级，看似很小，却显著影响这些富接触任务的整体性能。这些细微反应动作对于采用开环动作分块的策略而言很难精确学习，但对于具有高频触觉/力控制的快策略则更容易学习。
+
+特别是在\textit{双臂抬升}任务中，我们观察到使用力输入的 RDP 模型呈现多模态行为，这表明我们的慢策略（LDP）仍保留扩散模型强大的建模能力。
+
+\textbf{RDP 适用于不同触觉/力传感器（Q3）。}
+如表 \ref{tab:peeling_results} 所示，在\textit{削皮}任务中，使用两种光学触觉传感器（GelSight Mini \cite{gelsight_mini} 和 MCTac \cite{mctac}）的 RDP 性能非常接近（0.9 vs 0.88）。此外，令人惊讶的是，在\textit{双臂抬升}任务中，RDP 可以同时使用不同触觉传感器（左夹爪上的 MCTac 和右夹爪上的 GelSight）并取得良好表现（见表 \ref{tab:lifting_results}）。需要注意，GelSight Mini 和 MCTac 在 LED 颜色（RGB vs 白光）、凝胶材料（硬 vs 软）、标记点阵列（$7\times 9$ vs $5\times 7$）、分辨率（8MP vs 2MP）和帧率（25 FPS 和 30 FPS）上均不同。这验证了我们的触觉表示的有效性和 RDP 算法的通用性。
+
+RDP 也适用于力/力矩传感器。表 \ref{tab:peeling_results}、表 \ref{tab:wiping_results} 和表 \ref{tab:lifting_results} 表明，不做任何额外设计、仅使用简单力输入的 RDP 在三个任务中均取得最佳结果。尽管机器人快速运动过程中力传感器存在显著噪声（补充视频 TactAR 部分可见），RDP 算法仍成功从噪声数据中识别出有用模式。我们推测，力传感器可能因为相比光学触觉传感器具有更低延迟和更低维度，从而更易于网络学习，因此取得更好结果。
+
+\begin{figure*}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/explainability.pdf}
+    \caption{RDP 推理过程可视化。红色（左）和蓝色（右）点可视为慢策略预测的动作块。绿色箭头表示推理过程中快策略预测的反应式动作修正方向和幅度（为便于观察进行了放大）。更多细节请见 \href{https://reactive-diffusion-policy.github.io/}{网站} 上的视频。}
+    \label{fig:policy_explain}
+\vspace{-4mm}
+\end{figure*}
+\textbf{RDP 能够即时响应外部扰动（Q4）。}
+我们发现，RDP 的慢-快设计显著提升了模型对外部扰动的响应速度。例如，在表 \ref{tab:peeling_results} 中，RDP（GelSight）在\textit{削皮}任务最困难设置（接触后扰动）下取得 0.8 分，而带触觉嵌入的 DP 基线仅取得 0.15 分。在\textit{擦拭}任务中（见表 \ref{tab:wiping_results}），我们发现 RDP 在人类扰动下同样相比 DP 基线取得更高得分。图 \ref{fig:main_results} 展示了 DP 基线在人类扰动下的一些典型失败案例（\eg \textit{削皮} (a) 任务和\textit{擦拭} (b) 任务中的失败案例 1）。当机器人因扰动失去接触（\eg 向下移动）时，DP 基线会以开环方式执行动作块中的剩余轨迹，导致黄瓜皮断裂或花瓶上仍有未完全擦除的字迹。相比之下，RDP 算法可以通过快策略以闭环方式立即改变预测轨迹，从而取得更好结果。
+
+\textbf{慢-快层次结构、相对轨迹和延迟匹配对 RDP 性能至关重要（Q5）。}
+如图 \ref{fig:pipeline_comparison} 所示，如果不使用我们的慢-快层次结构，有两种方式可以提高闭环控制频率：（1）减小动作块大小；（2）使用时间集成。然而，表 \ref{tab:temporal_ensemble} 中的实验证明，这两种选择都有显著副作用。由表 \ref{tab:temporal_ensemble} 可见，当动作块大小从 8 减小到 2 时，DP 基线倾向于在抓取前卡住（图 \ref{fig:main_results} (b) 中失败案例 4），导致抓取成功率从 $100\%$ 下降到 $20\%$。小动作块策略对人类示范数据中常见的非马尔可夫行为（\eg 空中暂停）非常敏感，因此不能简单地减小动作块大小。
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/ablation.pdf}
+    \caption{消融实验。}
+    \label{fig:ablation}
+    \vspace{-3mm}
+\end{figure}
+\begin{table}[!ht]
+    \centering
+\caption{动作块大小和时间集成的影响}
+\label{tab:temporal_ensemble}
+\resizebox{\linewidth}{!}{
+    \begin{tabular}{lcc|cc}
+    \toprule
+  & && \multicolumn{2}{c}{Wiping}\\        
+   \midrule
+          &  动作块 &时间集成 \cite{hato} & \multicolumn{2}{c}{接触后扰动}\\
+          \cline{4-5}
+  & 大小&系数  & 抓取 & 得分\\
+ \midrule
+ \multirow{2}{*}{DP w. tactile emb.}&  8&- & $\mathbf{100}\%$ & 0.15\\
+ & 2& - & $20\%$ & 0.10 \\
+        \midrule
+         \multirow{3}{*}{DP w. tactile emb.}&  8&$\tau$=0.2 & $30\%$ & 0.05 \\
+ & 8&$\tau$=0.5& $0\%$ & 0.00 \\
+        & 8&$\tau$=0.8& $\mathbf{100}\%$ & 0.15 \\
+    \midrule
+ RDP (GelSight)& 8& - & $\mathbf{100}\%$ & $\mathbf{0.50}$\\
+ \bottomrule
+    \end{tabular}
+    }        
+    \vspace{-3mm}
+\end{table}
+
+时间集成 \cite{act, hato} 可以通过对多个时间步的预测取平均来执行半闭环控制。我们还尝试了 HATO \cite{hato} 中不同的时间集成系数 $\tau$，表 \ref{tab:temporal_ensemble} 中的实验表明模型性能对 $\tau$ 非常敏感。当 $\tau=0.2$ 时，平均权重更关注最新预测，使模型行为类似小动作块策略，并导致较低抓取率（$30\%$）。当 $\tau=0.8$ 时，平均权重更关注最旧预测，使模型行为过度平滑并损害反应能力（图 \ref{fig:main_results} (b) 中失败案例 3）。因此，使用时间集成很难在时间一致性和反应性之间取得平衡。
+
+如图 \ref{fig:ablation} 所示，在\textit{削皮}任务中，相对轨迹预测相比绝对动作预测表现好得多。这可能是因为相对轨迹对于较小的快策略更容易学习，从而从触觉反馈中获得更可泛化的反应式策略。此外，相对轨迹也压缩了潜在空间，有助于潜在扩散策略的学习过程。我们还发现，延迟匹配通过确保动作块之间平滑过渡并减少分布外（OOD）行为，也对策略性能有很大贡献（见图 \ref{fig:ablation}）。
+
+更多消融结果请见附录~\ref{sec:supp_more_ablation_results}。
+
+\textbf{TactAR 中的触觉/力反馈通过提升接触力稳定性，提高富接触任务中的数据质量（Q6）。}
+我们开展了一项用户研究，考察 TactAR 中的触觉/力反馈如何帮助数据采集过程。我们邀请了 10 名在 VR 遥操作或模仿学习（IL）方面经验水平不同的用户。用户研究的更多细节见附录 \ref{sec:supp_user_study_details}。我们总共进行了 $10\times10\times2=200$ 次试验用于定量分析。如图 \ref{fig:tactar_user_study} 所示，大多数用户（$\ge70\%$）认为触觉/力 AR 反馈对数据采集非常有帮助，无论他们是遥操作员还是握持黄瓜的人。图 \ref{fig:teleop_data_quality} 显示，\teleop 中的触觉/力反馈能够从归一化削皮长度（$0.72\rightarrow 0.91$）和稳定接触力比例（$0.58\rightarrow 0.87$）两方面显著提升数据质量。
+
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/tactar_user_study.pdf}
+    \caption{10 名用户在\textit{削皮}任务中使用/不使用触觉/力反馈进行遥操作的用户研究结果。}
+    \label{fig:tactar_user_study}
+    \vspace{-3mm}
+\end{figure}
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/teleop_data_quality.pdf}
+    \caption{10 名用户在\textit{削皮}任务（无扰动）中使用/不使用触觉/力反馈时的遥操作数据质量。}
+    \label{fig:teleop_data_quality}
+    \vspace{-5mm}
+\end{figure}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/data_quality.pdf}
+    \caption{\textit{削皮}任务中不同遥操作系统的接触力稳定性。相比传统 VR 遥操作，使用 TactAR 采集的数据具有更高接触力稳定性。}
+    \label{fig:data_quality}
+    \vspace{-5mm}
+\end{figure}
+
+为更详细地定量分析接触力，我们让同一用户分别通过 VR 遥操作和 TactAR 为\textit{削皮}任务采集数据（10 条示范），随后以 10 步窗口计算记录力曲线的滚动标准差，结果如图 \ref{fig:data_quality} 所示。可以观察到，使用 \teleop 采集数据有助于避免较大的滚动标准差，表明时间波动减小、接触力更稳定。
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/policy_performance_with_different_teleop.pdf}
+    \caption{数据质量如何影响 RDP（力）在\textit{削皮}任务中的策略性能。}
+    \label{fig:policy_performance_with_different_teleop}
+    \vspace{-3mm}
+\end{figure}
+
+\textbf{高质量数据有助于模型更容易发现有用模式（Q7）。}
+我们使用不带触觉/力反馈的传统 VR 遥操作为\textit{削皮}任务采集了相同数量的示范（60 条），并用这些数据训练 RDP（力）。图 \ref{fig:policy_performance_with_different_teleop} 的结果表明，数据质量对策略性能影响很大（得分下降超过 $30\%$）。我们观察到，使用低质量数据训练的策略表现更不稳定，例如削皮过程中的力更不稳定，也更容易中途断裂。一个可能解释是，RDP 中的快策略旨在从数据中识别触觉/力信号与轨迹之间的关联，并学习反应式行为。当数据中的接触力高度不稳定时，快策略难以识别合理关联，从而降低性能。
+
+
+\section{局限性与未来工作}
+尽管 \teleop 和 RDP 已在多个具有挑战性的任务中证明有效，但它们仍存在一定局限。首先，虽然 \teleop 能够在 AR 中提供一定程度的触觉/力反馈，但它不如人手直接操作直观或高效。未来工作可通过进一步降低传感器和系统延迟来提升遥操作效率。其次，我们的 \teleop 系统面向两指夹爪设计。将 \teleop 系统和 RDP 算法扩展到配备触觉传感器的灵巧手，是一个很有前景的未来研究方向。第三，RDP 算法中的快策略目前仅限于响应高频触觉/力输入信号，尚不能快速处理高频图像输入。未来研究可考虑将高频视觉输入纳入快网络，使其适用于更广泛的任务类型。最后，RDP 算法目前局限于单任务场景。未来工作可以通过用类似 RDP 算法中非对称 tokenizer 的结构替换 VLA tokenizer，将 RDP 与视觉-语言-动作（Vision-Language Action, VLA）模型结合。该集成可在 VLA 中引入基于实时触觉/力反馈的闭环控制反应式行为。
+\section{结论}
+\label{sec:conclusion}
+
+本文提出 TactAR，一种通过 AR 提供实时触觉/力反馈的低成本遥操作系统；并提出 Reactive Diffusion Policy（RDP），一种面向富接触操作的新型慢-快模仿学习算法。TactAR 表明，无需昂贵专用硬件，也可以通过 AR 可视化实现高质量触觉/力反馈。RDP 通过层次化设计成功解决了序列建模与闭环控制之间的权衡：使用慢网络进行复杂轨迹规划，使用快网络进行反应式触觉反馈控制。通过在三个具有挑战性的富接触任务上的广泛实验，我们证明 RDP 在任务完成度和对触觉反馈的反应性方面均显著优于最先进的视觉 IL 基线。跨传感器实验进一步验证了我们的方法能够很好地泛化到不同触觉/力传感器。我们相信，这项工作朝着使视觉-触觉模仿学习更加实用且易获得迈出了重要一步。
+
+\section*{致谢}
+本工作得到中国上海市科学技术委员会（项目编号 24511103200）、
+国家重点研发计划（编号 2022ZD0160102）、科学探索奖以及清华笃实项目支持。
+
+感谢 Fan Yongkai 为我们实验中的硬件设计提供灵感。感谢 Wang Yi、Fang Junjie、Zhou Fangyuan、Fang Yuan、Zhou Yanbing、Wen Zimo、Li Yutong、Jiang Wei、Chen Yijin 和 Fan Yongkai 参与用户研究。我们也感谢 Fang Hongjie 和 He Zihao 在基于力感知的操作方面提供帮助和反馈。
+
+%% Use plainnat to work nicely with natbib. 
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\clearpage
+\appendix
+
+\subsection{硬件细节}\label{sec:supp_hardware}
+为获得稳定且灵敏的触觉信号，我们基于开源 MCTac~\cite{mctac,mctac2} 改进了基于相机的触觉传感器，细节如图 \ref{fig:markerTac} 所示。
+首先，我们重新设计机械接口模块，使其适配 Flexiv Grav Gripper \cite{flexiv_grav} 的连接器。我们还为相机设计了安装座，以便更方便地进行线缆管理。
+其次，由于本文更关注切向力，我们使用白色侧向照明替代彩色 LED。这不仅突出了标记点及其位移，也简化了系统复杂度。
+最后，为提高跟踪稳定性并避免跟踪混淆（大切向位移下可能导致异常值），我们增大了凝胶标记点尺寸（1 mm）及其间距（3 mm）。这种稀疏标记点阵列既满足触觉需求，也避免了标记点跟踪中的混淆和丢失。涂覆反射层后，我们使用激光打标机在表面加工 $5\times 6$ 圆形标记点阵列（可去除这些区域的反射层），随后在加工表面喷涂黑色墨水以提高触觉图像对比度，如~\cite{taylor2022gelslim} 所示。
+制造完成后，我们组装了定制的基于相机的触觉传感器，将其集成到机器人夹爪上，并使用 USB-HUB 采集观测到的触觉图像流。
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\columnwidth,height=.5\columnwidth]{figure/MarkTac.pdf}
+    \caption{针对本文任务改进的 MCTac 传感器。左侧为夹爪集成示意图，右侧为基于相机的触觉传感器详细结构和组件。}
+    \label{fig:markerTac}
+\end{figure}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=0.7\linewidth]{figure/MCTac.png}
+    \caption{改进版 MCTac 光学触觉传感器的示例图像。}
+    \label{fig:mctac_image}
+\end{figure}
+
+\subsection{TactAR 的实现细节}\label{sec:supp_tactar_details}
+VR 头显会接收最新的机器人 TCP 位姿变换矩阵 $W^{TCP}_t$、3D 形变场 $V_t$ 和未形变标记点位置 $D_0$。如果使用多个 3D 箭头表示机器人 TCP 坐标系中的 3D 形变场，则可通过式 \ref{eq:arrows_tcp} 计算 3D 箭头的起点 $P_{start}^{TCP}$ 和终点 $P_{end}^{TCP}$。随后，通过式 \ref{eq:arrows_ar} 将 3D 箭头从机器人 TCP 坐标系转换到 AR 中的世界坐标系，其中 $s$ 是用于增强可见性的缩放因子。
+\begin{equation}
+    P_{start}^{TCP}=D_0,  P_{end}^{TCP}=D_0+V_t
+    \label{eq:arrows_tcp}
+\end{equation}
+\begin{equation}
+    P_{start}^{AR}=s W_t^{TCP} D_0,  P_{end}^{AR}=s W_t^{TCP} (D_0+V_t)
+    \label{eq:arrows_ar}
+\end{equation}
+最后，我们使用 Quest3 在 AR 中渲染 3D 箭头 $P_{start}^{AR}, P_{end}^{AR}$。我们根据 3D 箭头长度自适应改变其颜色，以增强可见性。如图 \ref{fig:deformation_field} 所示，切向力和扭转力矩可以较容易地从 2D 光流场中识别，但通常表现为向外扩散模式的法向力则较难直观观察。当夹爪以较大法向力闭合时，标记点模式可能被向外扩散模式主导。因此，我们额外实现了自动检测机制，当夹爪闭合或张开时自动重置可视化的标记点光流。
+
+我们的系统可以为触觉/力传感器实现低延迟反馈。通常，标记点光流跟踪算法延迟约为 10ms，Quest 3 中的渲染延迟约为 10ms，网络延迟约为 1ms--6ms。实践中，力传感器的 AR 反馈比光学触觉传感器更直观，因为力传感器内部延迟更低（$<1$ms），而光学触觉传感器根据曝光时间、USB 带宽和图像分辨率不同，内部延迟约为 10ms--60ms。
+
+\subsection{触觉表示细节}\label{sec:supp_tactile_pca}
+
+对于具有 $n$ 个标记点的光学触觉传感器，我们可根据式 \ref{eq:flow_2d} 为每一帧计算形状为 $(n, 2)$ 的 2D 形变场矩阵 $F$。当传感器表面凝胶在评估期间被更换或轻微损坏时，形变场对光照和纹理差异等噪声更鲁棒、受影响更小。
+
+根据 \citet{zhang2019effective}，光学触觉传感器的形变场可分解为若干高度可解释的独立成分（\eg 法向力、扭转力 \etc）。受此启发，我们使用主成分分析（PCA）对形变场 $F$ 降维。具体而言，我们采集一个小型触觉数据集 $\mathcal{D}_{tactile}$，其中包含与不同物体的随机交互，并为 $\mathcal{D}_{tactile}$ 中每一帧 $t$ 计算形变场矩阵 $F_t$。
+关于 $\mathcal{D}_{tactile}$ 的更多细节请见附录 \ref{sec:supp_dataset}。数据集 $\mathcal{D}_{tactile}$ 包含 $m$ 帧，我们将所有帧中的形变场 $F_t$ 拼接并重塑为形状为 $(m, 2n)$ 的新矩阵 $F_{concat}$。我们对 $F_{concat}$ 执行 PCA，得到降维后的矩阵 $F_{concat}^{reduced}=T_{proj}  F_{concat}$，其形状为 $(m, d)$，其中 $T_{proj}$ 为 PCA 投影矩阵，$d$ 为主成分数量。当遇到新帧 $F_{t'}$ 时，可通过 $f_{t'}^{reduced}=T_{proj}F_{t'}$ 得到 $d$ 维触觉 PCA 特征。实践中，我们发现 $d=15$ 足以在不丢失太多细节的情况下完成重构（见图 \ref{fig:pca_reconstruction}）。我们还在图 \ref{fig:pca_explain} 中可视化了 PCA 的前几个主成分，并惊讶地发现这些成分具有很强可解释性，分别表示不同方向的力/力矩。使用 PCA 特征使模型对标记点形变场的跟踪误差和噪声更加鲁棒。PCA 特征的可解释性也使策略网络能够更容易地利用触觉表示。
+
+
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{figure/pca_reconstruction.pdf}
+    \caption{GelSight Mini\cite{gelsight_mini} 标记点形变场的 PCA 重构结果示例。原始触觉图像作为背景显示。}
+    \label{fig:pca_reconstruction}
+\end{figure}
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/pca_explain.pdf}
+    \caption{我们触觉表示中 PCA 的前四个主成分（C1-C4）。这些成分分别对应切向力（C1、C3）、扭转力矩（C2）和法向力（C4）。}
+    \label{fig:pca_explain}
+\end{figure}
+\subsection{数据采集过程细节}\label{sec:supp_dataset}
+对于用于 PCA 嵌入的触觉数据集，
+我们使用图 \ref{fig:tactile_dataset} 中的 20 个物体，采集了 30 分钟 GelSight Mini \cite{gelsight_mini} 随机交互数据和 40 分钟 MCTac \cite{mctac} 随机交互数据。
+
+对于实验中使用的三个任务，我们使用 \teleop 系统为\textit{削皮}任务采集 60 条示范，为\textit{擦拭}任务采集 80 条示范，为\textit{双臂抬升}任务采集 50 条示范。在数据采集过程中，我们主动记录了一些反应式行为，以增强模型鲁棒性。
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\linewidth]{figure/tactile_dataset.jpg}
+    \caption{用于 PCA 嵌入的触觉数据集中的物体。}
+    \label{fig:tactile_dataset}
+\end{figure}
+\subsection{评估协议细节}\label{sec:supp_evaluation}
+由于测试过程中涉及人类交互，我们采用\textbf{单盲}测试方法以尽量减少主观判断影响。在每次实验中，随机选择一个模型进行评估，评估者不知道当前正在评估哪个模型。
+
+
+\subsection{推理过程细节}\label{sec:supp_impl_details}
+对于所有 Diffusion Policy 基线和我们的潜在扩散策略（LDP），我们都使用观测长度 $T_o=2$。Diffusion Policy 基线预测开环 12FPS 动作序列。默认动作块大小在真实时间中约为 0.67s。慢策略会以动作块决定的时间间隔周期性（1-2Hz）预测新的推理结果。快策略（AT）以 24 FPS 接收触觉/力观测，并以 24 FPS 输出动作预测。动作经过插值后，使用 Flexiv RDK \cite{flexiv_rdk} 以更高频率（$>$500Hz）发送给机器人。
+
+\subsection{更多消融结果}\label{sec:supp_more_ablation_results}
+为验证切向力和扭转力的必要性，我们进行了一个消融实验：移除数据中的切向力，仅保留法向力维度（与 3D-ViTac \cite{huang20243dvitac} 相同）。如表~\ref{tab:rebuttal_results} 所示，仅使用法向力会显著降低策略性能（$0.95 \rightarrow 0.48$）。
+
+为测试非对称 tokenizer（AT）的贡献，我们设计了一个消融实验，将动作和触觉/力输入一起拼接到编码器中。如表~\ref{tab:rebuttal_results} 所示，策略平均得分下降（0.95 $\rightarrow$ 0.58），证明了 AT 的有效性。
+
+\begin{table}[!h]
+\vspace{-2mm}
+    \centering
+\caption{RDP（力）在削皮任务中的性能}
+\label{tab:rebuttal_results}
+\resizebox{\linewidth}{!}{
+    \begin{tabular}{l|ccc|c}
+        \toprule
+         & No& Perturb.&Perturb.& All \\
+ & Perturb.& before Contact& after Contact&\\
+        \midrule
+        \textcolor{gray}{DP} & \textcolor{gray}{0.56} & \textcolor{gray}{0.58} & \textcolor{gray}{0.19} & \textcolor{gray}{0.44}\\
+        \midrule
+        RDP w. only normal force & 0.47 & 0.62 & 0.36 & 0.48\\
+        RDP w. symmetric tokenizer & 0.75 & 0.62 & 0.36 & 0.58\\
+        \midrule
+        RDP (default) & \textbf{0.99} & \textbf{0.98} & \textbf{0.88} & \textbf{0.95} \\
+ \bottomrule
+    \end{tabular}
+    \vspace{-8mm}
+}
+\end{table}
+
+\subsection{TactAR 用户研究细节}\label{sec:supp_user_study_details}
+我们邀请了 10 名在 VR 遥操作或模仿学习（IL）方面经验水平不同的用户。每两名用户组成一组参与\textit{削皮}任务实验，其中一名用户遥操作机械臂给黄瓜削皮，另一名用户握持黄瓜。遥操作员经历两种不同设置：传统 VR 遥操作和 TactAR。每种设置下，他们进行 10 次削皮试验，每次试验中黄瓜姿态不同。我们记录每次试验得到的黄瓜皮长度，并从握持黄瓜用户的角度评估机械臂施加的力是否持续稳定。我们进行了 $10\times10\times2=200$ 次试验用于定量分析。
+
+\subsection{超参数细节}\label{sec:supp_hyperparam}
+我们在表 \ref{tab:hyperparams} 中列出了 RDP 和 DP 的主要超参数。其他超参数请见我们的开源代码。
+ \begin{table}[!ht]
+    \centering
+\caption{RDP 和 DP 的超参数。}
+\label{tab:hyperparams}
+\begin{tabular}{l|l|c}
+    \toprule
+    模型 & 参数 & 数值 \\
+    \midrule
+    \multirow{8}{*}{AT}
+    & prediction horizon& 32 @ 24Hz \\ 
+    & downsample ratio & 4 \\
+    & hidden dim. & 32 \\
+ & latent action dim.&4 (peeling), 8 (wiping \& lifting)\\
+    & training epoch & 600 \\ 
+    & max learning rate & $10^{-3}$ \\
+    & weight decay & $10^{-4}$ \\
+    & KL penalty multiplier & $10^{-6}$ \\
+    \midrule
+    \multirow{9}{*}{LDP}
+    & observation horizon & 2 @ 12Hz \\
+ & proprioception type&relative (peeling \& wiping), \\
+ &  & absolute (lifting) \\
+    & image resolution & 240$\times$320\\
+    & kernel size of 1D U-Net & 3 \\
+    & hidden dim. of 1D U-Net & 512, 1024, 2048 \\
+    & training epoch & 400 \\
+    & max learning rate & $10^{-4}$ \\
+    & weight decay & $10^{-6}$ \\
+    & training diffusion iter. & 100 \\
+    & inference diffusion iter. & 8 \\
+    \midrule
+    \multirow{3}{*}{DP}
+    & prediction horizon& 16 @ 12Hz \\
+ & proprioception type&absolute\\
+    & kernel size of 1D U-Net & 5 \\
+    & training epoch & 600 \\
+    & others & the same as LDP \\
+ \bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

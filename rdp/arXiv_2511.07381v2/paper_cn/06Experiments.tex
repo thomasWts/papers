@@ -1,0 +1,129 @@
+\section{操作实验}
+\begin{figure*}
+  \centering
+\includegraphics[width=\textwidth]{Figures/EXP_main.pdf}
+  \caption{\textbf{真实世界物体操作实验概览。} 左列展示每个物体的参考手内姿态，右侧各列展示机器人执行四个日常任务，包括在纸上绘图、吸管分类、插花和倒茶；机器人利用触觉反馈维持参考手内姿态。}
+  \label{fig:robot_demo}
+\end{figure*}
+
+
+
+\subsection{实验设置}
+
+本节使用真实机器人系统评估我们的方法。该系统由一台 UR5 机器人、三台 Intel RealSense D455 RGBD 相机（仅使用 RGB 通道）以及一个安装在夹爪中心的 GelSight 触觉传感器组成，并将其中心定义为工具中心点（TCP）。数据采集期间，使用 SpaceMouse 控制器采集示范，操作物体放置在固定规范姿态。推理期间，物体相对于规范姿态在夹爪 $z$ 平面内以随机 $\SO(2)$ 旋转初始化，或受到外部扰动，以评估模型对手内旋转变化的鲁棒性。
+
+
+% \subsection{Main Experiment}
+如 \autoref{fig:robot_demo} 所示，我们在四个具有挑战性的真实世界任务上评估校正模块。
+
+
+\begin{enumerate}
+\item \textbf{在纸上绘图。}
+机器人抓住悬挂的画笔，并在纸上画出矩形。
+
+
+\item \textbf{插花。}
+机器人抓住花茎并将其插入花瓶。
+
+
+\item \textbf{吸管分类。}
+机器人拾取具有不同表面纹理的吸管，并将其放入对应杯子中。
+
+
+\item \textbf{倒茶。}
+机器人抓住茶杯并执行倾倒动作。
+
+\end{enumerate}
+
+\begin{figure}[t]
+    \centering
+\includegraphics[width=0.4\textwidth]{Figures/Variation.png}
+\caption{\textbf{插花任务中三种评估条件示意图。} (a) No Var.：花茎以竖直姿态开始，匹配训练分布；(b) Var. Init.：花茎以未见过的倾斜姿态初始化；(c) Pert.：执行过程中施加外部人类扰动，引起手内姿态偏移。}
+    \label{fig:Variation}
+\end{figure}
+
+
+\begin{table*}
+\centering   
+\caption{\textbf{真实世界实验。} 四个物理实验在 20 次评估 episode 上的成功率（\%）}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{l|ccc|ccc|ccc|ccc}
+\toprule
+\multirow{2}{*}{\textbf{方法}} 
+&
+\multicolumn{3}{c|}{\textbf{绘图（20 条示范）}} &
+\multicolumn{3}{c|}{\textbf{插花（10 条示范）}} &
+\multicolumn{3}{c|}{\textbf{吸管（40 条示范）}} &
+\multicolumn{3}{c}{\textbf{倒茶（10 条示范）}} \\
+\cmidrule(lr){2-13}
+& 无变化 & 初始变化 & 扰动 & 无变化 & 初始变化 & 扰动 & 无变化 & 初始变化 & 扰动& 无变化 & 初始变化 & 扰动 \\
+\midrule
+FM (RGB)          & \textbf{1.00} & 0.05 & 0.00 & 0.90 & 0.00 & 0.05 & 0.45 & 0.25&0.40 &0.90 &0.45 &0.40  \\
+FM (RGB w/T) & 0.95 & 0.15 & 0.00 & 0.90 & 0.05 & 0.00 & \textbf{0.90} & 0.35& 0.50&\textbf{1.00} &0.30 & 0.35 \\
+EquiTac（本文）           & \textbf{1.00} & \textbf{0.90} & \textbf{0.95} & \textbf{1.00} & \textbf{0.85} & \textbf{0.90} & \textbf{0.90} & \textbf{0.85}& \textbf{0.90}&\textbf{1.00} &\textbf{0.95} &\textbf{0.95}  \\
+\bottomrule
+\end{tabular}
+\label{fig:real_world_data}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\caption{在 \textbf{No Var.} 和 \textbf{Pert.} 条件下，不同触觉信息配置的性能比较。}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3pt}  
+\begin{tabular}{l|cc|cc|cc|cc}
+\toprule
+\multirow{2}{*}{\textbf{方法}} &
+\multicolumn{2}{c|}{\textbf{绘图}} &
+\multicolumn{2}{c|}{\textbf{插花}} &
+\multicolumn{2}{c|}{\textbf{吸管}} &
+\multicolumn{2}{c}{\textbf{倒茶}} \\
+\cmidrule(lr){2-9}
+ & w/o & w/ & w/o & w/ & w/o & w/ & w/o & w/ \\
+\midrule
+EquiTac (RGB)  & 1.00 & 0.15 & 0.95 & 0.3 & 0.80 & 0.60 & 1.00 & 0.50 \\
+EquiTac (Normal) & 1.00 &0.95  &1.00  &0.80  &0.90  &0.90  &1.00  & 0.95 \\
+\bottomrule
+\end{tabular}
+\label{tab:perturbation_results}
+\end{table}
+
+
+
+在实验中，我们考虑 \autoref{fig:Variation} 所示的三种评估条件。
+(1) No Var.：物体在与训练数据相同的初始姿态分布下评估，没有任何变化。
+% The vertical orientation is defined as the canonical reference.
+(2) Var. Init.：物体以未见过的姿态初始化，例如画笔或花从非竖直姿态开始。
+(3) Pert.：推理期间由人类施加外部扰动，例如人戳动物体以改变其手内角度。Var. Init. 和 Pert. 都引入了训练期间不存在的手内物体姿态变化。目标是评估我们的校正模块是否能在真实世界分布外条件下实现自适应鲁棒性。
+\subsection{结果}
+
+我们将方法与两个基线进行比较：
+
+\begin{enumerate}
+    \item \textbf{FM (RGB)}：一个基线 Flow Matching 策略，输入为多视角 RGB 图像和本体感知。
+    \item \textbf{FM (RGB w/T)}：一个额外结合触觉图像、多视角 RGB 和本体感知输入的 Flow Matching 策略。
+\end{enumerate}
+
+如 \autoref{fig:real_world_data} 所示，在无变化条件下，我们的方法与基线 FM (RGB w/T) 表现相近。然而，当引入初始姿态变化或人类扰动时，我们的方法显著优于基线。例如，在\textit{在纸上绘图}和\textit{插花}任务中，精确接触稳定性和姿态控制至关重要，基线模型（\textit{FM (RGB)} 和 \textit{FM (RGB w/T)}）在扰动下成功率大幅下降，分别从 1.00 降至 0.15 和从 1.00 降至 0.30。相比之下，提出的 \textit{EquiTac} 在两种扰动条件下都保持 0.95 的高成功率。这一提升表明，我们的触觉校正模块能够有效检测手内物体位姿偏差，并实时生成相应补偿调整。
+
+为更好理解触觉表示的影响，我们进行了消融实验，在等变校正网络中比较法向图输入和原始触觉 RGB 图像。如 \autoref{tab:perturbation_results} 所示，将法向图替换为 RGB 输入会导致所有任务性能明显下降，尤其是在扰动条件下。原因是触觉 RGB 图像不保留旋转信息，使网络更难准确估计和校正物体姿态。相比之下，法向图提供关于表面几何和接触姿态的直接线索，帮助模型维持稳定手内姿态，并从外部扰动中快速恢复。这些结果证实，将等变结构与法向图触觉输入结合，是实现一致且可靠校正行为的关键。
+
+
+
+\subsection{样本效率评估}
+
+为评估方法的样本效率，我们增强了训练数据集，其中显式示范了在初始物体姿态变化和操作期间外部扰动下的重新定向。如~\autoref{fig:Sample_eff} 所示，仅使用 10 条示范，\textit{EquiTac} 即达到 90\% 的成功率，而基线即使用 60 条示范训练，最高也只能达到 75\%。该结果表明，\textit{EquiTac} 通过利用等变触觉表示实现了更高样本效率，使其能够从更少样本中学习鲁棒校正行为。
+
+\begin{figure}[t]
+    \centering
+\includegraphics[width=0.47\textwidth]{Figures/Sample_eff.png}
+    \caption{\textbf{插花任务上的样本效率比较。} Flow Matching (RGB w/T) 基线使用 10--60 条示范训练，而 EquiTac 仅使用 10 条示范便达到更高成功率。}
+    \label{fig:Sample_eff}
+\end{figure}
+\vspace{5pt}
+
+
+
+
+

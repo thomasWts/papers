@@ -1,0 +1,408 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\citation{li2013control,lepora2021pose}
+\citation{espiau1992new,hutchinson1996tutorial,chaumette2006visual}
+\citation{lepora2020optimal,lepora2021pose,lloyd2021goal}
+\citation{lloyd-RSS-21}
+\HyPL@Entry{0<</S/D>>}
+\newlabel{FirstPage}{{}{1}{}{section*.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {1}介绍}{1}{section.1}\protected@file@percent }
+\newlabel{sec:introduction}{{1}{1}{介绍}{section.1}{}}
+\citation{bimbo2015global,suresh2021tactile,villalonga2021tactile,bauza2022tac2pose,kelestemur2022tactile,caddeo2023collision}
+\citation{luo2017robotic}
+\citation{li2020review}
+\citation{bicchi1993contact}
+\citation{yuan2017gelsight}
+\citation{lepora2017exploratory,lepora2019pixels}
+\citation{lepora2020optimal,lepora2021pose}
+\citation{yuan2015measurement}
+\citation{cramphorn2018voronoi}
+\citation{aquilina2019}
+\citation{pmlr-v164-gupta22a}
+\citation{lepora2021pose}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces 基于位姿和剪切的触觉伺服控制（左）应用于四个任务（右）：(a) 物体跟踪；(b) 表面跟随；(c) 单臂物体推动；(d) 双臂物体推动。每个触觉机器人的伺服控制环包含：(1) 高斯密度网络（GDN），用于从触觉图像预测带不确定性的接触位姿和接触后剪切；(2) $SE(3)$ 判别式贝叶斯滤波器，用于降低位姿/剪切估计的误差和不确定性；(3) 前馈-反馈控制器，向 (4) 以视觉触觉传感器作为末端执行器的机器人手臂输出速度控制信号。不同接触位姿和接触后剪切下的触觉数据示例见后文图 11。 }}{2}{figure.caption.2}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:system_architecture}{{1}{2}{基于位姿和剪切的触觉伺服控制（左）应用于四个任务（右）：(a) 物体跟踪；(b) 表面跟随；(c) 单臂物体推动；(d) 双臂物体推动。每个触觉机器人的伺服控制环包含：(1) 高斯密度网络（GDN），用于从触觉图像预测带不确定性的接触位姿和接触后剪切；(2) $SE(3)$ 判别式贝叶斯滤波器，用于降低位姿/剪切估计的误差和不确定性；(3) 前馈-反馈控制器，向 (4) 以视觉触觉传感器作为末端执行器的机器人手臂输出速度控制信号。不同接触位姿和接触后剪切下的触觉数据示例见后文图 11。}{figure.caption.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}背景及相关工作}{2}{section.2}\protected@file@percent }
+\newlabel{sec:background}{{2}{2}{背景及相关工作}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}触觉位姿和剪切估计}{2}{subsection.2.1}\protected@file@percent }
+\newlabel{sec:tactile_pose_shear_estimation}{{2.1}{2}{触觉位姿和剪切估计}{subsection.2.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}触觉伺服和物体推动}{2}{subsection.2.2}\protected@file@percent }
+\newlabel{sec:tactile_servoing_pushing}{{2.2}{2}{触觉伺服和物体推动}{subsection.2.2}{}}
+\citation{berger1991using}
+\citation{chen1995edge}
+\citation{zhang2000control}
+\citation{sikka2005tactile}
+\citation{li2013control}
+\citation{lepora2017exploratory}
+\citation{martinez2017active,martinez2013active}
+\citation{sutanto2019learning}
+\citation{kappassov2020touch}
+\citation{lepora2019pixels}
+\citation{lepora2021pose}
+\citation{stuber2020let}
+\citation{mason1986mechanics}
+\citation{goyal1989limit}
+\citation{lee1991fixture}
+\citation{lynch1992manipulation}
+\citation{howe1996practical}
+\citation{lynch1996stable}
+\citation{kopicki2011learning}
+\citation{bauza2018data}
+\citation{zhou2018convex}
+\citation{agrawal2016learning,byravan2017se3,li2018push}
+\citation{clavera2017policy,dengler2022learning}
+\citation{yu2016more}
+\citation{lynch1992manipulation}
+\citation{jia1999pose}
+\citation{meier2016distinguishing}
+\citation{hermans2013decoupling}
+\citation{krivic2019pushing}
+\citation{lloyd2021goal}
+\citation{lepora2020optimal,lepora2021pose,lloyd2021goal}
+\@writefile{toc}{\contentsline {section}{\numberline {3}计算方法}{3}{section.3}\protected@file@percent }
+\newlabel{sec:methods}{{2.2}{3}{触觉伺服和物体推动}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}具有不确定性的接触位姿和剪切预测}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:nn_pose_shear_estimate}{{3.1}{3}{具有不确定性的接触位姿和剪切预测}{subsection.3.1}{}}
+\newlabel{sec:surface_contact_poses}{{3.1.1}{3}{表面接触位姿和剪切}{subsubsection.3.1.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.1}表面接触位姿和剪切}{3}{subsubsection.3.1.1}\protected@file@percent }
+\citation{simon2015generating}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 使用“法向接触运动之后接平移和旋转剪切”的两步过程来定义并生成表面接触位姿。步骤 1a：在法向接触运动之前，传感器相对于表面平面旋转欧拉角 $(\alpha ,\beta )$。步骤 1b：传感器沿法向移动距离 $z$，与表面形成法向接触。步骤 2：传感器沿平行于表面的方向平移 $(x,y)$，并绕法向接触轴旋转角 $\gamma $。 }}{4}{figure.caption.3}\protected@file@percent }
+\newlabel{fig:surface_contact_pose_def}{{2}{4}{使用“法向接触运动之后接平移和旋转剪切”的两步过程来定义并生成表面接触位姿。步骤 1a：在法向接触运动之前，传感器相对于表面平面旋转欧拉角 $(\alpha ,\beta )$。步骤 1b：传感器沿法向移动距离 $z$，与表面形成法向接触。步骤 2：传感器沿平行于表面的方向平移 $(x,y)$，并绕法向接触轴旋转角 $\gamma $。}{figure.caption.3}{}}
+\newlabel{sec:data_collection}{{3.1.2}{4}{培训数据收集。}{subsubsection.3.1.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.2}培训数据收集。}{4}{subsubsection.3.1.2}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces 训练数据收集}}{4}{algorithm.1}\protected@file@percent }
+\newlabel{alg:data_collection}{{1}{4}{训练数据收集}{algorithm.1}{}}
+\newlabel{eqn:disk_random_sampling}{{1}{4}{培训数据收集。}{equation.3.1}{}}
+\newlabel{eqn:sphere_random_sampling}{{2}{4}{培训数据收集。}{equation.3.2}{}}
+\newlabel{sec:pre_post_processing}{{3.1.3}{4}{预处理和后处理。}{subsubsection.3.1.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.3}预处理和后处理。}{4}{subsubsection.3.1.3}\protected@file@percent }
+\citation{lepora2020optimal,lepora2021pose,lloyd2021goal}
+\citation{ioffe2015batch}
+\citation{srivastava2014dropout}
+\citation{lloyd-RSS-21}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces CNN {\color  {black}with regression} and GDN architectures used for surface contact pose estimation. (a) Convolutional base for CNN and GDN models. (b) Convolutional block sub-layer structure. (c) CNN multi-output regression head. (d) GDN PDF estimation head. }}{5}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:cnn_gdn_architecture}{{3}{5}{CNN {\color {black}with regression} and GDN architectures used for surface contact pose estimation. (a) Convolutional base for CNN and GDN models. (b) Convolutional block sub-layer structure. (c) CNN multi-output regression head. (d) GDN PDF estimation head}{figure.caption.4}{}}
+\newlabel{sec:cnn_model}{{3.1.4}{5}{用于位姿和剪切估计的卷积神经网络。}{subsubsection.3.1.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.4}用于位姿和剪切估计的卷积神经网络。}{5}{subsubsection.3.1.4}\protected@file@percent }
+\newlabel{eqn:mse_loss_def}{{3}{5}{用于位姿和剪切估计的卷积神经网络。}{equation.3.3}{}}
+\newlabel{sec:gdn_model}{{3.1.5}{5}{用于具有不确定性的位姿和剪切的高斯密度网络。}{subsubsection.3.1.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.1.5}用于具有不确定性的位姿和剪切的高斯密度网络。}{5}{subsubsection.3.1.5}\protected@file@percent }
+\newlabel{eqn:multi_gaussian_pdf}{{4}{5}{用于具有不确定性的位姿和剪切的高斯密度网络。}{equation.3.4}{}}
+\citation{bishop1994mixture,bishop2006pattern}
+\citation{hjorth1999regularisation,makansi2019overcoming}
+\citation{kalman1960new,kalman1961new}
+\citation{gelb1974applied}
+\citation{julier1995new,julier1997new}
+\citation{sarkka2013bayesian}
+\citation{burkhart2020discriminative}
+\newlabel{eqn:gdn_mean_nll_loss_def}{{5}{6}{用于具有不确定性的位姿和剪切的高斯密度网络。}{equation.3.5}{}}
+\newlabel{eqn:softbound_def}{{6}{6}{用于具有不确定性的位姿和剪切的高斯密度网络。}{equation.3.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 概率状态空间模型，用于描述本文贝叶斯滤波器中表面接触位姿和剪切（状态）与触觉传感器图像（观测）之间的关系。 }}{6}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:state_space_model}{{4}{6}{概率状态空间模型，用于描述本文贝叶斯滤波器中表面接触位姿和剪切（状态）与触觉传感器图像（观测）之间的关系。}{figure.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}位姿和剪切的贝叶斯滤波}{6}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:se3_bayes_filter}{{3.2}{6}{位姿和剪切的贝叶斯滤波}{subsection.3.2}{}}
+\newlabel{sec:discriminative_bayes_filter}{{3.2.1}{6}{判别性贝叶斯滤波。}{subsubsection.3.2.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.1}判别性贝叶斯滤波。}{6}{subsubsection.3.2.1}\protected@file@percent }
+\newlabel{eqn:bayes_filter_assumptions}{{7}{6}{判别性贝叶斯滤波。}{equation.3.7}{}}
+\newlabel{eqn:bayes_filter_predict}{{7}{6}{判别性贝叶斯滤波。}{equation.3.7}{}}
+\newlabel{eqn:bayes_filter_correct}{{8}{6}{判别性贝叶斯滤波。}{equation.3.8}{}}
+\newlabel{eqn:bayes_filter_correct_normaliser}{{9}{6}{判别性贝叶斯滤波。}{equation.3.9}{}}
+\citation{burkhart2020discriminative}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces $SE(3)$判别贝叶斯滤波器}}{7}{algorithm.2}\protected@file@percent }
+\newlabel{alg:se3_bayes_filter}{{2}{7}{$SE(3)$判别贝叶斯滤波器}{algorithm.2}{}}
+\newlabel{eqn:bayes_filter_prob_fusion}{{10}{7}{判别性贝叶斯滤波。}{equation.3.10}{}}
+\newlabel{eqn:bayes_filter_prob_fusion_approx}{{11}{7}{判别性贝叶斯滤波。}{equation.3.11}{}}
+\newlabel{eqn:bayes_filter_prediction}{{12}{7}{判别性贝叶斯滤波。}{equation.3.12}{}}
+\newlabel{eqn:bayes_filter_correction}{{13}{7}{判别性贝叶斯滤波。}{equation.3.13}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {3}{\ignorespaces $SE(3)$数据融合}}{7}{algorithm.3}\protected@file@percent }
+\newlabel{alg:se3_data_fusion}{{3}{7}{$SE(3)$数据融合}{algorithm.3}{}}
+\newlabel{sec:discriminative_bayesian_filtering}{{3.2.2}{7}{SE(3) 中的判别贝叶斯滤波。}{subsubsection.3.2.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.2}SE(3) 中的判别贝叶斯滤波。}{7}{subsubsection.3.2.2}\protected@file@percent }
+\newlabel{eq:se3_inverse_transform}{{14}{7}{SE(3) 中的判别贝叶斯滤波。}{equation.3.14}{}}
+\citation{lepora2021pose,lloyd2021goal}
+\newlabel{eqn:state_dynamics_noise_cov}{{16}{8}{SE(3) 中的判别贝叶斯滤波。}{equation.3.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}位姿和剪切的前馈反馈控制}{8}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:se3_feedforward_feedback_control}{{3.3}{8}{位姿和剪切的前馈反馈控制}{subsection.3.3}{}}
+\newlabel{sec:tangent_space_control}{{3.3.1}{8}{SE(3) 中的前馈-反馈控制。}{subsubsection.3.3.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}SE(3) 中的前馈-反馈控制。}{8}{subsubsection.3.3.1}\protected@file@percent }
+\newlabel{eqn:local_coord_frame_error}{{17}{8}{SE(3) 中的前馈-反馈控制。}{equation.3.17}{}}
+\newlabel{eqn:local_tangent_space_error}{{18}{8}{SE(3) 中的前馈-反馈控制。}{equation.3.18}{}}
+\newlabel{eqn:ff_fb_pid_control}{{19}{8}{SE(3) 中的前馈-反馈控制。}{equation.3.19}{}}
+\newlabel{sec:servoing_controller}{{3.3.2}{8}{触觉伺服控制器。}{subsubsection.3.3.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}触觉伺服控制器。}{8}{subsubsection.3.3.2}\protected@file@percent }
+\newlabel{eqn:se3_tactile_servo_error}{{20}{8}{触觉伺服控制器。}{equation.3.20}{}}
+\newlabel{sec:pushing_controller}{{3.3.3}{8}{触觉推动控制器。}{subsubsection.3.3.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}触觉推动控制器。}{8}{subsubsection.3.3.3}\protected@file@percent }
+\newlabel{eqn:transformed_target_pose}{{21}{8}{触觉推动控制器。}{equation.3.21}{}}
+\newlabel{eqn:target_bearing_distance}{{22}{8}{触觉推动控制器。}{equation.3.22}{}}
+\citation{lloyd2021goal}
+\citation{calli2015benchmarking}
+\citation{calli2015benchmarking}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces (a) Tactile servoing controller used for all tasks, which is the sole controller for the object tracking and surface following tasks. (b) For the tactile pushing controller the tactile servoing controller is supplemented with a target alignment controller. }}{9}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:pushing_controller}{{5}{9}{(a) Tactile servoing controller used for all tasks, which is the sole controller for the object tracking and surface following tasks. (b) For the tactile pushing controller the tactile servoing controller is supplemented with a target alignment controller}{figure.caption.6}{}}
+\newlabel{sec:single_dual_arm_controllers}{{3.3.4}{9}{单臂和双臂控制配置。}{subsubsection.3.3.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.4}单臂和双臂控制配置。}{9}{subsubsection.3.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces TacTip 软仿生光学触觉传感器：(a) 机器人手臂传感器安装座；(b) 直角安装座；(c) 安装在机器人手臂上的触觉传感器正在采集训练数据。 }}{9}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:tactile_sensor}{{6}{9}{TacTip 软仿生光学触觉传感器：(a) 机器人手臂传感器安装座；(b) 直角安装座；(c) 安装在机器人手臂上的触觉传感器正在采集训练数据。}{figure.caption.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces End-effector mounts used for object tracking: (a) Flat mount with non-slip foam pads (used for Rubik's cube and mustard bottle), (b)~Concave curved mount (used for foam ball). Objects: (c) Rubik's cube, (d) Mustard bottle, (e) Soft foam ball. {\color  {black}Object (d) is from the YCB Object set~(\cite  {calli2015benchmarking})}. }}{9}{figure.caption.7}\protected@file@percent }
+\newlabel{fig:end_effector_adaptor}{{7}{9}{End-effector mounts used for object tracking: (a) Flat mount with non-slip foam pads (used for Rubik's cube and mustard bottle), (b)~Concave curved mount (used for foam ball). Objects: (c) Rubik's cube, (d) Mustard bottle, (e) Soft foam ball. {\color {black}Object (d) is from the YCB Object set~(\cite {calli2015benchmarking})}}{figure.caption.7}{}}
+\citation{ward2018tactip,lepora2021soft}
+\citation{chorley2009development}
+\citation{pestell2022artificial}
+\citation{ford2023tactile}
+\citation{lepora2022digitac}
+\citation{franka2015fci}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces 3D-printed objects used in surface following experiments: (left)~curved ramp, (right) hemispherical dome. }}{10}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:surface_follow_objects}{{8}{10}{3D-printed objects used in surface following experiments: (left)~curved ramp, (right) hemispherical dome}{figure.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces 单臂推动实验中使用的规则几何物体：(a) 大号蓝色方形棱柱（479\,g）；(b) 蓝色圆柱（363\,g）；(c) 小号红色方形棱柱（264\,g）；(d) 黄色六边形棱柱（310\,g）。 }}{10}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:single_arm_pushing_objects}{{9}{10}{单臂推动实验中使用的规则几何物体：(a) 大号蓝色方形棱柱（479\,g）；(b) 蓝色圆柱（363\,g）；(c) 小号红色方形棱柱（264\,g）；(d) 黄色六边形棱柱（310\,g）。}{figure.caption.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Tall (double height) geometric objects used in dual-arm object pushing experiments: (a) Large blue square prism (566\,g), (b) Blue circular prism (436\,g), (c) Small red square prism (324\,g), (d) Yellow hexagonal prism (373\,g). Tall everyday objects used in dual-arm object pushing experiments: (e) Mustard bottle (237\,g), (f) Cream cleaner bottle (161\,g), (g)~Windex window cleaner spray bottle (339\,g), (h) Glass bottle (641\,g), (i) Large coffee tin (214\,g). {\color  {black}Objects (e),(f),(g) and (i) are from the YCB Object set~(\cite  {calli2015benchmarking})}. }}{10}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:tall_geometric_pushing_objects}{{10}{10}{Tall (double height) geometric objects used in dual-arm object pushing experiments: (a) Large blue square prism (566\,g), (b) Blue circular prism (436\,g), (c) Small red square prism (324\,g), (d) Yellow hexagonal prism (373\,g). Tall everyday objects used in dual-arm object pushing experiments: (e) Mustard bottle (237\,g), (f) Cream cleaner bottle (161\,g), (g)~Windex window cleaner spray bottle (339\,g), (h) Glass bottle (641\,g), (i) Large coffee tin (214\,g). {\color {black}Objects (e),(f),(g) and (i) are from the YCB Object set~(\cite {calli2015benchmarking})}}{figure.caption.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}{\color  {black}触觉机器人实验平台}}{10}{section.4}\protected@file@percent }
+\newlabel{sec:platform}{{4}{10}{\color {black}触觉机器人实验平台}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}双臂机器人平台}{10}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:dual_arm_robot_platform}{{4.1}{10}{双臂机器人平台}{subsection.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}触觉传感器}{10}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:tactile_sensor}{{4.2}{10}{触觉传感器}{subsection.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}测试对象}{10}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:test_objects}{{4.3}{10}{测试对象}{subsection.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}软件基础设施}{10}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:software}{{4.4}{10}{软件基础设施}{subsection.4.4}{}}
+\citation{lynch2017modern}
+\citation{silverman2018density}
+\citation{lloyd-RSS-21}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces 将触觉图像可视化为标记密度相对于未变形触觉图像的变化；标记密度图下方标注了对应的相对表面接触位姿和剪切。 }}{11}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:marker_density_images}{{11}{11}{将触觉图像可视化为标记密度相对于未变形触觉图像的变化；标记密度图下方标注了对应的相对表面接触位姿和剪切。}{figure.caption.9}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}实验结果}{11}{section.5}\protected@file@percent }
+\newlabel{sec:experiments_demos}{{5}{11}{实验结果}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}触觉图像中的位姿和剪切信息}{11}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:nn_pose_shear_information}{{5.1}{11}{触觉图像中的位姿和剪切信息}{subsection.5.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}基于神经网络的位姿和剪切估计}{11}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:nn_pose_shear_estimate_exp}{{5.2}{11}{基于神经网络的位姿和剪切估计}{subsection.5.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 10 个 CNN {\color  {black}回归模型和 10 个 GDN} 模型的总体 MSE/平均 NLL 损失以及各位姿分量 MAE（10 个模型的均值 $\pm $ 标准差）。每个分量的最低平均 MAE 以粗体标出。 }}{11}{table.caption.10}\protected@file@percent }
+\newlabel{tab:nn_pose_shear_estimate_results}{{1}{11}{10 个 CNN {\color {black}回归模型和 10 个 GDN} 模型的总体 MSE/平均 NLL 损失以及各位姿分量 MAE（10 个模型的均值 $\pm $ 标准差）。每个分量的最低平均 MAE 以粗体标出。}{table.caption.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces 表现最佳（损失最低）的 CNN {\color  {black}回归}模型和 GDN 模型的测试误差分布。图中绘制预测位姿/剪切值与真实值的关系；GDN 估计按其预测精度（方差倒数）着色。 }}{12}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:nn_pose_shear_estimate_performance}{{12}{12}{表现最佳（损失最低）的 CNN {\color {black}回归}模型和 GDN 模型的测试误差分布。图中绘制预测位姿/剪切值与真实值的关系；GDN 估计按其预测精度（方差倒数）着色。}{figure.caption.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces 表现最佳（损失最低）的 GDN 模型接入不同状态动力学噪声水平 $\sigma _{\psi }$ 的贝叶斯滤波器后的测试误差分布。位姿/剪切值（预测值与真实值）按预测精度着色。 }}{12}{figure.caption.11}\protected@file@percent }
+\newlabel{fig:bayes_filter_performance}{{13}{12}{表现最佳（损失最低）的 GDN 模型接入不同状态动力学噪声水平 $\sigma _{\psi }$ 的贝叶斯滤波器后的测试误差分布。位姿/剪切值（预测值与真实值）按预测精度着色。}{figure.caption.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 10 个 GDN 模型接入不同状态动力学噪声水平 $\sigma _{\psi }$ 的贝叶斯滤波器后的各位姿分量 MAE（10 个模型的均值 $\pm $ 标准差）。最低平均 MAE 以粗体标出。 }}{12}{table.caption.12}\protected@file@percent }
+\newlabel{tab:bayes_filter_results}{{2}{12}{10 个 GDN 模型接入不同状态动力学噪声水平 $\sigma _{\psi }$ 的贝叶斯滤波器后的各位姿分量 MAE（10 个模型的均值 $\pm $ 标准差）。最低平均 MAE 以粗体标出。}{table.caption.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}使用 SE(3) 贝叶斯滤波器减少误差和不确定性}{12}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:se3_bayes_filter_exp}{{5.3}{12}{使用 SE(3) 贝叶斯滤波器减少误差和不确定性}{subsection.5.3}{}}
+\newlabel{eqn:se3_filter_exp_state_trans_model}{{23}{13}{使用 SE(3) 贝叶斯滤波器减少误差和不确定性}{equation.5.23}{}}
+\newlabel{eqn:se3_filter_exp_state_trans_cov}{{24}{13}{使用 SE(3) 贝叶斯滤波器减少误差和不确定性}{equation.5.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}任务 1：物体位姿跟踪}{13}{subsection.5.4}\protected@file@percent }
+\newlabel{sec:obj_pose_tracking_exp}{{5.4}{13}{任务 1：物体位姿跟踪}{subsection.5.4}{}}
+\newlabel{sec:object_pose_tracking_single_exp}{{5.4.1}{13}{跟踪单个位姿组件的变化。}{subsubsection.5.4.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.1}跟踪单个位姿组件的变化。}{13}{subsubsection.5.4.1}\protected@file@percent }
+\newlabel{sec:object_pose_tracking_multi_exp}{{5.4.2}{13}{跟踪所有位姿组件的同时变化。}{subsubsection.5.4.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.4.2}跟踪所有位姿组件的同时变化。}{13}{subsubsection.5.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces 使用跟随臂跟踪引导臂位姿各个分量的变化。(a) 跟踪序列：先沿 $-x \rightarrow y \rightarrow z$ 轴平移（1-3），随后绕这些轴进行 $-\alpha \rightarrow \beta \rightarrow \gamma $ 旋转（4-6）。(b) 引导臂沿 $-x$、$y$ 和 $z$ 轴平移时，引导臂和跟随臂的位姿轨迹。(c) 引导臂绕 $x$ 和 $y$ 轴（$\alpha $ 和 $\beta $）旋转时，两臂的位姿轨迹。(d) 引导臂绕 $z$ 轴（$\gamma $）旋转时，两臂的位姿轨迹。 }}{14}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:object_tracking_single}{{14}{14}{使用跟随臂跟踪引导臂位姿各个分量的变化。(a) 跟踪序列：先沿 $-x \rightarrow y \rightarrow z$ 轴平移（1-3），随后绕这些轴进行 $-\alpha \rightarrow \beta \rightarrow \gamma $ 旋转（4-6）。(b) 引导臂沿 $-x$、$y$ 和 $z$ 轴平移时，引导臂和跟随臂的位姿轨迹。(c) 引导臂绕 $x$ 和 $y$ 轴（$\alpha $ 和 $\beta $）旋转时，两臂的位姿轨迹。(d) 引导臂绕 $z$ 轴（$\gamma $）旋转时，两臂的位姿轨迹。}{figure.caption.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces 使用跟随臂跟踪引导臂位姿所有分量的同步变化。(a) 直接（平坦）表面接触、魔方、芥末瓶和软泡沫球的跟踪序列。引导臂轨迹一个周期内，引导机器人和跟随机器人的位姿轨迹：(b) 直接表面接触；(c) 魔方；(d) 芥末瓶；(e) 软泡沫球。在 (c)-(e) 中，编号点表示位姿轨迹中若干位置处两台机器人手臂的对应位姿。 }}{14}{figure.caption.13}\protected@file@percent }
+\newlabel{fig:object_tracking_multi}{{15}{14}{使用跟随臂跟踪引导臂位姿所有分量的同步变化。(a) 直接（平坦）表面接触、魔方、芥末瓶和软泡沫球的跟踪序列。引导臂轨迹一个周期内，引导机器人和跟随机器人的位姿轨迹：(b) 直接表面接触；(c) 魔方；(d) 芥末瓶；(e) 软泡沫球。在 (c)-(e) 中，编号点表示位姿轨迹中若干位置处两台机器人手臂的对应位姿。}{figure.caption.13}{}}
+\citation{lloyd2021goal}
+\citation{lloyd2021goal}
+\citation{lloyd2021goal}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}任务 2：表面跟随}{15}{subsection.5.5}\protected@file@percent }
+\newlabel{sec:surface_follow_exp}{{5.5}{15}{任务 2：表面跟随}{subsection.5.5}{}}
+\newlabel{sec:surface_follow_ramp}{{5.5.1}{15}{表面沿着弯曲的坡道行驶。}{subsubsection.5.5.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.5.1}表面沿着弯曲的坡道行驶。}{15}{subsubsection.5.5.1}\protected@file@percent }
+\newlabel{sec:surface_follow_hemisphere}{{5.5.2}{15}{表面遵循半球形圆顶。}{subsubsection.5.5.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.5.2}表面遵循半球形圆顶。}{15}{subsubsection.5.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 单臂推动的最终目标误差（推动序列完成时，从目标到传感器-物体接触法线的垂直距离，均值 $\pm $ 标准差）。所有统计量基于 5 次独立试验计算。 }}{15}{table.caption.16}\protected@file@percent }
+\newlabel{tab:single_arm_pushing_results}{{3}{15}{单臂推动的最终目标误差（推动序列完成时，从目标到传感器-物体接触法线的垂直距离，均值 $\pm $ 标准差）。所有统计量基于 5 次独立试验计算。}{table.caption.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}任务3：单臂推物}{15}{subsection.5.6}\protected@file@percent }
+\newlabel{sec:single_arm_object_pushing_exp}{{5.6}{15}{任务3：单臂推物}{subsection.5.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}任务4：双臂推物体}{15}{subsection.5.7}\protected@file@percent }
+\newlabel{sec:dual_arm_object_pushing_exp}{{5.7}{15}{任务4：双臂推物体}{subsection.5.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces 通过触觉伺服跟随弯曲坡道表面。(a) 延时照片。(b)-(d) 机器人手臂末端执行器位姿轨迹。{\color  {black}本图及其他图中的红/绿/蓝箭头大约对应每秒一个，尽管精确时间会因具体控制器细节和实时处理需求等因素而变化。} }}{16}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:surface_follow_ramp}{{16}{16}{通过触觉伺服跟随弯曲坡道表面。(a) 延时照片。(b)-(d) 机器人手臂末端执行器位姿轨迹。{\color {black}本图及其他图中的红/绿/蓝箭头大约对应每秒一个，尽管精确时间会因具体控制器细节和实时处理需求等因素而变化。}}{figure.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces 通过触觉伺服从半球穹顶表面中心沿径向路径跟随表面。(a) 延时照片。(b)-(d) 机器人手臂末端执行器位姿轨迹。在 (b) 中，编号点对应表面上的不同径向路径。 }}{16}{figure.caption.14}\protected@file@percent }
+\newlabel{fig:surface_follow_hemisphere}{{17}{16}{通过触觉伺服从半球穹顶表面中心沿径向路径跟随表面。(a) 延时照片。(b)-(d) 机器人手臂末端执行器位姿轨迹。在 (b) 中，编号点对应表面上的不同径向路径。}{figure.caption.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces 使用单个机器人手臂推动规则几何物体通过：(a) 泡沫表面（延时照片显示蓝色方形棱柱的序列），以及 (b) MDF 表面（延时照片显示蓝色圆柱的序列）。在 2D 位姿图中，目标由小红圈和红点标出。 }}{17}{figure.caption.15}\protected@file@percent }
+\newlabel{fig:single_arm_pushing}{{18}{17}{使用单个机器人手臂推动规则几何物体通过：(a) 泡沫表面（延时照片显示蓝色方形棱柱的序列），以及 (b) MDF 表面（延时照片显示蓝色圆柱的序列）。在 2D 位姿图中，目标由小红圈和红点标出。}{figure.caption.15}{}}
+\newlabel{sec:dual_arm_short_object_pushing_exp}{{5.7.1}{17}{推动规则的几何物体。}{subsubsection.5.7.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.7.1}推动规则的几何物体。}{17}{table.caption.17}\protected@file@percent }
+\newlabel{sec:dual_arm_tall_object_pushing}{{5.7.2}{17}{推动容易倾倒的高物体。}{subsubsection.5.7.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.7.2}推动容易倾倒的高物体。}{17}{subsubsection.5.7.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Dual-arm pushing target error for short geometric objects (mean $\pm $ standard deviation) of the distance from target to sensor-object contact normal on completion of push sequence. All statistics are over 5 independent trials. }}{17}{table.caption.17}\protected@file@percent }
+\newlabel{tab:dual_arm_pushing_results}{{4}{17}{Dual-arm pushing target error for short geometric objects (mean $\pm $ standard deviation) of the distance from target to sensor-object contact normal on completion of push sequence. All statistics are over 5 independent trials}{table.caption.17}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 高物体双臂推动的目标误差（推动序列完成时，从目标到传感器-物体接触法线的垂直距离，均值 $\pm $ 标准差）。所有统计量基于 5 次独立试验。 }}{17}{table.caption.17}\protected@file@percent }
+\newlabel{tab:dual_arm_pushing_tall_results}{{5}{17}{高物体双臂推动的目标误差（推动序列完成时，从目标到传感器-物体接触法线的垂直距离，均值 $\pm $ 标准差）。所有统计量基于 5 次独立试验。}{table.caption.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces 使用引导机器人手臂和跟随机器人手臂推动规则几何物体通过：(a) 泡沫表面（延时照片显示红色方形棱柱的序列）；(b) MDF 表面（延时照片显示黄色六边形棱柱的序列）。在 2D 位姿图中，目标由小红圈和红点标出。 }}{18}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:dual_arm_pushing}{{19}{18}{使用引导机器人手臂和跟随机器人手臂推动规则几何物体通过：(a) 泡沫表面（延时照片显示红色方形棱柱的序列）；(b) MDF 表面（延时照片显示黄色六边形棱柱的序列）。在 2D 位姿图中，目标由小红圈和红点标出。}{figure.caption.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces 使用引导机器人手臂和跟随机器人手臂推动高物体通过 MDF 表面：(a) 高几何物体（延时照片显示高蓝色方形棱柱的序列）；(b) 高日常物体（延时照片显示芥末瓶的序列）。在 2D 位姿图中，目标由小红圈和红点标出。 }}{18}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:dual_arm_tall_object_pushing}{{20}{18}{使用引导机器人手臂和跟随机器人手臂推动高物体通过 MDF 表面：(a) 高几何物体（延时照片显示高蓝色方形棱柱的序列）；(b) 高日常物体（延时照片显示芥末瓶的序列）。在 2D 位姿图中，目标由小红圈和红点标出。}{figure.caption.18}{}}
+\citation{lepora2021pose,lloyd2021goal}
+\citation{lepora2020optimal}
+\citation{bishop1994mixture,bishop2006pattern}
+\citation{hjorth1999regularisation,makansi2019overcoming}
+\citation{lloyd-RSS-21}
+\citation{james2020slip,james2018slip}
+\citation{lepora2019pixels,lepora2021pose}
+\citation{lepora2021pose,lloyd2021goal}
+\citation{lloyd2021goal}
+\@writefile{toc}{\contentsline {section}{\numberline {6}讨论和限制}{19}{section.6}\protected@file@percent }
+\newlabel{sec:discussion}{{6}{19}{讨论和限制}{section.6}{}}
+\newlabel{sec:discussion_contact_pose_shear}{{6}{19}{Contact pose and post-contact shear estimation}{section*.19}{}}
+\newlabel{sec:discussion_servo_manipulation_tasks}{{6}{19}{Experimental servo control task performance}{section*.20}{}}
+\bibstyle{SageH}
+\bibdata{references.bib}
+\bibcite{agrawal2016learning}{{1}{2016}{{Agrawal et~al.}}{{Agrawal, Nair, Abbeel, Malik and Levine}}}
+\bibcite{aquilina2019}{{2}{2019}{{Aquilina et~al.}}{{Aquilina, Barton and Lepora}}}
+\bibcite{barfoot2017state}{{3}{2017}{{Barfoot}}{{}}}
+\bibcite{barfoot2014associating}{{4}{2014}{{Barfoot and Furgale}}{{}}}
+\bibcite{bauza2022tac2pose}{{5}{2022}{{Bauza et~al.}}{{Bauza, Bronars and Rodriguez}}}
+\bibcite{bauza2018data}{{6}{2018}{{Bauza et~al.}}{{Bauza, Hogan and Rodriguez}}}
+\bibcite{berger1991using}{{7}{1991}{{Berger and Khosla}}{{}}}
+\bibcite{bicchi1993contact}{{8}{1993}{{Bicchi et~al.}}{{Bicchi, Salisbury and Brock}}}
+\bibcite{bimbo2015global}{{9}{2015}{{Bimbo et~al.}}{{Bimbo, Kormushev, Althoefer and Liu}}}
+\bibcite{bishop1994mixture}{{10}{1994}{{Bishop}}{{}}}
+\bibcite{bishop2006pattern}{{11}{2006}{{Bishop}}{{}}}
+\bibcite{bourmaud2016intrinsic}{{12}{2016}{{Bourmaud et~al.}}{{Bourmaud, M{\'e}gret, Giremus and Berthoumieu}}}
+\bibcite{bromiley2003products}{{13}{2003}{{Bromiley}}{{}}}
+\bibcite{burkhart2020discriminative}{{14}{2020}{{Burkhart et~al.}}{{Burkhart, Brandman, Franco, Hochberg and Harrison}}}
+\bibcite{byravan2017se3}{{15}{2017}{{Byravan and Fox}}{{}}}
+\bibcite{caddeo2023collision}{{16}{2023}{{Caddeo et~al.}}{{Caddeo, Piga, Bottarel and Natale}}}
+\bibcite{calli2015benchmarking}{{17}{2015}{{Calli et~al.}}{{Calli, Walsman, Singh, Srinivasa, Abbeel and Dollar}}}
+\bibcite{chaumette2006visual}{{18}{2006}{{Chaumette and Hutchinson}}{{}}}
+\bibcite{chen1995edge}{{19}{1995}{{Chen et~al.}}{{Chen, Zhang and Rink}}}
+\bibcite{chorley2009development}{{20}{2009}{{Chorley et~al.}}{{Chorley, Melhuish, Pipe and Rossiter}}}
+\bibcite{clavera2017policy}{{21}{2017}{{Clavera et~al.}}{{Clavera, Held and Abbeel}}}
+\bibcite{cramphorn2018voronoi}{{22}{2018}{{Cramphorn et~al.}}{{Cramphorn, Lloyd and Lepora}}}
+\bibcite{dengler2022learning}{{23}{2022}{{Dengler et~al.}}{{Dengler, Gro{\ss }klaus and Bennewitz}}}
+\bibcite{espiau1992new}{{24}{1992}{{Espiau et~al.}}{{Espiau, Chaumette and Rives}}}
+\bibcite{ford2023tactile}{{25}{2023}{{Ford et~al.}}{{Ford, Li, Lloyd, Catalano, Bianchi, Psomopoulou and Lepora}}}
+\bibcite{franka2015fci}{{26}{2017}{{Franka}}{{}}}
+\bibcite{gelb1974applied}{{27}{1974}{{Gelb et~al.}}{{}}}
+\bibcite{goyal1989limit}{{28}{1989}{{Goyal et~al.}}{{Goyal, Ruina and Papadopoulos}}}
+\bibcite{pmlr-v164-gupta22a}{{29}{2022}{{Gupta et~al.}}{{Gupta, Aitchison and Lepora}}}
+\bibcite{hermans2013decoupling}{{30}{2013}{{Hermans et~al.}}{{Hermans, Rehg and Bobick}}}
+\bibcite{hjorth1999regularisation}{{31}{1999}{{Hjorth and Nabney}}{{}}}
+\bibcite{howe1996practical}{{32}{1996}{{Howe and Cutkosky}}{{}}}
+\bibcite{hutchinson1996tutorial}{{33}{1996}{{Hutchinson et~al.}}{{Hutchinson, Hager and Corke}}}
+\bibcite{ioffe2015batch}{{34}{2015}{{Ioffe and Szegedy}}{{}}}
+\bibcite{james2020slip}{{35}{2020}{{James and Lepora}}{{}}}
+\bibcite{james2018slip}{{36}{2018}{{James et~al.}}{{James, Pestell and Lepora}}}
+\bibcite{jia1999pose}{{37}{1999}{{Jia and Erdmann}}{{}}}
+\bibcite{julier1997new}{{38}{1997}{{Julier and Uhlmann}}{{}}}
+\bibcite{julier1995new}{{39}{1995}{{Julier et~al.}}{{Julier, Uhlmann and Durrant-Whyte}}}
+\bibcite{kalman1960new}{{40}{1960}{{Kalman}}{{}}}
+\bibcite{kalman1961new}{{41}{1961}{{Kalman and Bucy}}{{}}}
+\bibcite{kappassov2020touch}{{42}{2020}{{Kappassov et~al.}}{{Kappassov, Corrales and Perdereau}}}
+\bibcite{kelestemur2022tactile}{{43}{2022}{{Kelestemur et~al.}}{{Kelestemur, Platt and Padir}}}
+\bibcite{kopicki2011learning}{{44}{2011}{{Kopicki et~al.}}{{Kopicki, Zurek, Stolkin, M{\"o}rwald and Wyatt}}}
+\bibcite{krivic2019pushing}{{45}{2019}{{Krivic and Piater}}{{}}}
+\bibcite{lee1991fixture}{{46}{1991}{{Lee and Cutkosky}}{{}}}
+\bibcite{lepora2021soft}{{47}{2021}{{Lepora}}{{}}}
+\bibcite{lepora2017exploratory}{{48}{2017}{{Lepora et~al.}}{{Lepora, Aquilina and Cramphorn}}}
+\bibcite{lepora2019pixels}{{49}{2019}{{Lepora et~al.}}{{Lepora, Church, De~Kerckhove, Hadsell and Lloyd}}}
+\bibcite{lepora2022digitac}{{50}{2022}{{Lepora et~al.}}{{Lepora, Lin, Money-Coomes and Lloyd}}}
+\bibcite{lepora2020optimal}{{51}{2020}{{Lepora and Lloyd}}{{}}}
+\bibcite{lepora2021pose}{{52}{2021}{{Lepora and Lloyd}}{{}}}
+\bibcite{li2018push}{{53}{2018}{{Li et~al.}}{{Li, Lee and Hsu}}}
+\bibcite{li2020review}{{54}{2020}{{Li et~al.}}{{Li, Kroemer, Su, Veiga, Kaboli and Ritter}}}
+\bibcite{li2013control}{{55}{2013}{{Li et~al.}}{{Li, Sch{\"u}rmann, Haschke and Ritter}}}
+\bibcite{lloyd2021goal}{{56}{2021}{{Lloyd and Lepora}}{{}}}
+\bibcite{lloyd-RSS-21}{{57}{2021}{{Lloyd et~al.}}{{Lloyd, Lin and Lepora}}}
+\bibcite{luo2017robotic}{{58}{2017}{{Luo et~al.}}{{Luo, Bimbo, Dahiya and Liu}}}
+\bibcite{lynch1992manipulation}{{59}{1992}{{Lynch et~al.}}{{Lynch, Maekawa and Tanie}}}
+\bibcite{lynch1996stable}{{60}{1996}{{Lynch and Mason}}{{}}}
+\bibcite{lynch2017modern}{{61}{2017}{{Lynch and Park}}{{}}}
+\bibcite{makansi2019overcoming}{{62}{2019}{{Makansi et~al.}}{{Makansi, Ilg, Cicek and Brox}}}
+\bibcite{martinez2017active}{{63}{2017}{{Martinez-Hernandez et~al.}}{{Martinez-Hernandez, Dodd, Evans, Prescott and Lepora}}}
+\bibcite{martinez2013active}{{64}{2013}{{Martinez-Hernandez et~al.}}{{Martinez-Hernandez, Metta, Dodd, Prescott, Natale and Lepora}}}
+\bibcite{mason1986mechanics}{{65}{1986}{{Mason}}{{}}}
+\bibcite{meier2016distinguishing}{{66}{2016}{{Meier et~al.}}{{Meier, Walck, Haschke and Ritter}}}
+\bibcite{murray2017mathematical}{{67}{2017}{{Murray et~al.}}{{Murray, Li and Sastry}}}
+\bibcite{pestell2022artificial}{{68}{2022}{{Pestell et~al.}}{{Pestell, Griffith and Lepora}}}
+\bibcite{petersen2008matrix}{{69}{2008}{{Petersen et~al.}}{{Petersen, Pedersen et~al.}}}
+\bibcite{sarkka2013bayesian}{{70}{2013}{{S{\"a}rkk{\"a}}}{{}}}
+\bibcite{sikka2005tactile}{{71}{2005}{{Sikka et~al.}}{{Sikka, Zhang and Sutphen}}}
+\bibcite{silverman2018density}{{72}{2018}{{Silverman}}{{}}}
+\bibcite{simon2015generating}{{73}{2015}{{Simon}}{{}}}
+\bibcite{smith2003computing}{{74}{2003}{{Smith et~al.}}{{Smith, Drummond and Roussopoulos}}}
+\bibcite{sola2018micro}{{75}{2018}{{Sola et~al.}}{{Sola, Deray and Atchuthan}}}
+\bibcite{srivastava2014dropout}{{76}{2014}{{Srivastava et~al.}}{{Srivastava, Hinton, Krizhevsky, Sutskever and Salakhutdinov}}}
+\bibcite{stuber2020let}{{77}{2020}{{St{\"u}ber et~al.}}{{St{\"u}ber, Zito and Stolkin}}}
+\bibcite{suresh2021tactile}{{78}{2021}{{Suresh et~al.}}{{Suresh, Bauza, Yu, Mangelson, Rodriguez and Kaess}}}
+\bibcite{sutanto2019learning}{{79}{2019}{{Sutanto et~al.}}{{Sutanto, Ratliff, Sundaralingam, Chebotar, Su, Handa and Fox}}}
+\bibcite{villalonga2021tactile}{{80}{2021}{{Villalonga et~al.}}{{Villalonga, Rodriguez, Lim, Valls and Sechopoulos}}}
+\bibcite{ward2018tactip}{{81}{2018}{{Ward-Cherrier et~al.}}{{Ward-Cherrier, Pestell, Cramphorn, Winstone, Giannaccini, Rossiter and Lepora}}}
+\bibcite{yu2016more}{{82}{2016}{{Yu et~al.}}{{Yu, Bauza, Fazeli and Rodriguez}}}
+\bibcite{yuan2017gelsight}{{83}{2017}{{Yuan et~al.}}{{Yuan, Dong and Adelson}}}
+\bibcite{yuan2015measurement}{{84}{2015}{{Yuan et~al.}}{{Yuan, Li, Srinivasan and Adelson}}}
+\bibcite{zhang2000control}{{85}{2000}{{Zhang and Chen}}{{}}}
+\bibcite{zhou2018convex}{{86}{2018}{{Zhou et~al.}}{{Zhou, Mason, Paolini and Bagnell}}}
+\citation{barfoot2017state,sola2018micro}
+\citation{barfoot2017state}
+\citation{murray2017mathematical}
+\citation{lynch2017modern}
+\citation{barfoot2017state}
+\citation{barfoot2014associating}
+\citation{barfoot2014associating,barfoot2017state,bourmaud2016intrinsic}
+\citation{barfoot2014associating}
+\citation{barfoot2017state}
+\@writefile{toc}{\contentsline {section}{\numberline {A}符号和数学预备知识}{23}{appendix.1.A}\protected@file@percent }
+\newlabel{sec:math_prelim}{{A}{23}{符号和数学预备知识}{appendix.1.A}{}}
+\newlabel{eqn:se3_matrix_def}{{26}{23}{符号和数学预备知识}{equation.1.A.26}{}}
+\newlabel{eqn:se3_hat_operator}{{28}{23}{符号和数学预备知识}{equation.1.A.28}{}}
+\newlabel{eqn:so3_hat_operator}{{29}{23}{符号和数学预备知识}{equation.1.A.29}{}}
+\newlabel{eqn:se3_adjoint}{{30}{23}{符号和数学预备知识}{equation.1.A.30}{}}
+\newlabel{eqn:se3_algebra_adjoint}{{31}{23}{符号和数学预备知识}{equation.1.A.31}{}}
+\newlabel{eqn:bch_approx}{{32}{23}{符号和数学预备知识}{equation.1.A.32}{}}
+\newlabel{eqn:left_jacobian_def}{{33}{23}{符号和数学预备知识}{equation.1.A.33}{}}
+\newlabel{eqn:inv_jacobian_def}{{34}{23}{符号和数学预备知识}{equation.1.A.34}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}SE(3) 随机变量和概率变换}{23}{appendix.1.B}\protected@file@percent }
+\newlabel{sec:se3_probabilistic_transform}{{B}{23}{SE(3) 随机变量和概率变换}{appendix.1.B}{}}
+\newlabel{eqn:se3_random_variable_2}{{35}{23}{SE(3) 随机变量和概率变换}{equation.1.B.35}{}}
+\newlabel{eqn:se3_pdf}{{36}{23}{SE(3) 随机变量和概率变换}{equation.1.B.36}{}}
+\citation{barfoot2014associating}
+\citation{barfoot2014associating,barfoot2017state}
+\citation{barfoot2014associating,bourmaud2016intrinsic,smith2003computing}
+\citation{bourmaud2016intrinsic}
+\citation{bourmaud2016intrinsic}
+\citation{barfoot2014associating}
+\citation{barfoot2017state}
+\citation{bromiley2003products,petersen2008matrix}
+\newlabel{eqn:glob_tangent_space_approx}{{37}{24}{SE(3) 随机变量和概率变换}{equation.1.B.37}{}}
+\newlabel{eqn:glob_tangent_space_pdf}{{38}{24}{SE(3) 随机变量和概率变换}{equation.1.B.38}{}}
+\newlabel{eqn:se3_rv_probabilistic_transform}{{40}{24}{SE(3) 随机变量和概率变换}{equation.1.B.40}{}}
+\newlabel{eqn:se3_rv_probabilistic_transform_2}{{41}{24}{SE(3) 随机变量和概率变换}{equation.1.B.41}{}}
+\newlabel{eqn:se3_prob_transform_perturbation_pdf}{{42}{24}{SE(3) 随机变量和概率变换}{equation.1.B.42}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C}SE(3)概率数据融合}{24}{appendix.1.C}\protected@file@percent }
+\newlabel{sec:se3_probabilistic_fusion}{{C}{24}{SE(3)概率数据融合}{appendix.1.C}{}}
+\newlabel{eqn:se3_pdf_2}{{43}{24}{SE(3)概率数据融合}{equation.1.C.43}{}}
+\newlabel{eqn:se3_pdf_approx}{{43}{24}{SE(3)概率数据融合}{equation.1.C.43}{}}
+\newlabel{eqn:se3_normalised_prod}{{44}{24}{SE(3)概率数据融合}{equation.1.C.44}{}}
+\newlabel{eqn:se3_normalised_prod_approx}{{45}{24}{SE(3)概率数据融合}{equation.1.C.45}{}}
+\newlabel{eqn:se3_norm_prod_approx_factor_params_0}{{46}{24}{SE(3)概率数据融合}{equation.1.C.46}{}}
+\newlabel{eqn:se3_norm_prod_approx_factor_params}{{47}{24}{SE(3)概率数据融合}{equation.1.C.47}{}}
+\newlabel{eqn:se3_norm_prod_factor_error_approx}{{48}{24}{SE(3)概率数据融合}{equation.1.C.48}{}}
+\citation{barfoot2014associating}
+\citation{barfoot2014associating}
+\citation{barfoot2014associating}
+\citation{barfoot2014associating}
+\newlabel{eqn:se3_normalised_prod_approx_3}{{48}{25}{SE(3)概率数据融合}{equation.1.C.48}{}}
+\newlabel{eqn:se3_normalised_prod_params}{{49}{25}{SE(3)概率数据融合}{equation.1.C.49}{}}
+\newlabel{eqn:se3_normalised_prod_rev}{{50}{25}{SE(3)概率数据融合}{equation.1.C.50}{}}
+\newlabel{eqn:se3_norm_prod_rev_params}{{51}{25}{SE(3)概率数据融合}{equation.1.C.51}{}}
+\newlabel{eqn:se3_norm_prod_factor_error_approx_rev}{{52}{25}{SE(3)概率数据融合}{equation.1.C.52}{}}
+\newlabel{eqn:se3_norm_prod_params_rev}{{52}{25}{SE(3)概率数据融合}{equation.1.C.52}{}}
+\newlabel{eqn:se3_norm_prod_rev_params_approx}{{53}{25}{SE(3)概率数据融合}{equation.1.C.53}{}}
+\newlabel{eqn:se3_normalised_prod_update}{{54}{25}{SE(3)概率数据融合}{equation.1.C.54}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {D}控制器参数}{25}{appendix.1.D}\protected@file@percent }
+\newlabel{sec:controller_parameters}{{D}{25}{控制器参数}{appendix.1.D}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 对象跟踪实验中跟随机器人手臂的触觉伺服控制器中使用的控制器参数（增益矩阵、裁剪范围、反馈参考位姿和前馈速度）。反馈参考位姿表示为 6 向量，其中前三个元素表示 3D 位置，后三个元素表示外部-$xyz$欧拉格式的 3D 旋转。}}{25}{table.caption.23}\protected@file@percent }
+\newlabel{tab:object_tracking_control_params}{{6}{25}{对象跟踪实验中跟随机器人手臂的触觉伺服控制器中使用的控制器参数（增益矩阵、裁剪范围、反馈参考位姿和前馈速度）。反馈参考位姿表示为 6 向量，其中前三个元素表示 3D 位置，后三个元素表示外部-$xyz$欧拉格式的 3D 旋转。}{table.caption.23}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 表面跟随实验中触觉伺服控制器使用的控制器参数。反馈参考位姿与表~\ref {tab:object_tracking_control_params}一样表示为 6 维向量。 }}{25}{table.caption.23}\protected@file@percent }
+\newlabel{tab:surface_follow_control_params}{{7}{25}{表面跟随实验中触觉伺服控制器使用的控制器参数。反馈参考位姿与表~\ref {tab:object_tracking_control_params}一样表示为 6 维向量。}{table.caption.23}{}}
+\newlabel{LastPage}{{6}{25}{Experimental servo control task performance}{table.caption.24}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 单臂和双臂（引导臂）物体推动实验中使用的推动控制器参数。反馈参考位姿与表~\ref {tab:object_tracking_control_params}一样表示为 6 维向量。 }}{26}{table.caption.24}\protected@file@percent }
+\newlabel{tab:pushing_control_params}{{8}{26}{单臂和双臂（引导臂）物体推动实验中使用的推动控制器参数。反馈参考位姿与表~\ref {tab:object_tracking_control_params}一样表示为 6 维向量。}{table.caption.24}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Tracking (stabilising) controller parameters used for dual-arm (follower) object pushing experiments. The feedback reference pose is expressed as a 6-vector, as in Table~\ref {tab:object_tracking_control_params}. }}{26}{table.caption.24}\protected@file@percent }
+\newlabel{tab:stabiliser_control_params}{{9}{26}{Tracking (stabilising) controller parameters used for dual-arm (follower) object pushing experiments. The feedback reference pose is expressed as a 6-vector, as in Table~\ref {tab:object_tracking_control_params}}{table.caption.24}{}}
+\gdef \@abspage@last{26}
